@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sewing bench</title>
+<meta name="claude:search" content="A sewing wiki, stitch chooser and bag design studio for the Singer Heavy Duty 4552. Write linked pages with a [[ search, compare which stitch to use per job and fabric, and resize a zip pouch or tote with cut list, fabric layout, steps and printable pattern. Dark machine-grey header, green cutting mat.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314594f'/%3E%3Cpath d='M6 22l5-12 5 12 5-12 5 12' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@88..100,400..800&display=swap">
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#17191a);--soft:light-dark(#eef1ef,#222627);--ink:light-dark(#1b1d1f,#eceeed);--mute:light-dark(#5b6366,#a3acae);--line:light-dark(#cfd5d2,#3a4143);--mat:light-dark(#14594f,#0f4039);--case:#2b2c30;--red:light-dark(#c01f33,#ff7f8a);--fill:#c01f33;--ok:light-dark(#14594f,#7fd0c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.15;margin:0;font-stretch:88%}h1{font-size:clamp(30px,4vw,42px);font-weight:750;text-wrap:balance}h2{font-size:23px;margin-top:1.4em}h3{font-size:18px;margin-top:1.3em}
+a{color:var(--ok)}small{font-size:13.5px;color:var(--mute);font-weight:400}.muted{color:var(--mute)}
+button,.btn{font:inherit;font-size:15px;min-height:40px;padding:7px 14px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{border-color:var(--mute)}button:disabled{opacity:.45;cursor:default}button.pri{background:var(--fill);border-color:var(--fill);color:#fff;font-weight:600}
+input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;max-width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--fill);flex:none;margin:0}input[type=range]{accent-color:var(--fill);padding:0;border:0}input[type=color]{padding:3px;height:42px;width:100%}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#top{background:var(--case);color:#fff;padding:10px max(16px,calc((100vw - 1400px)/2)) 16px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;position:relative}
+#top b{font-size:20px;font-stretch:88%}#tabs{display:flex;gap:4px;flex:1}
+#tabs a{color:#d5d6da;text-decoration:none;padding:9px 13px;border-radius:7px;font-weight:600}#tabs a[aria-current]{background:#f4f4f2;color:#1b1d1f}
+#top button{background:transparent;color:#fff;border-color:#6b6c72}#menu.due::after{content:"";width:9px;height:9px;border-radius:9px;background:#ff5a68;margin-left:8px}
+#top::after{content:"";position:absolute;inset:auto 0 5px;height:4px;background:linear-gradient(90deg,#ff5a68 70%,#0000 0) 0/14px 2px repeat-x}
+#nostore{background:var(--fill);color:#fff;margin:0;padding:10px 16px}
+#app{max-width:1432px;margin:auto;padding:22px 16px 80px}
+.two{display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px}.two main>.md,.two main>.edit{max-width:820px}
+.side{display:flex;flex-direction:column;align-self:start}.side h2{font-size:18px;margin:4px 0 8px}.side h3{font-size:14px;color:var(--mute);margin:14px 0 2px;font-weight:600}
+.side a{color:inherit;text-decoration:none;padding:7px 10px;border-radius:6px;display:block;line-height:1.3}.side a small{display:block}.side a:hover{background:var(--soft)}.side a[aria-current]{background:var(--mat);color:#fff}.side a[aria-current] small{color:#d8e8e4}
+.find{display:grid;gap:8px;margin-bottom:4px}.add{margin-top:8px;text-align:left}
+.head{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center}.acts{display:flex;flex-wrap:wrap;gap:8px}
+.md p,.md ul,.md ol{margin:.7em 0}.md ul,.md ol{padding-left:1.5em}.md li{margin:.25em 0}.task{list-style:none;margin-left:-1.4em!important}.task label{display:flex;gap:10px;align-items:start}.task input{margin-top:3px}
+.md>h2:first-child{margin-top:.6em}.wl{font-weight:600}.wl.new,.link{all:unset;color:var(--red);cursor:pointer;border-bottom:2px dashed;font-weight:600}.wl.new:focus-visible{outline:3px solid var(--red)}
+blockquote{margin:1em 0;padding:10px 14px;background:var(--soft);border-radius:8px}code{background:var(--soft);padding:1px 5px;border-radius:4px}.photo{max-width:100%;max-height:560px;border-radius:8px;display:block;margin:8px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:.8em 0}th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute);font-weight:600}td small{display:block}
+.back{margin-top:36px;padding-top:4px;border-top:1px solid var(--line)}.back h2{font-size:17px;margin:14px 0 8px}.back a{display:inline-block;margin:0 14px 8px 0}
+.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}.f input,.f select{font-size:16px;color:var(--ink);width:100%}.row{display:flex;gap:10px;align-items:end;margin:10px 0}.row>.f{flex:1}.grow{flex:2!important}.row>input{flex:1}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}.edit #ptitle{font-size:24px;font-weight:700}
+textarea.wikitext{width:100%;min-height:260px;line-height:1.6;resize:vertical;padding:14px}
+.pop{position:absolute;z-index:50;background:var(--bg);border:1px solid var(--mute);border-radius:9px;box-shadow:0 10px 30px #0005;padding:5px;display:grid}
+.pop button{border:0;text-align:left;justify-content:space-between;gap:12px;min-height:40px;padding:6px 10px;background:none}.pop button[aria-selected=true]{background:var(--mat);color:#fff}.pop button[aria-selected=true] small{color:#d8e8e4}
+.st{fill:none;stroke:currentColor;stroke-width:.62;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}.st .fl{fill:currentColor;stroke:none}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 6px}.seg button[aria-pressed=true]{background:var(--mat);border-color:var(--mat);color:#fff;font-weight:600}
+.eg{margin:.3em 0 14px!important}.choices h3 a{color:inherit}.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.opt{border-radius:10px;background:var(--soft);padding:14px;display:flex;flex-direction:column}.opt.best{background:var(--mat);color:#fff}.opt.best small,.opt.best dt,.opt.best footer{color:#cfe4df}.opt.no{background:none;border:2px dashed var(--line)}
+.rank{font-weight:700}.opt.no .rank{color:var(--red)}.who{display:flex;gap:14px;margin:10px 0}.who a{color:inherit}.who h4{font-size:18px}.who p{margin:6px 0 0;font-size:15px}
+.opt dl{margin:0 0 10px;font-size:15px}.opt dl div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid color-mix(in srgb,currentColor 22%,#0000)}dt{color:var(--mute)}dd{margin:0;text-align:right;font-weight:600}.opt footer{margin-top:auto;font-size:13.5px;color:var(--mute)}
+.none{background:var(--soft);padding:16px;border-radius:10px}
+.machine{background:var(--case);color:#f4f4f2;border-radius:12px;padding:16px}.drow{display:flex;gap:6px;align-items:center;margin:4px 0;width:max-content}.drow>span{width:92px;font-size:14px;flex:none}.drow a{color:inherit;padding:8px 12px;border-radius:7px}.drow a:hover{background:#ffffff1f}.drow a.on{background:#f4f4f2;color:#1b1d1f}
+.trio{display:inline-flex;background:var(--case);color:#8b8d94;border-radius:9px;padding:6px;flex:none}.trio>span{padding:6px 8px;border-radius:6px;display:grid;justify-items:center;gap:3px}.trio small{color:inherit;font-size:13px}.trio .on{background:#f4f4f2;color:#1b1d1f}
+.dial{background:var(--soft);border-radius:11px;padding:14px;margin:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;align-items:center}.dial .pick{display:flex;gap:14px;align-items:center}.dial .pick p{margin:0;max-width:170px}.dial small{display:block}
+.dial dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px 16px}.dial dt{font-size:13.5px}.dial dd{text-align:left;line-height:1.3}
+.sdetail{display:flex;gap:24px;align-items:start}.sdetail h2{font-size:32px;margin:0}.sline{display:flex;gap:14px;color:inherit;text-decoration:none;background:var(--soft);border-radius:10px;padding:12px}.sline small{display:block}
+.title{font-size:clamp(26px,3.4vw,38px);font-weight:750;font-stretch:88%;border-color:transparent;padding:2px 6px;margin-left:-6px;flex:1 1 300px;line-height:1.2}.title:hover{border-color:var(--line)}
+.work{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;margin-top:14px}.ctl fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 14px;margin:0}.ctl legend{font-weight:700;padding:0 8px 0 0}.ctl fieldset .muted{margin:0 0 8px;font-size:14px}
+.presets,.newd{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}.num{display:grid;grid-template-columns:1fr 78px 22px;gap:0 8px;align-items:center;margin:8px 0}.num label{grid-column:1/-1;font-size:14.5px}.num input[type=number]{padding:6px 8px}.num input[type=range]{width:100%;height:32px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}.own{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.own label{font-size:13.5px;color:var(--mute);display:grid}.own+button{margin-top:10px}
+.matwrap{background:var(--mat);color:#e9f4f1;border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 20px;align-items:start}figure{margin:0}figcaption{font-weight:600;margin-bottom:6px}.fig{grid-row:span 2}.fig svg{max-height:430px}.matwrap figure:only-of-type,.matwrap .none{grid-column:1/-1;color:var(--ink)}
+.matwrap svg{width:100%;height:auto;display:block}.mat{max-height:620px}.g1{stroke:#ffffff17;stroke-width:.08}.g2{stroke:#ffffff45;stroke-width:.14}.edge{fill:none;stroke:#ffffff80;stroke-width:.3}.cut{stroke:#fff;stroke-width:.35}.seamline{fill:none;stroke:var(--on,#fff);stroke-width:.18;stroke-dasharray:1 .7;opacity:.75}.lab{fill:var(--on,#fff);font-weight:600}
+.sew{stroke:#fff;opacity:.95}.dim{fill:currentColor;font-weight:600}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 26px;margin:18px 0}.need b{display:block;font-size:28px;font-stretch:88%;line-height:1.1}.need span{font-size:15px;color:var(--mute)}.need .warn b{color:var(--red)}
+.alert{border:2px solid var(--red);border-radius:9px;padding:8px 14px;margin:12px 0}.alert p{margin:4px 0}
+.steps{list-style:none;padding:0;margin:10px 0}.steps>li{border-top:1px solid var(--line);padding:12px 0}.tick{display:flex;gap:12px;align-items:center;font-size:17px}.steps .md{margin-left:32px;max-width:760px}.steps .done .md{display:none}.steps .done b{color:var(--mute);text-decoration:line-through}summary{cursor:pointer;font-weight:600;padding:6px 0}
+.vers{list-style:none;padding:0}.vers li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.vers span{flex:1}.vers small{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.cards a{color:inherit;text-decoration:none}.cards svg{background:var(--mat);color:#e9f4f1;border-radius:11px;width:100%;height:230px;padding:14px;display:block;margin-bottom:8px}.cards b,.cards small{display:block}.gal .newd{margin:16px 0 22px}
+dialog{border:0;border-radius:13px;background:var(--bg);color:inherit;padding:22px;width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto}dialog::backdrop{background:#000a}dialog h2{margin-top:0}dialog footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}#bk{width:100%;height:90px;margin-bottom:12px}
+#sew[open]{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:0;display:grid;grid-template-rows:auto 6px 1fr auto}#sew header{background:var(--case);color:#fff;display:flex;gap:16px;align-items:center;padding:10px 16px}#sew header span:first-child{flex:1;font-weight:700}#sew header button{background:none;color:#fff;border-color:#6b6c72}.bar{background:var(--soft)}.bar i{display:block;height:100%;background:var(--fill)}
+.big{overflow:auto;padding:26px max(18px,calc((100vw - 900px)/2));font-size:clamp(19px,2.3vw,24px)}.big h2{font-size:clamp(32px,5vw,52px)}.big .dial{font-size:18px}#sew footer{margin:0;padding:12px 16px;border-top:1px solid var(--line)}#sew footer button{min-height:60px;font-size:19px;padding:0 26px}#sew footer .pri{flex:1;max-width:440px}
+#toast{position:fixed;z-index:60;bottom:18px;left:50%;translate:-50%;background:var(--case);color:#fff;border-radius:9px;padding:9px 16px;display:flex;gap:16px;align-items:center;max-width:calc(100vw - 24px);box-shadow:0 6px 24px #0006}#toast button{background:#fff;color:#111}
+#print{display:none}
+@media(max-width:1000px){.work{display:flex;flex-direction:column;gap:0}.out{display:contents}#pics{order:0}.ctl{order:1}.out>section{order:2}}
+@media(max-width:800px){.two{grid-template-columns:1fr;gap:18px}#plist{max-height:200px;overflow:auto;border-bottom:1px solid var(--line)}[data-v=stitches] .side{max-height:230px;overflow:auto;border-bottom:1px solid var(--line);flex-wrap:nowrap}#app main{scroll-margin-top:12px}.find{grid-template-columns:1fr auto}.dial{grid-template-columns:1fr}.sdetail{flex-direction:column}}
+@media(max-width:560px){.matwrap{grid-template-columns:1fr}.row{flex-wrap:wrap}#top{gap:4px 10px;padding-top:8px}#tabs{order:3;flex-basis:100%}#top b{flex:1}#tabs a{flex:1;text-align:center;padding:8px 4px}.steps .md{margin-left:0}table{font-size:14.5px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
+@page{size:A4;margin:10mm}
+@media print{:root,:root[data-theme]{color-scheme:light}body{background:#fff;color:#000;font-size:11pt}body>*:not(#print){display:none!important}#print{display:block}.sheet{break-after:page;height:276mm;overflow:hidden}.sheet:last-child{break-after:auto}.sheet h1{font-size:22pt}.cap{margin:0 0 2mm;height:6mm}.sheet svg{display:block}.sheet small{color:#000}}
+</style>
+</head>
+<body>
+<header id="top"><b>Sewing bench</b><nav id="tabs" aria-label="Main"><a href="#wiki">Wiki</a><a href="#stitches">Stitches</a><a href="#designs">Designs</a></nav><button id="menu" data-act="menu">Backup</button></header>
+<p id="nostore" hidden>This browser window does not keep data. What you write here is lost when you close it.</p>
+<div id="app"></div>
+<dialog id="dlg"></dialog><dialog id="sew" aria-label="Sew along"></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="print"></div>
+<script>'use strict';
+{
+/* Everything lives in this browser: one IndexedDB store of plain records. */
+const Store = (() => {
+  let db = null, mem = new Map();
+  const S = {ok: true, all: mem};
+  const chan = 'BroadcastChannel' in self ? new BroadcastChannel('sewing-bench') : null;
+  S.onRemote = () => {};
+  const req = r => new Promise((y, n) => { r.onsuccess = () => y(r.result); r.onerror = () => n(r.error); });
+  const tx = mode => db.transaction('kv', mode).objectStore('kv');
+  S.open = async () => {
+    try {
+      const r = indexedDB.open('sewing-bench', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      db = await req(r);
+      const [keys, vals] = await Promise.all([req(tx('readonly').getAllKeys()), req(tx('readonly').getAll())]);
+      keys.forEach((k, i) => mem.set(k, vals[i]));
+      await replay();
+    } catch (e) { S.ok = false; db = null; }
+    if (chan) chan.onmessage = async e => {
+      if (!db) return;
+      const v = await req(tx('readonly').get(e.data));
+      v === undefined ? mem.delete(e.data) : mem.set(e.data, v);
+      S.onRemote(e.data);
+    };
+  };
+  S.get = k => mem.get(k);
+  S.list = p => [...mem].filter(([k]) => k.startsWith(p)).map(([, v]) => v);
+  /* Closing the tab can cut off a database write, so small records are first noted in localStorage and replayed on the next start. */
+  const note = (k, v) => { if (k.startsWith('img:')) return ''; const s = JSON.stringify({v: v ?? null}); try { localStorage.setItem('sb:' + k, s); } catch {} return s; };
+  const clear = (k, s) => { try { if (localStorage.getItem('sb:' + k) === s) localStorage.removeItem('sb:' + k); } catch {} };
+  const replay = async () => {
+    let ks = []; try { ks = Object.keys(localStorage).filter(k => k.startsWith('sb:')); } catch {}
+    for (const n of ks) { const k = n.slice(3); let v; try { v = JSON.parse(localStorage.getItem(n)).v; } catch { continue; } await (v === null ? S.del(k) : S.set(k, v)); }
+  };
+  const write = (k, fn, v) => {
+    if (!db) return Promise.resolve();
+    const s = note(k, v);
+    return new Promise((y, n) => {
+      const t = db.transaction('kv', 'readwrite');
+      fn(t.objectStore('kv')); t.oncomplete = () => { clear(k, s); chan?.postMessage(k); y(); }; t.onerror = t.onabort = () => n(t.error);
+    }).catch(e => { S.ok = false; S.onError?.(e); });
+  };
+  S.set = (k, v) => { mem.set(k, v); return write(k, s => s.put(v, k), v); };
+  S.del = k => { mem.delete(k); return write(k, s => s.delete(k)); };
+  return S;
+})();
+
+/* Fuzzy matching: exact > start > word start > inside > letters in order > small typos. 0 = no match. */
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+function edit(a, b, max) {                       // edit distance with swapped letters, stops early
+  if (Math.abs(a.length - b.length) > max) return 99;
+  let pp = [], p = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i];
+    for (let j = 1; j <= b.length; j++) {
+      c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1]));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], pp[j - 2] + 1);
+    }
+    if (Math.min(...c) > max) return 99;
+    pp = p; p = c;
+  }
+  return p[b.length];
+}
+function score1(q, t) {
+  if (!q) return 1;
+  if (t === q) return 1000;
+  if (t.startsWith(q)) return 900 - t.length;
+  const words = t.split(/[^a-z0-9]+/).filter(Boolean);
+  const wi = words.findIndex(w => w.startsWith(q));
+  if (wi >= 0) return 800 - wi * 10 - t.length;
+  const at = t.indexOf(q);
+  if (at >= 0) return 700 - at - t.length;
+  const qs = q.split(/[^a-z0-9]+/).filter(Boolean);
+  if (qs.length > 1) {                           // every typed word must match some word
+    const each = qs.map(x => score1(x, t));
+    if (each.every(x => x > 0)) return Math.min(600, Math.min(...each) - 50);
+    return 0;
+  }
+  if (q.length >= 4) {
+    const max = q.length > 7 ? 2 : 1;
+    let best = 99;
+    for (const w of words) for (const cut of [w, w.slice(0, q.length), w.slice(0, q.length + 1)]) best = Math.min(best, edit(q, cut, max));
+    if (best <= max) return 500 - best * 60 - t.length;
+  }
+  if (q.length >= 2) {
+    let i = 0, first = -1, last = 0;
+    for (let j = 0; j < t.length && i < q.length; j++) if (t[j] === q[i]) { if (first < 0) first = j; last = j; i++; }
+    if (i === q.length && last - first < q.length * 3) return 300 - (last - first) * 5 - first;
+  }
+  return 0;
+}
+function fuzzy(q, items, keys, limit = 8) {
+  q = norm(q);
+  return items.map(it => {
+    let best = 0, via = '';
+    keys(it).forEach((k, i) => { const s = score1(q, norm(k)) - (i ? 15 : 0); if (s > best) { best = s; via = i ? k : ''; } });
+    return {it, s: best, via};
+  }).filter(r => r.s > 0).sort((a, b) => b.s - a.s || keys(a.it)[0].localeCompare(keys(b.it)[0])).slice(0, limit);
+}
+
+/* The 34 dial positions of the Singer Heavy Duty 4552 (manual p.15), drawn as our own simplified sketches.
+   Key = row + dial position. Row A uses a length of 0-4, row B is S1, row C is S2. */
+const arc = (bulge, from, to) => Array.from({length: 13}, (_, i) => { const t = i / 12; return [bulge * Math.sin(Math.PI * t), from + (to - from) * t]; });
+const SK = {
+  A1: {p: 3, l: [[[3, .3], [3, 2.4]]]},
+  A2: {p: 4, l: [[[0, 0], [6, 2], [0, 4]]]},
+  A3: {p: 6, dash: 1, l: [[[0, 0], [6, 3], [0, 6]]]},
+  A4: {p: 6, l: [[[5, 0], [5, .8]], [[5, 1.2], [5, 1.9], [0, 2.7], [5, 3.5], [5, 4.2]], [[5, 4.7], [5, 5.6]]]},
+  A5: {p: 5, l: [[[5, 0], [3.6, .6], [5, 1.2], [0, 2], [5, 2.8], [3.6, 3.3], [5, 3.9], [3.6, 4.4], [5, 5]]]},
+  A6: {p: 6, l: [[[0, .4], [6, 0]]], f: [[[0, .4], [6, 3.4], [6, 6], [0, 3]]]},
+  A7: {p: 8, f: [[[2, 0], [4, 0], [4, 2], [2, 2]], [[0, 2], [2, 2], [2, 4], [0, 4]], [[2, 4], [4, 4], [4, 6], [2, 6]], [[4, 6], [6, 6], [6, 8], [4, 8]]]},
+  A8: {p: 6, f: [[...arc(6, 0, 6), ...arc(3, 6, 0)]]},
+  A9: {p: 6, l: [[[3, 0], [3, .6], [0, 1.8], [3, 3], [3, 3.6], [6, 4.8], [3, 6]]]},
+  A10: {p: 6, l: [[[6, 0], [6, 1.3], [0, 2], [0, 4], [6, 4.7], [6, 6]]]},
+  A11: {p: 6, l: [[[1, 0], [1, .8]], [[1, 1.2], [1, 1.9], [6, 2.7], [1, 3.5], [1, 4.2]], [[1, 4.7], [1, 5.6]]]},
+  A12: {hole: 1},
+  B1: {p: 3, l: [[[2, .3], [2, 2.4]], [[3, .3], [3, 2.4]], [[4, .3], [4, 2.4]]]},
+  B2: {p: 6, l: [[[0, 0], [6, 2.4]], [[0, .8], [6, 3.2]], [[6, 2.4], [0, 5]], [[6, 3.2], [0, 5.8]]]},
+  B3: {p: 6, l: [[[0, 0], [4, 3], [0, 6]], [[6, 0], [2, 3], [6, 6]]]},
+  B4: {p: 4, l: [[[6, 0], [0, 2], [6, 4]], [[6, .3], [6, 3.6]]]},
+  B5: {p: 4, l: [[[4.4, 0], [6, 1.8], [4.4, 4]], [[6, 1.8], [0, 3.8]]]},
+  B6: {p: 14, l: [[[0, 0], [2, 2.2], [0, 4.5], [6, 7], [3.4, 9], [6, 11], [0, 14]], [[2, 2.2], [3.6, 1.4]], [[3.4, 9], [2, 8.6]], [[6, 11], [5.4, 13]]]},
+  B7: {p: 11, l: [[[0, 0], [4, 4], [2, 5.5], [6, 9.5]], [[4, 0], [0, 4]], [[6, 5.5], [2, 9.5], [4, 11]]]},
+  B8: {p: 14, l: [[[5, 0], [2.6, 2.4], [4.6, 4.6], [0, 7], [4, 9.4], [2.6, 11.6], [5, 14]], [[4.6, 4.6], [2, 5.4], [2.6, 8.2]]]},
+  B9: {p: 6, l: [[[3, 0], [3, 6]], [[3, 0], [0, 2.4]], [[3, 2.8], [6, 5.2]]]},
+  B10: {p: 4, l: [[[0, .3], [0, 3.6]], [[6, .3], [6, 3.6]], [[0, 0], [6, 2], [0, 4]]]},
+  B11: {p: 4, l: [[[0, .3], [0, 3.6]], [[0, 1.4], [6, 3.2]]]},
+  C1: {same: 'B1'}, C2: {same: 'B2'},
+  C3: {p: 6, l: [[[0, 0], [2, 3], [4, 6]], [[4, 0], [2, 3]], [[6, 3], [4, 6]]]},
+  C4: {p: 4, l: [[[6, .3], [6, 3.6]], [[0, 0], [6, 2]]]},
+  C5: {p: 4.4, l: [[[6, 0], [0, 2.2], [6, 4.4]], [[6, 0], [4.4, 2.2], [6, 4.4]]]},
+  C6: {p: 12, l: [[[5.4, 0], [6, 2], [0, 0], [1, 2.4], [0, 4.6], [5, 7], [0, 9], [6, 12]], [[1, 2.4], [2, 1.6]], [[5, 7], [2, 8.6]]]},
+  C7: {p: 16, l: [[[3, 0], [6, 2.6], [0, 8], [6, 13.2], [3, 16]], [[1.6, 2], [4, 4.4]], [[4, 8.2], [2, 9.8]]]},
+  C8: {p: 14, l: [[[5, 0], [2.8, 2.4], [5, 4.6], [1.4, 7], [3, 9], [5, 11.6], [3, 14]], [[1.4, 7], [0, 6.4]], [[3, 9], [4.4, 7.8]]]},
+  C9: {p: 4, l: [[[3, 0], [0, 2], [3, 4]], [[3, 0], [6, 2], [3, 4]], [[3, 0], [3, 4]]]},
+  C10: {p: 4, l: [[[6, 0], [0, 2], [6, 4]], [[0, .2], [0, 2]], [[6, 2.2], [6, 4]]]},
+  C11: {p: 4, l: [[[0, 0], [6, 2], [0, 4]], [[0, .3], [0, 3.6]]]},
+};
+const ROWS = {A: 'your chosen length', B: 'S1', C: 'S2'};
+const NAMES = {
+  A1: ['Straight stitch', 'Rechte steek', 'The everyday seam. Holds two woven pieces together.'],
+  A2: ['Zigzag', 'Zigzagsteek', 'Appliqué, ribbons, edges and patches. Gives a little when stretched.'],
+  A3: ['Multi-step zigzag', 'Multi-step zigzagsteek', 'Finishes raw edges flatter than plain zigzag. Also elastic and tears.', 1],
+  A4: ['Blind hem', 'Blindzoomsteek', 'Nearly invisible hems in woven fabric.'],
+  A5: ['Stretch blind hem', 'Blindzoomsteek voor elastische stoffen', 'Nearly invisible hems in knits.', 1],
+  A12: ['Buttonhole', 'Knoopsgat', 'One-step buttonhole, sized by the button in the foot.'],
+  B1: ['Straight stretch', 'Rechte elastische steek', 'Forward, back, forward again. Very strong, and slow to unpick.', 1],
+  B2: ['Reinforced zigzag', 'Versterkte zigzagsteek', 'Joins fabric edge to edge, or overlapped leather. Also decorative.', 1],
+  B3: ['Honeycomb', 'Honingraatsteek', 'Elastic, smocking and decorative hems.', 1],
+  B4: ['Overedge', 'Afwerksteek', 'Sews and finishes a stretch seam in one pass. Trim afterwards.', 1],
+  B10: ['Closed overlock', 'Gesloten overlocksteek', 'Decorative hems, overlapped seams, belts and bands in stretch fabric.', 1],
+  B11: ['Slant overlock', 'Schuine overlocksteek', 'Sews and finishes a stretch seam in one pass. Stretchier than a normal seam.', 1],
+};
+const ALLST = Object.keys(SK).map(id => {
+  const src = SK[id].same || id, n = NAMES[src], row = id[0], pos = +id.slice(1);
+  return {id, row, pos, name: n ? n[0] : `Decorative ${row === 'A' ? '' : ROWS[row] + '-'}${pos}`, nl: n ? n[1] : 'Decoratieve steek',
+    use: n ? n[2] : 'Decorative. Put stabiliser underneath and test the tension first.', stretch: !!(n && n[3]), named: !!n, same: SK[id].same};
+});
+const ST = Object.fromEntries(ALLST.map(s => [s.id, s]));
+
+function stitchSVG(id, h = 64, cls = '') {
+  const s = SK[SK[id].same || id], H = 24;
+  let g = '';
+  const pts = a => a.map(q => q[0].toFixed(2) + ',' + q[1].toFixed(2)).join(' ');
+  if (s.hole) {
+    g = '<path d="M0 0H6V2.4H0ZM0 21.6H6V24H0Z" class="fl"/>';
+    for (let y = 3.4; y < 21; y += 1.6) g += `<path d="M0 ${y}H2.1M3.9 ${y}H6"/>`;
+  } else for (let y = 0; y < H - .1; y += s.p) {
+    const mv = a => a.map(q => [q[0], q[1] + y]);
+    for (const a of s.l || []) g += `<polyline points="${pts(mv(a))}"${s.dash ? ' stroke-dasharray="1 .75"' : ''}/>`;
+    for (const a of s.f || []) g += `<polygon class="fl" points="${pts(mv(a))}"/>`;
+  }
+  const cid = 'c' + Math.random().toString(36).slice(2, 8);
+  return `<svg class="st ${cls}" viewBox="-1 0 8 24" height="${h}" width="${h / 3}" aria-hidden="true"><clipPath id="${cid}"><rect x="-1" width="8" height="24"/></clipPath><g clip-path="url(#${cid})">${g}</g></svg>`;
+}
+
+const FAB = [
+  {id: 'l', name: 'Light woven', eg: 'thin cotton, voile, silk', needle: 'Universal 70–80', len: '2–2.5', wclass: 'light'},
+  {id: 'm', name: 'Medium woven', eg: 'quilting cotton, linen', needle: 'Universal 80–90', len: '2.5', wclass: 'medium'},
+  {id: 'h', name: 'Heavy woven', eg: 'canvas, denim, wool', needle: 'Denim 100, or 110 for upholstery', len: '3–3.5', wclass: 'heavy'},
+  {id: 'k', name: 'Stretch', eg: 'jersey, sweatshirt, swimwear', needle: 'Stretch 75–90', len: '2.5', wclass: 'stretch'},
+  {id: 'v', name: 'Leather and vinyl', eg: 'leather, oilcloth, vinyl', needle: 'Leather 90–100 (denim for vinyl)', len: '3.5–4', wclass: 'tough'},
+];
+/* rank string follows FAB order: B best, O works, x avoid, - leave out. src: manual page, or '' for general practice. */
+const o = (s, rank, why, set = {}, src = '') => ({s, rank, why, src, ...set});
+const JOBS = [
+  {id: 'join', name: 'Join two pieces', nl: 'naad', opts: [
+    o('A1', 'BBB-B', 'Neat, easy to unpick, and all a woven seam needs.', {}, 17),
+    o('B11', '---B-', 'Sews the seam and finishes the edge in one pass, and stretches with the fabric. Trim afterwards.', {wid: '5'}, 19),
+    o('B1', '-O-O-', 'Stretches and is very strong. Hard to unpick, so be sure first.', {}, 18),
+    o('A2', '---O-', 'A very narrow zigzag. Looks like a straight seam but gives a little.', {wid: '0.5–1', len: '2.5'}),
+    o('A1', '---x-', 'The thread snaps when the fabric stretches.', {}),
+    o('B1', '----x', 'Three passes punch so many holes that leather tears along the line.', {})]},
+  {id: 'strong', name: 'Make a seam extra strong', nl: 'verstevigen', opts: [
+    o('B1', 'xBBBx', 'Every stitch is sewn three times. For crotch seams, armholes and bag straps.', {}, 18),
+    o('A1', 'BOO-B', 'Sew the seam twice, the second line right on or 2 mm beside the first.', {}),
+  ], no: {}},
+  {id: 'fray', name: 'Stop a raw edge fraying', nl: 'afwerken', opts: [
+    o('A3', 'BBBO-', 'Smaller stitches keep the edge flatter than a plain zigzag.', {wid: '3–5', len: '1'}, 18),
+    o('A2', 'xOO--', 'Quick, and fine on firm fabric. It curls thin fabric into a ridge.', {wid: '4–5', len: '2'}),
+    o('B11', '---B-', 'Only when you also sew the seam in the same pass. Most knits do not fray at all.', {wid: '5'}, 19)],
+    none: {v: 'Leather, vinyl and oilcloth do not fray. Leave the edge raw.'}},
+  {id: 'hidden', name: 'Hem that hardly shows', nl: 'blindzoom', opts: [
+    o('A4', 'OBBx-', 'Catches one thread of the front every few stitches. Finish the raw edge first.', {wid: '3–4', len: '1–2', foot: 'Blind hem (F)'}, 19),
+    o('A5', '---B-', 'The same idea with small zigzags, so the hem can stretch.', {wid: '3–4', len: '1–2', foot: 'Blind hem (F)'}, 19)],
+    none: {v: 'A blind hem does not work here. Fold once, clip or glue, and topstitch.'}},
+  {id: 'hem', name: 'Hem with visible stitching', nl: 'zoom', opts: [
+    o('A1', 'BBB-B', 'Fold, press, and sew close to the inner fold.', {}, 17),
+    o('B10', '---B-', 'Covers the raw edge and stretches. Sew from the right side, then trim.', {wid: '5–6'}, 20),
+    o('A1', '---O-', 'With a twin needle you get two neat rows that give a little. Needle position must be centre. The twin needle is not in the box.', {len: '2.5–3'}, 16),
+    o('A2', '---O-', 'Simple and stretchy, with a homemade look.', {wid: '2–3', len: '2.5'})]},
+  {id: 'top', name: 'Topstitch', nl: 'doorstikken', opts: [
+    o('A1', 'BBB-B', 'Use a longer stitch than in the seam. It looks calmer and sits flatter.', {len: '3–4', needle: 'left or right to follow an edge'}, 16),
+    o('B1', '--OB-', 'A bold, thick line for jeans, and it survives stretch.', {}, 18)]},
+  {id: 'zip', name: 'Sew in a zip', nl: 'ritssluiting', opts: [
+    o('A1', 'BBBBB', 'Set the needle to the side where the zip teeth are not, so it clears the foot. Back the opening with interfacing on stretch fabric.', {len: '2–3', foot: 'Zip foot', needle: 'left or right'}, 24)]},
+  {id: 'strap', name: 'Attach a strap or webbing', nl: 'band, hengsel', opts: [
+    o('A1', 'BBB-B', 'Sew a square with a cross inside it. Spreads the load.', {len: '3'}),
+    o('B1', '-OOB-', 'Two short lines of this hold as much as you will ever need.', {}, 18)]},
+  {id: 'elastic', name: 'Sew on elastic', nl: 'elastiek', opts: [
+    o('A3', 'BBBB-', 'Lies flat and stretches fully. Stretch the elastic, not the fabric.', {wid: '5', len: '1–2'}, 5),
+    o('B3', 'OOOO-', 'Decorative and very stretchy. Good for wide elastic that shows.', {wid: '5–6'}, 5),
+    o('A2', 'OOOO-', 'Fine for narrow elastic.', {wid: '3–4', len: '2–2.5'}),
+    o('A1', 'xxxx-', 'The thread breaks the first time you stretch it.', {})],
+    none: {v: 'Elastic is rarely sewn straight onto leather or vinyl. Sew it to a fabric strip first.'}},
+  {id: 'baste', name: 'Hold it for now (baste)', nl: 'rijgen', opts: [
+    o('A1', 'BBBB-', 'Longest stitch and low tension, so you can pull it out again.', {len: '4', tens: '2'}, 24),
+    o('A1', '----x', 'Needle holes stay visible forever. Use clips or tape.', {})]},
+  {id: 'gather', name: 'Gather fabric', nl: 'rimpelen', opts: [
+    o('A1', 'BBBO-', 'Two parallel rows, no backstitching. Pull both bobbin threads together.', {len: '4', tens: '2–3'})],
+    none: {v: 'Too stiff to gather. Use pleats.'}},
+  {id: 'patch', name: 'Appliqué or patch', nl: 'applicatie', opts: [
+    o('A2', 'BBBO-', 'For a mending patch use length 2. For a solid satin edge, go to about 0.5 with stabiliser underneath.', {wid: '4–6', len: '2'}, 20),
+    o('A3', 'OOOB-', 'Softer and flatter than zigzag. Best on fabric that moves.', {wid: '5', len: '1–2'}, 20),
+    o('A1', 'O-O-B', 'Straight line 2 mm inside the edge. The edge may fray a little on woven fabric.', {})]},
+  {id: 'mend', name: 'Mend a tear or small hole', nl: 'stoppen', opts: [
+    o('A3', 'BBBB-', 'Put a scrap underneath, then sew overlapping rows until the damage is covered.', {wid: '5', len: '1–2'}, 21),
+    o('A2', 'OOOO-', 'Works the same way, a little stiffer.', {wid: '4–6', len: '2'}, 21)],
+    none: {v: 'Glue a patch behind it. More needle holes make the tear longer.'}},
+  {id: 'edges', name: 'Join edges without a seam', nl: 'rand tegen rand', opts: [
+    o('B2', '-BBOB', 'Bridges two edges that touch, or two overlapped layers of leather.', {wid: '5–6'}, 5),
+    o('A3', 'BO-B-', 'Lighter and flatter. Good for joining strips of wadding or elastic.', {wid: '5–6', len: '1–1.5'})]},
+  {id: 'buttonhole', name: 'Make a buttonhole', nl: 'knoopsgat', opts: [
+    o('A12', 'BBBO-', 'The button sits in the back of the foot and sets the size. Reinforce the fabric and lower the buttonhole lever. On stretch fabric, sew over a cord so it does not grow.', {wid: '5', len: 'buttonhole zone (0–1)', foot: 'One-step buttonhole'}, 22)],
+    none: {v: 'A dense buttonhole cuts through leather. Use a snap or a punched slot.'}},
+  {id: 'button', name: 'Sew on a button', nl: 'knoop aannaaien', opts: [
+    o('A2', 'BBBBO', 'Lower the feed teeth so nothing moves. Turn the handwheel first to check that the needle lands in both holes.', {wid: '3–4', len: 'no effect, feed teeth down', tens: '2–4', foot: 'Button foot (not in the box), or none for hand-turned stitches'}, 23)]},
+  {id: 'deco', name: 'Decorate', nl: 'versieren', opts: [
+    ...['A6', 'A7', 'A8'].map(s => o(s, 'OBOO-', 'Solid satin shape. Needs a short length and stabiliser.', {wid: '5–6', len: '0.5'}, 5)),
+    ...['C5', 'C9', 'B9', 'C3'].map(s => o(s, 'OBBB-', 'Open line pattern. Looks good in thicker thread.', {wid: '5–6'}, 5))],
+    none: {v: 'Dense patterns perforate leather. A long straight stitch in a contrasting colour works best.'}},
+];
+/* turn an option into dial settings for one fabric */
+function settings(opt, fid) {
+  const f = FAB.find(x => x.id === fid) || FAB[1], st = ST[opt.s];
+  return {s: opt.s, fab: f.id,
+    len: st.row !== 'A' ? ROWS[st.row] : opt.len || f.len,
+    wid: opt.wid || (['A1', 'B1'].includes(opt.s) ? '0' : '5'),
+    tens: opt.tens || '3–5, start at 4',
+    pos: opt.needle || 'centre',
+    foot: opt.foot || (fid === 'v' ? 'Glide foot' : 'Universal'),
+    needle: f.needle};
+}
+
+/* Starter wiki pages. id, title, tag, aliases (Dutch terms included), body. "(manual 13)" = page in the Dutch HD 4552 manual. */
+const TAGS = ['Machine', 'Technique', 'Fabric', 'Project', 'Fix', 'Notes'];
+const SEED = [
+['start', 'Start here', 'Notes', ['home', 'begin'], `This is your own sewing wiki. Change any page, throw pages away, add your own.
+
+- Type \`[[\` while editing to search the pages you already have and link to one. Typos are fine.
+- A link to a page that does not exist yet shows in red. Tap it to create that page.
+- Under each page you see which other pages link to it.
+
+## First evening with the machine
+- [ ] [[Winding and placing the bobbin]]
+- [ ] [[Threading the machine]]
+- [ ] [[Sewing a straight seam]] on a scrap
+- [ ] Check the [[Thread tension]] on that scrap
+- [ ] [[Turning a corner]] and [[Securing a seam]]
+
+## When you wonder which stitch to use
+Open **Stitches** at the top, pick the job and the fabric, and compare the choices. The most common one:
+
+{{job:join}}
+
+## When something goes wrong
+[[Troubleshooting]]`],
+['machine', 'Singer Heavy Duty 4552', 'Machine', ['naaimachine', 'HD4552', 'specs'], `Mechanical machine with 32 different stitches, a one-step buttonhole and a speed slider.
+
+| What | Value |
+| --- | --- |
+| Stitch length | 0 to 4 mm |
+| Stitch width | 0 to 6 mm |
+| Room under the foot | 6.5 mm |
+| Top speed | 1,100 stitches a minute in the manual, 1,000 on the one-pager |
+| Bobbin | Singer Class 15, transparent |
+| Needles | System 130/705H |
+| Weight | 6.6 kg |
+
+(manual 11 and 30)
+
+- **Never oil it.** This machine needs no lubrication (manual 25).
+- It goes to sleep after about 20 minutes. Press the pedal to wake it (manual 6).
+- The **speed slider** limits how fast the pedal can go. Put it to the left while you learn, and for corners and curves.
+- Raise the needle fully before turning the stitch or width dial, or the needle can bend.
+
+See [[Choosing a stitch on the dials]], [[Presser feet]] and [[Cleaning the machine]].`],
+['dials', 'Choosing a stitch on the dials', 'Machine', ['stekenselectieknop', 'stitch selector', 'S1 S2', 'steeklengte', 'steekbreedte'], `Each click of the big stitch dial shows **three** stitches. The length dial decides which of the three you get (manual 15).
+
+1. Raise the needle to its highest point.
+2. Turn the big dial until your stitch lines up with the dot. It must click.
+3. Left stitch: set the length dial to a number from 0 to 4.
+4. Middle stitch: set the length dial to **S1**.
+5. Right stitch: set the length dial to **S2**.
+
+S1 and S2 stitches have a fixed length. You can still change the width.
+
+> The manual page for the straight stretch stitch also lists a length of 2–3. Page 15 says S1 stitches have a fixed length, so use S1.
+
+- **Longer** stitches for thicker fabric, needles and thread. **Shorter** for thin ones.
+- A straight stitch in the centre has width 0. The needle position dial moves it left or right (manual 16).`],
+['threading', 'Threading the machine', 'Machine', ['inrijgen', 'bovendraad', 'draadinsteker', 'needle threader'], `Always thread with the **presser foot up** and the **needle at its highest point**. With the foot down, the thread cannot slip between the tension discs, and you get a nest of loops underneath (manual 10 and 26).
+
+1. Spool on the pin, with a cap that fits snugly against it.
+2. Back to front through both guides on top.
+3. Between the tension discs.
+4. Down the right slot, round the U-turn and up the left slot.
+5. Right to left into the take-up lever, then down again.
+6. Through the lower guides, then through the needle from **front to back**.
+
+**Test it:** foot up, pull the thread: it runs freely. Foot down, pull again: you feel resistance. No difference means you should rethread.
+
+The built-in threader works with needle sizes 70 to 110, not with twin needles (manual 11).
+
+Next: [[Winding and placing the bobbin]]`],
+['bobbin', 'Winding and placing the bobbin', 'Machine', ['spoel', 'opspoelen', 'onderdraad', 'spoelhuis'], `**Winding** (manual 9)
+1. Thread from the spool through the guide and firmly round the winding disc.
+2. Thread end up through the hole in the bobbin. Bobbin on the spindle, spindle to the right.
+3. Hold the thread end, press the pedal for a few turns, stop, and trim the end.
+4. Fill it. It slows down and stops by itself. Push the spindle back to the **left**, or the machine will not sew.
+
+**Placing**
+1. Needle up, machine off. Slide the button to the right and take off the cover.
+2. Drop the bobbin in so the thread unwinds **anticlockwise**.
+3. Finger on the bobbin. Pull the thread right and under the guide, then left until it clicks into the slot.
+4. Leave about 15 cm and close the cover.
+
+Only use Class 15 transparent bobbins like the ones in the box.`],
+['tension', 'Thread tension', 'Machine', ['draadspanning', 'tension', 'spanning'], `Start at **4**. The manual uses 3 to 5 for nearly everything, 2 to 4 for buttons and 2 for basting.
+
+| What you see | Meaning | Do this |
+| --- | --- | --- |
+| Threads meet inside the fabric | Good | Nothing |
+| Bobbin thread shows on **top** | Top tension too high | Lower number |
+| Top thread shows **underneath** | Top tension too low | Higher number |
+| Big loops underneath | Not threaded properly | [[Threading the machine]] again with the foot up |
+
+(manual 13 and 26)
+
+Use two thread colours on a scrap and it is easy to see which is which. For buttonholes and decorative stitches a little top thread underneath is what you want.
+
+Rethread first, then change the needle, and only then touch the dial. That order fixes most problems.`],
+['needles', 'Needles', 'Machine', ['naald', 'naalden', 'needle size'], `Replace the needle after **6 to 8 hours** of sewing, or as soon as it hits something (manual 12).
+
+| Size | Fabric |
+| --- | --- |
+| 70–80 | Thin cotton, silk, T-shirt fabric, chiffon |
+| 80–90 | Quilting cotton, satin, thin linen, thin wool |
+| 90 | Firm weaves, linen, towelling |
+| 100 | Canvas, denim, wool, fleece |
+| 110 | Coat wool, upholstery |
+
+| Type | For |
+| --- | --- |
+| Universal | Most woven fabric |
+| Stretch | Knits, swimwear, fleece, imitation suede and leather |
+| Denim | Canvas, denim, dense weaves |
+| Embroidery | Metallic and special threads |
+
+**Leather needles** are not in the manual's list. Many people use them for real leather, because the tip cuts instead of pushing. Do not use one on fabric.
+
+**Placing:** flat side to the back, push up as far as it goes, tighten (manual 13).`],
+['feet', 'Presser feet', 'Machine', ['naaivoet', 'naaivoeten', 'boventransportvoet', 'glijvoet', 'ritsvoet', 'walking foot'], `| Foot | Dutch | Use it for |
+| --- | --- | --- |
+| Universal | Universele naaivoet | Nearly everything |
+| Zip foot | Ritsvoet | Zips and piping. Clips on left or right of the needle |
+| One-step buttonhole | Knoopsgatvoet | [[Buttonholes]] |
+| Blind hem (F) | Blindzoomvoet | [[Blind hem]], and sewing right along an edge |
+| Walking foot | Boventransportvoet | Several layers, quilting, velvet, fabric that shifts |
+| Glide foot | Glijvoet | Leather, vinyl, oilcloth: anything that sticks |
+
+All six come with the machine. A button foot does not.
+
+**Changing:** needle and foot up, press the lever at the back. Put the new foot's pin under the slot and lower the lifter until it clicks (manual 14).
+
+**Pressure:** more for very thick fabric, less for very thin. Usually leave it alone.`],
+['clean', 'Cleaning the machine', 'Machine', ['schoonmaken', 'onderhoud', 'lint'], `After every few projects, or when you see fluff. Needle up, machine **off** and unplugged.
+
+1. Take off the foot, the bobbin cover and the bobbin.
+2. Brush out the bobbin area with the little brush.
+3. For a deeper clean, unscrew the metal plate and brush underneath.
+4. Put everything back.
+
+Do not blow into it, and do not oil it (manual 25).`],
+['seam', 'Sewing a straight seam', 'Technique', ['rechte naad', 'stikken', 'straight seam', 'seam guide'], `{{set:A1,m}}
+
+1. Right sides together, edges level. Pin or clip across the seam.
+2. Both threads under the foot and to the back.
+3. Line the fabric edge up with the 10 mm line on the metal plate.
+4. Lower the needle, then the foot. **The foot must be down.**
+5. Sew a few stitches forward, a few back, then on. See [[Securing a seam]].
+6. Watch the **guide line**, not the needle. Guide the fabric, never pull it.
+7. Handwheel towards you to lift the needle, foot up, and pull the fabric out to the back.
+
+Take pins out before the needle reaches them. Then press the seam: [[Pressing]].
+
+Related: [[Seam allowance]], [[Turning a corner]]`],
+['secure', 'Securing a seam', 'Technique', ['afhechten', 'aanhechten', 'backstitch', 'achteruit naaien'], `At the start and end, sew 3 or 4 stitches backwards over your own line. Hold the reverse lever down. It only goes backwards while you hold it (manual 16).
+
+Skip it when you are basting or gathering. On leather and vinyl, leave long tails and knot them by hand, because extra holes weaken the edge.`],
+['corner', 'Turning a corner', 'Technique', ['hoek', 'pivot', 'draaien'], `1. Slow down. Use the handwheel for the last stitches.
+2. Stop with the needle **down** in the fabric, one seam allowance from the edge.
+3. Foot up, turn the fabric round the needle, foot down.
+4. Continue.
+
+For a corner that will be turned right side out, sew one or two stitches diagonally across the point, then trim the corner to about 3 mm. It turns out sharper.`],
+['topstitch', 'Topstitching', 'Technique', ['doorstikken', 'edge stitching'], `A visible line on the right side that keeps layers flat.
+
+{{job:top}}
+
+- Press first. Topstitching holds whatever shape is there.
+- Use the edge of the foot as your guide and move the **needle position** for the distance you want.
+- Speed slider low, and stop with the needle down when you need to move your hands.`],
+['edges', 'Finishing raw edges', 'Technique', ['afwerken', 'rafelen', 'fraying', 'overlock'], `Woven fabric frays, inside a bag as well. Finish edges that will not be enclosed by a lining.
+
+{{job:fray}}
+
+Let the needle land just past the edge on the right-hand swing. If the edge curls, use the multi-step zigzag, a lower tension, or thin paper underneath.`],
+['hem', 'Hems', 'Technique', ['zoom', 'omzomen', 'hemming'], `{{job:hem}}
+
+**Double-fold hem**
+1. Press 1 cm to the wrong side.
+2. Fold again by the hem depth (2 to 4 cm) and press.
+3. Sew 2 to 3 mm from the inner fold.
+
+For trouser legs, take off the accessory box and slide the leg over the free arm.
+
+To hide the stitching: [[Blind hem]].`],
+['blind', 'Blind hem', 'Technique', ['blindzoom', 'blindzomen', 'invisible hem'], `{{job:hidden}}
+
+1. Finish the raw edge (woven fabric only). Fold the hem to the wrong side and press.
+2. Fold the hem back under, so about 1 cm of the finished edge sticks out. Wrong side is up.
+3. Lay the fold against the guide on foot F.
+4. The big swing should catch **only a thread or two** of the fold. Adjust with the screw on the foot.
+
+(manual 19). Expect to need two or three tries on a scrap.`],
+['stretch', 'Sewing stretch fabric', 'Technique', ['tricot', 'jersey', 'elastische stof', 'knits'], `The seam has to stretch as much as the fabric, or the thread snaps.
+
+{{job:join,k}}
+
+- Stretch needle. A universal one skips stitches.
+- Do not pull. If the seam goes wavy, lower the foot pressure or use the walking foot.
+- Never start right on the edge, because thin knits get sucked in. Start 1 cm in, or on a scrap.`],
+['zip', 'Zip in a lined pouch', 'Technique', ['rits', 'ritssluiting', 'zipper pouch', 'etui'], `{{set:zip,A1,m}}
+
+1. Outer fabric right side **up**. Zip on top, teeth **down**, edges level.
+2. Lining on top, right side **down**. The zip is now the filling of a sandwich.
+3. Sew about 7 mm from the edge with the [[Presser feet|zip foot]].
+4. Near the slider: stop with the needle down, foot up, move the slider past, continue.
+5. Fold both fabrics away from the zip, press, and [[Topstitching|topstitch]] 3 mm from the fold.
+6. Repeat with the other outer and lining.
+7. **Open the zip halfway** before you close the pouch, or you cannot turn it.
+
+Buy a plastic coil zip a few centimetres too long. You can sew across the coil and cut it. Never sew across metal teeth.`],
+['czip', 'Centred zip', 'Technique', ['gecentreerde rits', 'zipper in a seam'], `{{set:zip,A1,m}}
+
+1. Right sides together. Mark where the zip ends.
+2. Baste the zip section (length 4, tension 2). Sew the rest of the seam normally.
+3. Press the seam open. Lay the zip face down over it and hold it with tape.
+4. Turn to the right side. Sew down one side, across the bottom and up the other. Move the zip foot to the other side of the needle halfway.
+5. Remove the tape and the basting.
+
+(manual 24)`],
+['boxed', 'Boxed corners', 'Technique', ['bodem', 'hoeken', 'boxed bottom', 'gusset'], `Turns a flat bag into one with a bottom.
+
+1. Cut a square from each bottom corner. Its side is **half the finished depth**. Your design already has this in the pattern.
+2. Sew the sides and the bottom, but not the cut-out edges.
+3. Pull the corner open until the side seam lies on the bottom seam. The cut edges now form one straight line.
+4. Fold the two seam allowances in opposite directions, so it stays flat.
+5. Sew across with the normal seam allowance, twice for a bag.
+
+Why half: the square is measured from the raw edge, and the seam allowances cancel out. A 5 cm square gives a 10 cm deep bottom.`],
+['strap', 'Making straps', 'Technique', ['hengsel', 'band', 'handles'], `Cut the strip **four times** as wide as the finished strap.
+
+1. Fold in half lengthwise, press, open.
+2. Fold both long edges to that middle line, press.
+3. Fold in half again. All raw edges are inside.
+4. Topstitch 3 mm from both long edges, both in the same direction, or the strap twists.
+
+{{job:strap}}`],
+['lining', 'Lining and turning', 'Technique', ['voering', 'bag out', 'turning gap', 'keergat'], `1. Sew the outer bag and the lining separately. Leave a gap of 10 to 15 cm in the **bottom of the lining**.
+2. Outer bag right side out. Lining wrong side out. Slide the outer **into** the lining, so right sides touch.
+3. Match the side seams and sew round the top.
+4. Pull everything through the gap.
+5. Close the gap: fold the edges in and sew close to the edge.
+6. Push the lining in, press the top, and topstitch.
+
+Backstitch on both sides of the gap, because turning pulls hard on it.`],
+['thick', 'Sewing thick layers', 'Technique', ['dikke stof', 'bulk', 'canvas', 'denim', 'afstandsplaatje', 'spacer plate'], `- Denim needle 100, stitch length 3 to 3.5, speed slider low.
+- Turn the **handwheel** over the worst part instead of using the pedal.
+- The foot tips when it climbs a seam, and the needle can hit it. Put the **spacer plate** (afstandsplaatje) under the high side to keep the foot level (manual 3).
+- The [[Presser feet|walking foot]] stops the top layer creeping.
+- Trim the layers inside the seam to different widths, so they do not all end at the same place.
+- There is 6.5 mm of room under the foot. If the stack does not slide in easily, redesign the spot: move a strap or a seam a few centimetres.
+
+Your designs show the thickest point for you.`],
+['buttonhole', 'Buttonholes', 'Technique', ['knoopsgat', 'knoopsgaten'], `{{set:buttonhole,A12,m}}
+
+1. Reinforce with [[Interfacing]]. Test on the same layers first.
+2. Put the button in the back of the foot and close the holder on it.
+3. Thread through the hole in the foot and under it.
+4. Pull the buttonhole lever **all the way down** and push it gently away from you.
+5. Sew. It goes from front to back. **It may not stop by itself: watch it and stop when it is done.**
+6. Foot up, lever up.
+7. Cut open from both ends to the middle. A pin across each end stops you cutting too far.
+
+One column denser than the other: adjust the buttonhole balance screw on the side (manual 22 and 23).`],
+['button', 'Sewing on a button', 'Technique', ['knoop', 'knopen aannaaien'], `{{set:button,A2,m}}
+
+1. Lower the feed teeth with the lever at the back of the free arm.
+2. Set the width to the distance between the holes.
+3. Turn the handwheel by hand first. The needle must go into both holes.
+4. Sew a few stitches slowly. Leave a long tail, wrap it under the button and knot it.
+5. Raise the feed teeth again and turn the handwheel one full turn.
+
+(manual 23)`],
+['mend', 'Mending holes and tears', 'Technique', ['repareren', 'verstellen', 'stoppen', 'patch'], `{{job:mend}}
+
+**Large hole:** pin a patch on the right side, sew round its edge with a zigzag, then trim the damaged fabric away from the back (manual 20).
+
+**Tear:** put a slightly larger scrap behind it and sew over the tear in overlapping rows (manual 21).`],
+['press', 'Pressing', 'Technique', ['persen', 'strijken', 'ironing'], `Press after every seam, before you sew across it. Nothing makes more difference to how the result looks.
+
+- **Press, do not slide.** Lift the iron and put it down again.
+- First flat as sewn, then open or to one side.
+- Test the heat on a scrap. Use a cloth on synthetics. Never iron vinyl.`],
+['allowance', 'Seam allowance', 'Technique', ['naadtoeslag', 'naad'], `The strip between the stitching and the cut edge. The designs here use **1 cm** unless you change it, and it is already included in every piece.
+
+- Follow the 10 mm line on the metal plate.
+- Dutch and German patterns often **leave it out**. Check before you cut.
+- What matters most is that it is the same everywhere.`],
+['interfacing', 'Interfacing', 'Fabric', ['vlieseline', 'tussenvoering', 'versteviging', 'stabiliser'], `An extra layer that makes fabric firmer. The iron-on kind has a shiny, bumpy side that goes on the wrong side of the fabric.
+
+- Pouches from quilting cotton: medium iron-on on the outer pieces.
+- Totes from canvas: usually none.
+- Behind buttonholes, snaps and decorative stitches: always.
+
+Cut it without seam allowance if you want thinner seams.`],
+['grain', 'Grainline', 'Fabric', ['draadrichting', 'stofrichting', 'selvedge', 'zelfkant'], `Woven fabric barely stretches along its length, a little across, and a lot diagonally. The arrow on a pattern piece runs **parallel to the finished edge** (selvedge, zelfkant).
+
+Straps cut along the length stretch the least.`],
+['fabric', 'Choosing fabric', 'Fabric', ['stof', 'stoffen', 'fabric guide'], `| Project | Good first choice | Harder |
+| --- | --- | --- |
+| Pouch | Quilting cotton with interfacing | Vinyl, velvet |
+| Tote | Canvas or light denim | Slippery nylon |
+| Cushion | Cotton, linen | Velvet, knits |
+
+- **Wash cotton and linen before cutting.** They shrink.
+- Red and dark blue fleece and denim can stain other fabric and the machine. Wash them first (manual 17).
+- Buy 10% extra. The designs here show how much you need.
+
+See [[Needles]] and [[Grainline]].`],
+['trouble', 'Troubleshooting', 'Fix', ['problemen oplossen', 'problems', 'help', 'storing'], `Try these three first. They fix most problems:
+1. Rethread the top **with the foot up**: [[Threading the machine]]
+2. New needle, flat side to the back, pushed fully up: [[Needles]]
+3. Take the bobbin out and put it back in: [[Winding and placing the bobbin]]
+
+| Problem | Likely cause |
+| --- | --- |
+| Loops or a nest underneath | Top thread is not in the tension discs or take-up lever |
+| Bobbin thread shows on top | Top tension too high, or thread caught somewhere |
+| Skipped stitches | Needle bent, blunt, the wrong type or not fully in |
+| Needle breaks | Pulling the fabric, or a needle too thin |
+| Top thread breaks | Thread caught on the spool, wrong threading, tension too high |
+| Fabric puckers | Tension too high, stitch too short, or stabiliser needed |
+| Fabric does not move | Foot is up, feed teeth are down, or length is 0 |
+| Machine does not sew | Bobbin spindle is still to the right |
+| Tangle at the start | Hold both thread ends for the first stitches |
+| Loud banging | Thread is out of the take-up lever |
+
+(manual 26 to 29)`],
+];
+
+/* Design maths. All sizes in cm. Every piece size includes seam allowance. */
+const CLOTH = [
+  {id: 'cotton', name: 'Quilting cotton', w: 'm', t: .3}, {id: 'linen', name: 'Linen', w: 'm', t: .45},
+  {id: 'canvas', name: 'Canvas', w: 'h', t: .7}, {id: 'denim', name: 'Denim', w: 'h', t: .8},
+  {id: 'light', name: 'Thin cotton or silk', w: 'l', t: .15}, {id: 'knit', name: 'Jersey', w: 'k', t: .6},
+  {id: 'vinyl', name: 'Vinyl or oilcloth', w: 'v', t: .8}];
+const cloth = id => CLOTH.find(c => c.id === id) || CLOTH[0];
+const r1 = n => Math.round(n * 10) / 10;
+const TYPES = {
+  pouch: {name: 'Zip pouch', def: {w: 20, h: 14, d: 8, sa: 1, zsa: .7}, presets: [['Pencils', {w: 21, h: 8, d: 5}], ['Toiletries', {w: 24, h: 16, d: 12}], ['Flat, fits A5', {w: 25, h: 18, d: 0}]],
+    f: [['w', 'Width', 8, 50, .5], ['h', 'Height', 5, 40, .5], ['d', 'Depth', 0, 24, .5], ['sa', 'Seam allowance', .5, 2, .1], ['zsa', 'Allowance at the zip', .5, 1.5, .1]]},
+  tote: {name: 'Tote bag', def: {w: 34, h: 38, d: 10, sa: 1, lined: true, hl: 60, hw: 2.5, pocket: true, pw: 18, ph: 16}, presets: [['Groceries', {w: 34, h: 38, d: 14, hl: 60}], ['Books', {w: 30, h: 36, d: 4, hl: 64}], ['Big market bag', {w: 45, h: 42, d: 18, hl: 66}]],
+    f: [['w', 'Width', 12, 70, .5], ['h', 'Height', 12, 70, .5], ['d', 'Depth', 0, 30, .5], ['hl', 'Handle length', 20, 130, 1], ['hw', 'Handle width', 1.5, 6, .5], ['lined', 'Lining'], ['pocket', 'Pocket'], ['pw', 'Pocket width', 6, 50, .5, 'pocket'], ['ph', 'Pocket height', 6, 40, .5, 'pocket'], ['sa', 'Seam allowance', .5, 2, .1]]},
+  free: {name: 'Own pieces', def: {sa: 1}, presets: [], f: []},
+};
+function build(d) {
+  const p = {...TYPES[d.type].def, ...d.p}, sa = p.sa, P = [], warn = [];
+  const add = (name, fab, qty, w, h, x = {}) => P.push({name, fab, qty, w: r1(w), h: r1(h), sa, ...x});
+  const main = cloth(d.main.cloth), lin = cloth(d.lining.cloth);
+  let bulk = null;
+  if (d.type === 'pouch') {
+    const c = p.d / 2, w = p.w + p.d + 2 * sa, h = p.h + c + sa + p.zsa;
+    add('Outer', 'main', 2, w, h, {c, top: 'zip edge', tsa: p.zsa}); add('Lining', 'lining', 2, w, h, {c, top: 'zip edge', tsa: p.zsa});
+    bulk = {n: 6, mm: 3 * main.t + 3 * lin.t + 1, where: 'where the side seam crosses the end of the zip', plus: ' plus the zip'};
+  }
+  if (d.type === 'tote') {
+    const c = p.d / 2, top = p.lined ? sa : 4, w = p.w + p.d + 2 * sa, h = p.h + c + sa + top;
+    add('Bag', 'main', 2, w, h, {c, top: p.lined ? 'top edge' : 'top edge, 4 cm hem', tsa: top});
+    if (p.lined) add('Bag lining', 'lining', 2, w, h, {c, top: 'top edge', tsa: sa});
+    add('Handle', 'main', 2, 4 * p.hw, p.hl + 2 * (p.lined ? sa + 1 : 3), {strip: 1, sa: 0});
+    if (p.pocket) {
+      add('Pocket', p.lined ? 'lining' : 'main', 1, p.pw + 2 * sa, p.ph + sa + 3, {top: '3 cm hem', tsa: 3});
+      if (p.pw > p.w - 2) warn.push(`The pocket is ${p.pw} cm wide and the bag front is ${p.w} cm. Make the pocket at least 2 cm narrower.`);
+      if (p.ph > p.h - 6) warn.push('The pocket is almost as high as the bag. Leave at least 6 cm above it.');
+    }
+    bulk = p.lined ? {n: 8, mm: 6 * main.t + 2 * lin.t, where: 'where a handle meets the topstitched top edge', plus: ''}
+      : {n: 7, mm: 7 * main.t, where: 'where a handle crosses the hem', plus: ''};
+    if (p.hw * 2 + 4 > p.w) warn.push('The handles do not fit next to each other on this width.');
+  }
+  for (const x of d.extra || []) add(x.name || 'Piece', x.fab, x.qty, x.w, x.h, {own: 1, sa: 0});
+  return {p, P, bulk, warn};
+}
+/* Place rectangles on cloth of a given width: tallest first, each row filled left to right. */
+function layout(pieces, width, gap = 1) {
+  const items = [], bad = [];
+  pieces.forEach((q, pi) => { for (let i = 0; i < q.qty; i++) {
+    let w = q.w, h = q.h, rot = false;
+    if (w > width) { if (h <= width && !q.c) { [w, h] = [h, w]; rot = true; } else { if (!i) bad.push(q); continue; } }
+    items.push({pi, q, w, h, rot});
+  } });
+  items.sort((a, b) => b.h - a.h || b.w - a.w);
+  const rows = [];
+  for (const it of items) {
+    let row = rows.find(r => r.x + it.w <= width && it.h <= r.h);
+    let spot = null;
+    if (!row) for (const r of rows) for (const col of r.cols) if (!spot && it.w <= col.w && col.y + it.h <= r.h) spot = [r, col];
+    if (row) { it.x = row.x; it.y = row.y; row.cols.push({x: row.x, w: it.w, y: it.h + gap}); row.x += it.w + gap; }
+    else if (spot) { const [r, col] = spot; it.x = col.x; it.y = r.y + col.y; col.y += it.h + gap; }
+    else { const y = rows.reduce((s, r) => s + r.h + gap, 0); row = {x: it.w + gap, y, h: it.h, cols: [{x: 0, w: it.w, y: it.h + gap}]}; rows.push(row); it.x = 0; it.y = y; }
+  }
+  return {items, bad, len: rows.length ? rows.reduce((s, r) => s + r.h + gap, -gap) : 0};
+}
+/* Outline of a piece as points, with square cut-outs at the bottom corners when c > 0 */
+function outline(q) {
+  const {w, h, c = 0} = q;
+  return c > 0 ? [[0, 0], [w, 0], [w, h - c], [w - c, h - c], [w - c, h], [c, h], [c, h - c], [0, h - c]] : [[0, 0], [w, 0], [w, h], [0, h]];
+}
+function seamline(q) {
+  const {w, h, c = 0, sa} = q, t = q.tsa || sa;
+  return c > 0 ? [[sa, t], [w - sa, t], [w - sa, h - c - sa], [w - c - sa, h - c - sa], [w - c - sa, h - sa], [c + sa, h - sa], [c + sa, h - c - sa], [sa, h - c - sa]] : [[sa, t], [w - sa, t], [w - sa, h - sa], [sa, h - sa]];
+}
+function steps(d) {
+  const {p, P, bulk} = build(d), fm = cloth(d.main.cloth).w, fl = cloth(d.lining.cloth).w, S = [];
+  const st = (job, s, fab = fm) => { const o = JOBS.find(j => j.id === job).opts.find(x => x.s === s); return settings(o, fab); };
+  const add = (t, x, set) => S.push({t, x, set});
+  const seam = st('join', fm === 'k' ? 'B1' : 'A1'), top = st('top', fm === 'k' ? 'B1' : 'A1'), slow = {...seam, slow: 1};
+  add('Cut the pieces', P.map(q => `- ${q.qty} × **${q.name}** ${q.w} × ${q.h} cm, ${q.fab === 'main' ? 'main fabric' : 'lining fabric'}`).join('\n') + `\n\nCheck the [[Grainline]]. ${P.some(q => q.c) ? `Cut the ${r1(p.d / 2)} cm squares out of the bottom corners too.` : ''}`);
+  if (d.type === 'free') { add('Your own steps', 'This design has only your own pieces. Write the steps in the notes, or in a wiki page.'); return S; }
+  if (d.type === 'pouch') {
+    if (['m', 'l'].includes(fm)) add('Reinforce the outer pieces', 'Iron medium [[Interfacing]] onto the wrong side of both outer pieces.');
+    const z = {...st('zip', 'A1')};
+    add('Sew the first side of the zip', `Outer piece right side up. Zip on it, teeth down, along the zip edge. One lining piece on top, right side down. Sew ${p.zsa} cm from the edge.\n\nUse a plastic zip of at least **${Math.ceil(p.w + p.d + 2 * sa(p) + 3)} cm**. More help: [[Zip in a lined pouch]]`, z);
+    add('Press and topstitch', 'Fold both fabrics away from the zip, wrong sides together. Press, then topstitch 3 mm from the fold. [[Topstitching]]', top);
+    add('Sew the other side of the zip', 'Do the same on the other half of the zip with the second outer and lining. Press and topstitch.', z);
+    add('Open the zip halfway', 'Do it now. If the zip stays closed, you cannot turn the pouch later.');
+    add('Sew round the pouch', `Open everything out. Outer pieces right sides together on one side, linings right sides together on the other. Sew all round with ${p.sa} cm, and leave a **10 cm gap in the bottom of the lining**.${p.d ? ' Do **not** sew the cut-out corners.' : ''}\n\nTurn the handwheel by hand over the ends of the zip. Trim the zip ends afterwards.`, slow);
+    if (p.d) add('Box the four corners', `Two in the outer, two in the lining. Pull each corner open until side seam and bottom seam lie on each other, and sew across. [[Boxed corners]]`, seam);
+    else add('Trim the corners', 'Cut the corners off at an angle, about 3 mm from the stitching.');
+    add('Turn it and close the gap', 'Turn everything through the gap and the open zip. Push the corners out, press, and sew the gap closed close to the edge. [[Lining and turning]]', st('join', fl === 'k' ? 'B1' : 'A1', fl));
+    return S;
+  }
+  const fin = p.lined ? null : st('fray', fm === 'k' ? 'B11' : 'A3', fm === 'v' ? 'm' : fm);
+  if (!p.lined && fm !== 'v') add('Finish the raw edges', 'Zigzag round the bag pieces' + (p.pocket ? ' and the pocket' : '') + ', because there is no lining to hide them. [[Finishing raw edges]]', fin);
+  add('Make the handles', `Fold each strip in four lengthwise to ${p.hw} cm wide, press, and topstitch both long sides. [[Making straps]]`, top);
+  if (p.pocket) add('Sew on the pocket', `Fold the top edge 1 cm and then 2 cm, and sew. Fold in ${p.sa} cm on the other sides and press. Centre it on the right side of one ${p.lined ? 'lining' : 'bag'} piece, about 8 cm below the top, and sew the sides and the bottom. Go back and forth at the top corners.`, {...(p.lined ? st('join', fl === 'k' ? 'B1' : 'A1', fl) : seam)});
+  add('Sew the sides and bottom', `Bag pieces right sides together. Sew both sides and the bottom with ${p.sa} cm.${p.d ? ' Leave the cut-out corners open.' : ''} [[Sewing a straight seam]]`, seam);
+  if (p.lined) add('Sew the lining', 'The same with the lining, but leave a **12 cm gap in the bottom** to turn the bag through.', st('join', fl === 'k' ? 'B1' : 'A1', fl));
+  if (p.d) add('Box the corners', `Two in the bag${p.lined ? ' and two in the lining' : ''}. Side seam on bottom seam, sew across, twice. [[Boxed corners]]`, seam);
+  const at = r1(Math.max(p.hw, p.w / 4));
+  if (p.lined) {
+    add('Baste the handles on', `Bag right side out. Pin each handle to the top edge, hanging **down**, with 1 cm sticking out above the edge. Put the middle of each end ${at} cm from the centre of the bag. Baste inside the seam allowance.`, fm === 'v' ? null : st('baste', 'A1'));
+    add('Join bag and lining', `Lining wrong side out. Put the bag inside it, right sides together, handles in between. Match the side seams and sew round the top with ${p.sa} cm. [[Lining and turning]]`, slow);
+    add('Turn it and close the gap', 'Pull the bag through the gap in the lining. Sew the gap closed. Push the lining into the bag and press the top edge.', st('join', fl === 'k' ? 'B1' : 'A1', fl));
+    add('Topstitch the top edge', `Sew round the top, 5 mm from the edge. This is the thickest spot: about ${bulk.n} layers under the handles. Turn the handwheel there. [[Sewing thick layers]]`, {...top, slow: 1});
+  } else {
+    add('Hem the top', 'Fold the top edge 1 cm to the inside and press, then 3 cm and press.', null);
+    add('Attach the handles', `Push 3 cm of each handle end under the hem, handle hanging down, its middle ${at} cm from the centre of the bag. Sew round the lower edge of the hem. Then fold the handles up and sew a square with a cross over each end. [[Sewing thick layers]]`, {...seam, slow: 1});
+  }
+  return S;
+}
+const sa = p => p.sa;
+
+/* Sewing bench: wiki, stitch chooser and design studio */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const framed = (() => { try { return self !== top; } catch { return true; } })();
+const when = t => new Date(t).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+const UI = {editing: null, undo: {}, q: '', tag: ''};
+let meta = {fab: 'm', seeded: [], last: ''};
+const saveMeta = () => Store.set('meta', meta);
+const pages = () => Store.list('page:'), designs = () => Store.list('design:');
+const getPage = id => Store.get('page:' + id), getDesign = id => Store.get('design:' + id);
+const touch = () => { meta.changed = Date.now(); saveMeta(); };
+const savePage = p => { p.updated = Date.now(); touch(); return Store.set('page:' + p.id, p); };
+const saveDesign = d => { d.updated = Date.now(); touch(); return Store.set('design:' + d.id, d); };
+
+/* ---------- links ---------- */
+const linkables = () => [...pages().map(p => ({kind: 'page', id: p.id, title: p.title, aliases: p.aliases || [], tag: p.tag})),
+  ...designs().map(d => ({kind: 'design', id: d.id, title: d.name, aliases: [], tag: 'Design'}))];
+function resolve(title) {
+  const n = norm(title), L = linkables();
+  return L.find(x => norm(x.title) === n) || L.find(x => x.aliases.some(a => norm(a) === n));
+}
+const LINK = /\[\[([^\[\]|\n]+)(?:\|([^\[\]\n]+))?\]\]/g;
+const stripCode = s => s.replace(/`[^`\n]*`/g, '');
+function linksTo(item) {
+  return [...pages().map(p => ({kind: 'page', id: p.id, title: p.title, text: p.body})), ...designs().map(d => ({kind: 'design', id: d.id, title: d.name, text: d.notes || ''}))]
+    .filter(x => x.id !== item.id && [...stripCode(x.text).matchAll(LINK)].some(m => resolve(m[1])?.id === item.id));
+}
+function renameLinks(from, to) {
+  const n = norm(from), fix = s => s.replace(LINK, (m, t, l) => norm(t) === n ? `[[${to}${l ? '|' + l : ''}]]` : m);
+  for (const p of pages()) { const b = fix(p.body); if (b !== p.body) { p.body = b; p.touched = true; savePage(p); } }
+  for (const d of designs()) if (d.notes) { const b = fix(d.notes); if (b !== d.notes) { d.notes = b; saveDesign(d); } }
+}
+const cleanTitle = s => s.replace(/[\[\]|\n`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
+const freeTitle = (t, id) => { let x = t, i = 2; while ((r => r && r.id !== id)(resolve(x))) x = `${t} ${i++}`; return x; };
+
+/* ---------- text to HTML ---------- */
+function inline(s) {
+  const keep = [], hold = h => `\u0000${keep.push(h) - 1}\u0000`;
+  s = s.replace(/\u0000/g, '');
+  s = s.replace(/`([^`]+)`/g, (m, c) => hold(`<code>${esc(c)}</code>`));
+  s = s.replace(/!\[\[photo:([a-z0-9]+)\]\]/g, (m, id) => { const i = Store.get('img:' + id); return hold(i ? `<img class="photo" src="${esc(i.src)}" alt="Photo">` : '<span class="muted">Photo missing</span>'); });
+  s = s.replace(LINK, (m, t, l) => {
+    const r = resolve(t);
+    return hold(r ? `<a class="wl" href="#${r.kind}-${esc(r.id)}">${esc(l || t)}</a>` : `<button class="wl new" data-act="newpage" data-title="${esc(cleanTitle(t))}" title="Create this page">${esc(l || t)}</button>`);
+  });
+  s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) => hold(`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`));
+  s = s.replace(/https?:\/\/[^\s<>()\u0000]+[^\s<>().,;:!?\u0000]/g, u => hold(`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`));
+  s = esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^\w*])\*([^*\n]+)\*(?!\w)/g, '$1<i>$2</i>');
+  return s.replace(/\u0000(\d+)\u0000/g, (m, i) => keep[i]);
+}
+function embed(kind, arg) {
+  const a = arg.split(',').map(x => x.trim());
+  if (kind === 'job') { const j = JOBS.find(j => j.id === a[0]); if (j) return choices(j, FAB.some(f => f.id === a[1]) ? a[1] : null); }
+  if (kind === 'stitch' && ST[a[0]]) return `<div class="embed">${stitchLine(ST[a[0]])}</div>`;
+  if (kind === 'set') {
+    let job = a.length === 3 ? JOBS.find(j => j.id === a[0]) : null, s = a.at(-2);
+    const f = a.at(-1), op = (job || JOBS.find(j => j.opts.some(x => x.s === s)))?.opts.find(x => x.s === s);
+    if (op) return dialCard(settings(op, f));
+  }
+  return `<p class="muted">Unknown block: ${esc(kind + ':' + arg)}</p>`;
+}
+function md(src) {
+  const L = src.split('\n'); let out = '', i = 0;
+  const cells = l => l.trim().replace(/^\||\|$/g, '').replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '[[$1\u0001$2]]').split('|').map(c => c.trim().replace(/\u0001/g, '|'));
+  while (i < L.length) {
+    const l = L[i]; let m;
+    if (!l.trim()) { i++; continue; }
+    if (m = l.match(/^\{\{(\w+):([^}]+)\}\}\s*$/)) { out += embed(m[1], m[2]); i++; continue; }
+    if (m = l.match(/^(#{1,3})\s+(.*)/)) { out += `<h${m[1].length + 1}>${inline(m[2])}</h${m[1].length + 1}>`; i++; continue; }
+    if (/^\s*\|.*\|/.test(l) && /^\s*\|[\s:|-]+\|\s*$/.test(L[i + 1] || '')) {
+      const head = cells(l); i += 2; let rows = '';
+      while (i < L.length && /^\s*\|/.test(L[i])) rows += `<tr>${cells(L[i++]).map(c => `<td>${inline(c)}</td>`).join('')}</tr>`;
+      out += `<div class="scroll"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`; continue;
+    }
+    if (/^>\s?/.test(l)) { const q = []; while (i < L.length && /^>\s?/.test(L[i])) q.push(L[i++].replace(/^>\s?/, '')); out += `<blockquote>${q.map(inline).join('<br>')}</blockquote>`; continue; }
+    if (/^\s*([-*]|\d+[.)])\s+/.test(l)) {
+      const ol = /^\s*\d/.test(l), re = ol ? /^\s*\d+[.)]\s+(.*)/ : /^\s*[-*]\s+(.*)/; let li = '';
+      while (i < L.length && (m = L[i].match(re))) {
+        const c = m[1].match(/^\[([ xX])\]\s+(.*)/);
+        li += c ? `<li class="task"><label><input type="checkbox" data-line="${i}" ${c[1] !== ' ' ? 'checked' : ''}><span>${inline(c[2])}</span></label></li>` : `<li>${inline(m[1])}</li>`; i++;
+      }
+      out += ol ? `<ol>${li}</ol>` : `<ul>${li}</ul>`; continue;
+    }
+    const para = [l]; i++;
+    while (i < L.length && L[i].trim() && !/^(#{1,3}\s|>|\s*[-*]\s|\s*\d+[.)]\s|\{\{|\s*\|)/.test(L[i])) para.push(L[i++]);
+    out += `<p>${para.map(inline).join('<br>')}</p>`;
+  }
+  return out;
+}
+
+/* ---------- stitches ---------- */
+const RANK = {B: ['Best choice', 'best'], O: ['Also works', 'ok'], x: ['Avoid', 'no']};
+function trio(id) {
+  const n = +id.slice(1);
+  return `<span class="trio">${['A', 'B', 'C'].filter(r => ST[r + n]).map(r => `<span class="${r + n === id ? 'on' : ''}">${stitchSVG(r + n, 54)}<small>${r === 'A' ? '0–4' : ROWS[r]}</small></span>`).join('')}</span>`;
+}
+function dialCard(s) {
+  const st = ST[s.s];
+  return `<div class="dial">
+    <div class="pick">${trio(s.s)}<p><b>${esc(st.name)}</b><small>${esc(st.nl)}</small><small>Click ${st.pos} on the big dial</small></p></div>
+    <dl><div><dt>Length</dt><dd>${esc(s.len)}</dd></div><div><dt>Width</dt><dd>${esc(s.wid)}</dd></div><div><dt>Tension</dt><dd>${esc(s.tens)}</dd></div><div><dt>Needle position</dt><dd>${esc(s.pos)}</dd></div><div><dt>Foot</dt><dd>${esc(s.foot)}</dd></div><div><dt>Needle</dt><dd>${esc(s.needle)}</dd></div>${s.slow ? '<div><dt>Speed slider</dt><dd>Left, slow</dd></div>' : ''}</dl></div>`;
+}
+const stitchLine = s => `<a class="sline" href="#stitch-${s.id}">${stitchSVG(s.id, 48)}<span><b>${esc(s.name)}</b><small>${esc(s.nl)}</small>${esc(s.use)}</span></a>`;
+const fabPick = f => `<div class="seg" role="group" aria-label="Fabric">${FAB.map(x => `<button data-act="fab" data-id="${x.id}" aria-pressed="${x.id === f}">${esc(x.name)}</button>`).join('')}</div>`;
+function choices(j, fixed, full) {
+  const f = fixed || meta.fab, fi = FAB.findIndex(x => x.id === f), F = FAB[fi];
+  const list = j.opts.map(op => ({op, r: op.rank[fi]})).filter(x => x.r !== '-').sort((a, b) => 'BOx'.indexOf(a.r) - 'BOx'.indexOf(b.r));
+  return `<section class="choices">${full ? '' : `<h3><a href="#job-${j.id}">${esc(j.name)}</a> <small>${fixed ? 'in ' + esc(F.name.toLowerCase()) + ' fabric' : ''}</small></h3>`}
+    ${fixed ? '' : fabPick(f)}<p class="muted eg">${esc(F.name)}: ${esc(F.eg)}. Needle: ${esc(F.needle)}.</p>
+    ${list.length ? `<div class="opts">${list.map(({op, r}) => { const s = settings(op, f), st = ST[op.s]; return `<article class="opt ${RANK[r][1]}">
+      <header><span class="rank">${RANK[r][0]}</span></header>
+      <div class="who"><a href="#stitch-${st.id}" aria-label="${esc(st.name)}">${stitchSVG(st.id, 84)}</a><div><h4>${esc(st.name)}</h4><small>${esc(st.nl)}</small><p>${esc(op.why)}</p></div></div>
+      ${r === 'x' ? '' : `<dl><div><dt>Stitch dial</dt><dd>Click ${st.pos}, ${st.row === 'A' ? 'left' : st.row === 'B' ? 'middle' : 'right'}</dd></div><div><dt>Length</dt><dd>${esc(s.len)}</dd></div><div><dt>Width</dt><dd>${esc(s.wid)}</dd></div><div><dt>Tension</dt><dd>${esc(s.tens)}</dd></div>${s.pos !== 'centre' ? `<div><dt>Needle position</dt><dd>${esc(s.pos)}</dd></div>` : ''}<div><dt>Foot</dt><dd>${esc(s.foot)}</dd></div></dl>`}
+      <footer>${op.src ? `Manual page ${op.src}` : 'General practice, test on a scrap'}</footer></article>`; }).join('')}</div>`
+      : `<p class="none">${esc(j.none?.[f] || 'No machine stitch suits this job in this fabric.')}</p>`}</section>`;
+}
+function stitchesView(jobId, stId) {
+  const j = JOBS.find(x => x.id === jobId) || JOBS[0];
+  const s = ST[stId];
+  const grid = ['A', 'B', 'C'].map(r => `<div class="drow"><span>${r === 'A' ? 'Length 0–4' : 'Length ' + ROWS[r]}</span>${ALLST.filter(x => x.row === r).map(x => `<a href="#stitch-${x.id}" class="${x.id === stId ? 'on' : ''}" title="${esc(x.name)}" aria-label="${esc(x.name)}, click ${x.pos}">${stitchSVG(x.id, 66)}</a>`).join('')}</div>`).join('');
+  const uses = s && JOBS.filter(j => j.opts.some(o => (o.s === s.id || o.s === s.same)));
+  const detail = s ? `<div class="sdetail">${trio(s.id)}<div><h2>${esc(s.name)}</h2><p class="muted">${esc(s.nl)}${s.stretch ? ', stretches' : ''}</p><p>${esc(s.use)}</p>
+    <p>Set the stitch dial to click <b>${s.pos}</b> and the length dial to <b>${s.row === 'A' ? 'a number from 0 to 4' : ROWS[s.row]}</b>.${s.same ? ' The same stitch is also under S1.' : ''}</p>
+    ${uses.length ? `<p>Choose it for: ${uses.map(j => `<a href="#job-${j.id}">${esc(j.name.toLowerCase())}</a>`).join(', ')}.</p>` : ''}
+    ${(() => { const p = resolve(s.name); return p ? `<p><a href="#${p.kind}-${esc(p.id)}">Your page about this stitch</a></p>` : s.named ? `<p><button class="link" data-act="newpage" data-title="${esc(s.name)}" data-body="{{stitch:${s.id}}}\n\n">Start a wiki page about it</button></p>` : ''; })()}</div></div>` : '';
+  return `<div class="two"><nav class="side" aria-label="Jobs"><h2>What do you want to do?</h2>${JOBS.map(x => `<a href="#job-${x.id}" ${!s && x === j ? 'aria-current="page"' : ''}>${esc(x.name)}</a>`).join('')}</nav>
+    <main>${s ? detail : `<h1>${esc(j.name)}</h1>${choices(j, null, true)}`}
+    <h2>All stitches on the dial</h2><p class="muted">One column is one click of the big dial. The length dial picks the row. Sketches are simplified.</p><div class="scroll machine">${grid}</div></main></div>`;
+}
+
+/* ---------- wiki ---------- */
+function sideWiki(cur) {
+  const q = UI.q.trim();
+  let list;
+  if (q) {
+    const hits = fuzzy(q, pages(), p => [p.title, ...(p.aliases || [])], 12), ids = new Set(hits.map(h => h.it.id)), n = norm(q);
+    const inText = pages().filter(p => !ids.has(p.id) && norm(p.body).includes(n)).slice(0, 12);
+    list = hits.map(h => `<a href="#page-${esc(h.it.id)}" ${h.it.id === cur ? 'aria-current="page"' : ''}>${esc(h.it.title)}${h.via ? `<small>${esc(h.via)}</small>` : ''}</a>`).join('')
+      + (inText.length ? `<h3>Found in the text</h3>` + inText.map(p => { const b = p.body.replace(/\s+/g, ' '), k = norm(b).indexOf(n); return `<a href="#page-${esc(p.id)}">${esc(p.title)}<small>${esc((k > 20 ? '…' : '') + b.slice(Math.max(0, k - 20), k + 40))}…</small></a>`; }).join('') : '')
+      + (resolve(q) ? '' : `<button class="add" data-act="newpage" data-title="${esc(cleanTitle(q))}">Create “${esc(cleanTitle(q))}”</button>`);
+  } else {
+    const tags = [...new Set([...TAGS, ...pages().map(p => p.tag || 'Notes')])];
+    list = tags.map(t => { const ps = pages().filter(p => (p.tag || 'Notes') === t).sort((a, b) => a.title.localeCompare(b.title)); return ps.length ? `<h3>${esc(t)}</h3>` + ps.map(p => `<a href="#page-${esc(p.id)}" ${p.id === cur ? 'aria-current="page"' : ''}>${esc(p.title)}</a>`).join('') : ''; }).join('');
+  }
+  return list;
+}
+function wikiView(id) {
+  const p = getPage(id);
+  const ed = p && UI.editing === p.id, back = p ? linksTo(p) : [];
+  const body = !p ? '<h1>Page not found</h1><p>It may have been deleted. Pick another page from the list.</p>' : ed ? `<div class="edit">
+      <label class="f">Title<input id="ptitle" value="${esc(p.title)}" maxlength="90" autocomplete="off"></label>
+      <div class="row"><label class="f">Group<input id="ptag" list="tags" value="${esc(p.tag || 'Notes')}" maxlength="30"><datalist id="tags">${TAGS.map(t => `<option>${t}</option>`).join('')}</datalist></label>
+      <label class="f grow">Also known as, separated by commas<input id="palias" value="${esc((p.aliases || []).join(', '))}"></label></div>
+      <div class="tools">${[['[[ Link', 'link'], ['Heading', 'h'], ['Bold', 'b'], ['List', 'ul'], ['Checklist', 'todo'], ['Stitch choices', 'job']].map(([t, a]) => `<button data-act="fmt" data-id="${a}">${t}</button>`).join('')}<label class="btn">Photo<input type="file" id="photo" accept="image/*" hidden></label></div>
+      <textarea id="body" class="wikitext" spellcheck="true" aria-label="Page text" placeholder="Write here. Type [[ to link to another page.">${esc(p.body)}</textarea>
+      <p class="muted" id="saved">Saves while you type.</p></div>` : `<article class="md" data-page="${esc(p.id)}">${md(p.body) || '<p class="muted">Empty page. Choose Edit to start writing.</p>'}</article>`;
+  return `<div class="two"><nav class="side" aria-label="Pages"><div class="find"><input id="q" type="search" placeholder="Search pages" aria-label="Search pages" value="${esc(UI.q)}" autocomplete="off"><button data-act="newpage" class="pri">New page</button></div><div id="plist">${sideWiki(id)}</div></nav>
+    <main>${p ? `<div class="head">${ed ? '' : `<h1>${esc(p.title)}</h1>`}<div class="acts"><button data-act="${ed ? 'done' : 'edit'}" class="pri">${ed ? 'Done' : 'Edit'}</button>${p.seed && p.touched ? '<button data-act="reseed">Restore original</button>' : ''}<button data-act="delpage">Delete</button></div></div>` : ''}${body}
+    ${back.length && !ed ? `<section class="back"><h2>Linked from</h2>${back.map(b => `<a href="#${b.kind}-${esc(b.id)}">${esc(b.title)}</a>`).join('')}</section>` : ''}</main></div>`;
+}
+function newPage(title = '', body = '') {
+  title = cleanTitle(title);
+  const hit = title && resolve(title);
+  if (hit) return go(`${hit.kind}-${hit.id}`);
+  const p = {id: uid(), title: title || freeTitle('New page'), tag: 'Notes', aliases: [], body, created: Date.now(), touched: true};
+  savePage(p); UI.editing = p.id; UI.q = ''; UI.focus = title ? '#body' : '#ptitle'; go('page-' + p.id);
+}
+/* the [[ popup */
+const Pop = {el: null, ta: null, items: [], i: 0, start: 0};
+function popClose() { Pop.el?.remove(); Pop.el = null; }
+function caretXY(ta) {
+  const m = document.createElement('div'), cs = getComputedStyle(ta);
+  for (const k of ['boxSizing', 'width', 'padding', 'border', 'font', 'letterSpacing', 'lineHeight', 'tabSize']) m.style[k] = cs[k];
+  Object.assign(m.style, {position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', top: 0, left: 0});
+  m.textContent = ta.value.slice(0, ta.selectionStart); const s = document.createElement('span'); s.textContent = '|'; m.append(s); document.body.append(m);
+  const r = ta.getBoundingClientRect(), x = r.left + s.offsetLeft, y = r.top + s.offsetTop - ta.scrollTop + s.offsetHeight; m.remove();
+  return [x, y];
+}
+function popCheck(ta) {
+  const m = ta.selectionStart === ta.selectionEnd && ta.value.slice(0, ta.selectionStart).match(/\[\[([^\[\]\n|]*)$/);
+  if (!m) return popClose();
+  const q = m[1], self = UI.editing;
+  Pop.ta = ta; Pop.start = ta.selectionStart - q.length;
+  const pool = linkables().filter(x => x.id !== self);
+  const hits = q.trim() ? fuzzy(q, pool, x => [x.title, ...x.aliases], 7) : pool.sort((a, b) => ((Store.get(`${b.kind}:${b.id}`).updated || 0) - (Store.get(`${a.kind}:${a.id}`).updated || 0)) || a.title.localeCompare(b.title)).slice(0, 7).map(it => ({it, via: ''}));
+  Pop.items = hits.map(h => ({t: h.it.title, sub: h.via || h.it.tag}));
+  const c = cleanTitle(q); if (c && !resolve(c)) Pop.items.push({t: c, isNew: true});
+  if (!Pop.items.length) return popClose();
+  Pop.i = 0;
+  if (!Pop.el) { Pop.el = document.createElement('div'); Pop.el.className = 'pop'; Pop.el.setAttribute('role', 'listbox'); document.body.append(Pop.el); }
+  popDraw();
+  const [x, y] = caretXY(ta), w = Math.min(320, innerWidth - 24), h = Pop.el.offsetHeight;
+  Object.assign(Pop.el.style, {width: w + 'px', left: Math.max(12, Math.min(x, innerWidth - w - 12)) + scrollX + 'px', top: (y + h + 8 > innerHeight && y - h > 60 ? y - h - 30 : y + 4) + scrollY + 'px'});
+}
+const popDraw = () => Pop.el.innerHTML = Pop.items.map((x, i) => `<button role="option" aria-selected="${i === Pop.i}" data-pop="${i}">${x.isNew ? `New page “${esc(x.t)}”` : `${esc(x.t)}<small>${esc(x.sub)}</small>`}</button>`).join('');
+function insert(ta, a, b, text) { ta.focus(); ta.setSelectionRange(a, b); if (!document.execCommand('insertText', false, text)) { ta.setRangeText(text, a, b, 'end'); ta.dispatchEvent(new Event('input', {bubbles: true})); } }
+function popTake(i) {
+  const {ta, start} = Pop, x = Pop.items[i]; let end = ta.selectionEnd;
+  if (ta.value.slice(end, end + 2) === ']]') end += 2;
+  popClose(); insert(ta, start, end, x.t + ']]'); popClose();
+}
+
+/* ---------- designs ---------- */
+function normDesign(d) {
+  const T = TYPES[d.type] ? d.type : 'free', def = TYPES[T].def, p = {};
+  for (const k in def) { const f = TYPES[T].f.find(f => f[0] === k), v = d.p?.[k]; p[k] = typeof def[k] === 'boolean' ? (v === undefined ? def[k] : !!v) : isFinite(+v) && v !== undefined && v !== null && v !== '' ? Math.min(f?.[3] ?? 99, Math.max(f?.[2] ?? 0, +v)) : def[k]; }
+  const c = (x, k, w, col) => ({cloth: CLOTH.some(c => c.id === x?.cloth) ? x.cloth : k, width: Math.min(400, Math.max(20, +x?.width || w)), color: /^#[0-9a-f]{6}$/i.test(x?.color) ? x.color : col});
+  return {...d, type: T, name: cleanTitle(String(d.name || 'Design')) || 'Design', p, main: c(d.main, 'canvas', 140, '#c9572f'), lining: c(d.lining, 'cotton', 110, '#f2c230'),
+    extra: (Array.isArray(d.extra) ? d.extra : []).slice(0, 60).map(x => ({name: String(x.name || 'Piece').slice(0, 40), fab: x.fab === 'lining' ? 'lining' : 'main', qty: Math.min(40, Math.max(1, Math.round(+x.qty) || 1)), w: Math.min(400, Math.max(1, +x.w || 10)), h: Math.min(400, Math.max(1, +x.h || 10))})),
+    notes: String(d.notes || ''), versions: Array.isArray(d.versions) ? d.versions : [], done: Array.isArray(d.done) ? d.done.map(String) : []};
+}
+function newDesign(type, name) {
+  const d = normDesign({id: uid(), type, name: freeTitle(name || TYPES[type].name), created: Date.now(), p: {}, main: type === 'pouch' ? {cloth: 'cotton', width: 110, color: '#2f6fb0'} : {}, extra: type === 'free' ? [{name: 'Front', w: 42, h: 42, qty: 1, fab: 'main'}, {name: 'Back', w: 42, h: 30, qty: 2, fab: 'main'}] : []});
+  saveDesign(d); return d;
+}
+const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+function finished(d) {
+  const {p} = build(d), m = d.main.color, l = d.lining.color;
+  if (d.type === 'free') return '';
+  const w = p.w, h = p.h, dx = p.d * .55, dy = p.d * .32, up = d.type === 'tote' ? Math.min(p.hl / 2.3, h * 1.1) : 3, pad = 6, W = w + dx + pad * 2 + 5, H = h + dy + up + pad * 2;
+  const x = pad + 5, y = pad + up + dy, s = Math.max(W, H) / 60;
+  let g = '';
+  if (d.type === 'tote') {
+    const a = Math.max(p.hw, w / 4), c = x + w / 2, hand = (ox, oy, col) => `<path d="M${c - a + ox} ${y + oy}C${c - a + ox} ${y + oy - up * 1.3} ${c + a + ox} ${y + oy - up * 1.3} ${c + a + ox} ${y + oy}" fill="none" stroke="${col}" stroke-width="${p.hw}"/>`;
+    g += hand(dx, -dy, shade(m, .62)) + `<path d="M${x} ${y}l${dx} ${-dy}h${w}l${-dx} ${dy}Z" fill="${p.lined ? l : shade(m, .55)}"/>`;
+    g += `<path d="M${x + w} ${y}l${dx} ${-dy}v${h}l${-dx} ${dy}Z" fill="${shade(m, .74)}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${m}"/>`;
+    g += `<path d="M${x} ${y + (p.lined ? .8 : 3)}h${w}" class="sew" stroke-width="${.09 * s * 3}" stroke-dasharray="${s} ${s * .6}"/>`;
+    if (p.pocket && !p.lined) g += `<rect x="${x + w / 2 - p.pw / 2}" y="${y + 8}" width="${p.pw}" height="${p.ph}" fill="${shade(m, 1.12)}" class="sew" stroke-width="${.27 * s}" stroke-dasharray="${s} ${s * .6}"/>`;
+    g += hand(0, 0, shade(m, .9));
+  } else {
+    g += `<path d="M${x + w} ${y}l${dx} ${-dy}v${h}l${-dx} ${dy}Z" fill="${shade(m, .74)}"/><path d="M${x} ${y}l${dx} ${-dy}h${w}l${-dx} ${dy}Z" fill="${shade(m, .88)}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${m}"/>`;
+    const zx = x + dx / 2, zy = y - dy / 2; g += `<path d="M${zx} ${zy}h${w}" stroke="#2b2b2f" stroke-width="1.1"/><path d="M${zx} ${zy}h${w}" stroke="#d9d9d9" stroke-width=".4" stroke-dasharray=".4 .3"/><rect x="${zx + w * .72}" y="${zy - .7}" width="2" height="1.4" rx=".4" fill="#c9c9cc"/>`;
+  }
+  const t = `font-size="${s * 2.1}"`;
+  g += `<g class="dim"><text ${t} x="${x + w / 2}" y="${y + h + s * 2.6}" text-anchor="middle">${r1(w)} cm</text><text ${t} transform="translate(${x - s * .9} ${y + h / 2}) rotate(-90)" text-anchor="middle">${r1(h)} cm</text>${p.d ? `<text ${t} x="${x + w + dx / 2 + s}" y="${y + h - dy / 2 + s * 2}">${r1(p.d)} cm</text>` : ''}</g>`;
+  return `<svg viewBox="0 0 ${W + s * 5} ${H}" class="fin" role="img" aria-label="The finished ${esc(TYPES[d.type].name.toLowerCase())}">${g}</svg>`;
+}
+function matSVG(d, fab) {
+  const {P} = build(d), F = d[fab], L = layout(P.filter(q => q.fab === fab), F.width);
+  if (!L.items.length && !L.bad.length) return null;
+  const len = Math.max(L.len, 10), f = Math.max(2.1, F.width / 50);
+  const g = L.items.map(it => {
+    const q = it.q, tr = it.rot ? `translate(${it.x + it.w} ${it.y}) rotate(90)` : `translate(${it.x} ${it.y})`, pt = a => a.map(z => z.join()).join(' ');
+    const fs = Math.min(f, it.w / Math.max(6, q.name.length) * 1.5, it.h / 3.6), turn = it.h > it.w * 2.2, ff = turn ? Math.min(f, it.w / 3) : fs;
+    return `<g transform="${tr}"><polygon points="${pt(outline(q))}" fill="${F.color}" class="cut"/>${q.sa ? `<polygon points="${pt(seamline(q))}" class="seamline"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" class="seamline"/>`).join('') : ''}</g>
+      <g class="lab" transform="translate(${it.x + it.w / 2} ${it.y + it.h / 2})${turn ? ' rotate(-90)' : ''}" font-size="${ff}"><text text-anchor="middle" y="-.2em">${esc(q.name)}</text><text text-anchor="middle" y="1em">${q.w} × ${q.h}</text></g>`;
+  }).join('');
+  return {bad: L.bad, len: L.len, svg: `<svg viewBox="-1 -1 ${F.width + 2} ${len + 2}" class="mat" role="img" aria-label="Pieces laid out on ${fab === 'main' ? 'main' : 'lining'} fabric"><defs><pattern id="g${fab}" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M1 0V10M2 0V10M3 0V10M4 0V10M5 0V10M6 0V10M7 0V10M8 0V10M9 0V10M0 1H10M0 2H10M0 3H10M0 4H10M0 5H10M0 6H10M0 7H10M0 8H10M0 9H10" class="g1"/><path d="M0 0H10M0 0V10" class="g2"/></pattern></defs><rect width="${F.width}" height="${len}" fill="url(#g${fab})"/><rect width="${F.width}" height="${len}" class="edge"/>${g}</svg>`};
+}
+const contrast = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return r * .3 + g * .59 + b * .11 > 140 ? '#17181a' : '#fff'; };
+function pictures(d) {
+  const {bulk, warn} = build(d); let need = [], mats = '';
+  for (const fab of ['main', 'lining']) {
+    const m = matSVG(d, fab); if (!m) continue;
+    const c = cloth(d[fab].cloth), len = Math.ceil(m.len * 1.1 / 5) * 5;
+    need.push(`<div><b>${len} cm</b><span>${fab === 'main' ? 'main fabric' : 'lining'}, ${esc(c.name.toLowerCase())}, from a ${d[fab].width} cm wide roll. Includes 10% spare.</span></div>`);
+    for (const q of m.bad) warn.push(`“${q.name}” is ${q.w} × ${q.h} cm and does not fit on ${d[fab].width} cm wide fabric.`);
+    mats += `<figure style="--on:${contrast(d[fab].color)}"><figcaption>${fab === 'main' ? 'Main fabric' : 'Lining'}</figcaption>${m.svg}</figure>`;
+  }
+  if (bulk) { const mm = r1(bulk.mm); need.push(`<div class="${bulk.mm > 5.5 ? 'warn' : ''}"><b>${bulk.n} layers</b><span>${esc(bulk.where)}${bulk.plus}. Roughly ${mm} mm before pressing${bulk.mm > 5.5 ? ', and there is only 6.5 mm under the foot. Choose thinner fabric for some layers.' : '. The foot has 6.5 mm of room.'}</span></div>`); }
+  return `<div class="matwrap">${finished(d) ? `<figure class="fig"><figcaption>Finished</figcaption>${finished(d)}</figure>` : ''}${mats || '<p class="none">Add a piece to see it here.</p>'}</div>
+    ${warn.length ? `<div class="alert" role="alert">${warn.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : ''}<div class="need">${need.join('')}</div>`;
+}
+const cuts = d => `<div class="scroll"><table><thead><tr><th>Piece</th><th>Cut</th><th>Width × height</th><th>Fabric</th></tr></thead><tbody>${build(d).P.map(q => `<tr><td>${esc(q.name)}</td><td>${q.qty}×</td><td>${q.w} × ${q.h} cm${q.c ? `<small>and ${r1(q.c)} cm squares out of both bottom corners</small>` : ''}</td><td>${q.fab === 'main' ? 'Main' : 'Lining'}</td></tr>`).join('')}</tbody></table></div>`;
+function stepList(d) {
+  const S = steps(d);
+  return `<ol class="steps">${S.map((s, i) => `<li class="${d.done.includes(s.t) ? 'done' : ''}"><label class="tick"><input type="checkbox" data-step="${esc(s.t)}" ${d.done.includes(s.t) ? 'checked' : ''}><b>${i + 1}. ${esc(s.t)}</b></label><div class="md">${md(s.x)}${s.set ? `<details><summary>Machine settings: ${esc(ST[s.set.s].name.toLowerCase())}, length ${esc(s.set.len)}</summary>${dialCard(s.set)}</details>` : ''}</div></li>`).join('')}</ol>`;
+}
+function controls(d) {
+  const T = TYPES[d.type];
+  const fields = T.f.map(([k, n, lo, hi, st, dep]) => typeof T.def[k] === 'boolean' ? `<label class="chk"><input type="checkbox" id="f-${k}" data-p="${k}" ${d.p[k] ? 'checked' : ''}>${n}</label>`
+    : `<div class="num" ${dep && !d.p[dep] ? 'hidden' : ''} data-dep="${dep || ''}"><label for="f-${k}">${n}</label><input type="range" min="${lo}" max="${hi}" step="${st}" value="${d.p[k]}" data-p="${k}" aria-label="${n}"><input type="number" id="f-${k}" min="${lo}" max="${hi}" step="${st}" value="${d.p[k]}" data-p="${k}"><span>cm</span></div>`).join('');
+  const fab = (k, n) => `<fieldset><legend>${n}</legend><label class="f">Fabric<select id="c-${k}" data-fab="${k}" data-k="cloth">${CLOTH.map(c => `<option value="${c.id}" ${c.id === d[k].cloth ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label><div class="row"><label class="f">Roll width, cm<input type="number" id="w-${k}" data-fab="${k}" data-k="width" min="20" max="400" value="${d[k].width}"></label><label class="f">Colour<input type="color" id="k-${k}" data-fab="${k}" data-k="color" value="${d[k].color}"></label></div></fieldset>`;
+  return `${T.presets.length ? `<div class="presets">${T.presets.map((p, i) => `<button data-act="preset" data-id="${i}">${esc(p[0])}</button>`).join('')}</div>` : ''}${fields ? `<fieldset><legend>Finished size</legend>${fields}</fieldset>` : ''}${fab('main', 'Main fabric')}${fab('lining', 'Lining')}
+    <fieldset><legend>Own pieces</legend><p class="muted">Sizes as cut, seam allowance included.</p>${d.extra.map((x, i) => `<div class="own"><input aria-label="Name" data-x="${i}" data-k="name" value="${esc(x.name)}" maxlength="40"><button data-act="delx" data-id="${i}" aria-label="Remove ${esc(x.name)}">Remove</button><label>Width<input type="number" data-x="${i}" data-k="w" min="1" max="400" step=".1" value="${x.w}"></label><label>Height<input type="number" data-x="${i}" data-k="h" min="1" max="400" step=".1" value="${x.h}"></label><label>Count<input type="number" data-x="${i}" data-k="qty" min="1" max="40" value="${x.qty}"></label><label>Fabric<select data-x="${i}" data-k="fab"><option value="main" ${x.fab === 'main' ? 'selected' : ''}>Main</option><option value="lining" ${x.fab === 'lining' ? 'selected' : ''}>Lining</option></select></label></div>`).join('')}<button data-act="addx">Add a piece</button></fieldset>`;
+}
+const versionsHTML = d => d.versions.length ? `<ul class="vers">${d.versions.map((v, i) => ({v, i})).reverse().map(({v, i}) => `<li><span><b>${esc(v.label)}</b><small>${when(v.at)}</small></span><button data-act="restore" data-id="${i}">Go back to this</button><button data-act="delver" data-id="${i}" aria-label="Delete version ${esc(v.label)}">Delete</button></li>`).join('')}</ul>` : '<p class="muted">Save a version before you try something, so you can always go back.</p>';
+function designView(id) {
+  const d = getDesign(id);
+  if (!d) return designsView();
+  const back = linksTo(d), en = UI.editing === d.id;
+  return `<div class="studio"><div class="head"><input id="dname" class="title" value="${esc(d.name)}" aria-label="Design name" maxlength="90"><div class="acts"><button class="pri" data-act="sew">Start sewing</button><button data-act="undo" ${UI.undo[d.id]?.length ? '' : 'disabled'}>Undo</button><button data-act="print">Print pattern</button><button data-act="copyd">Duplicate</button><button data-act="deld">Delete</button></div></div>
+    <div class="work"><form class="ctl" id="ctl" aria-label="Sizes and fabric">${controls(d)}</form><div class="out"><div id="pics">${pictures(d)}</div>
+      <section><h2>Cut list</h2><div id="cuts">${cuts(d)}</div></section>
+      <section><h2>Steps</h2><div id="steps">${stepList(d)}</div></section>
+      <section><h2>Versions</h2><div class="row"><input id="vname" placeholder="Name, for example: wider bottom" aria-label="Version name" maxlength="60"><button data-act="savever">Save version</button></div><div id="vers">${versionsHTML(d)}</div></section>
+      <section><div class="head"><h2>Notes</h2><button data-act="${en ? 'done' : 'editnotes'}">${en ? 'Done' : 'Edit'}</button></div>${en ? `<textarea id="notes" class="wikitext" aria-label="Notes" placeholder="Type [[ to link to a wiki page.">${esc(d.notes)}</textarea>` : `<div class="md" data-notes="1">${md(d.notes) || '<p class="muted">Nothing here yet. You can link wiki pages with [[ here too.</p>'}</div>`}</section>
+      ${back.length ? `<section class="back"><h2>Linked from</h2>${back.map(b => `<a href="#${b.kind}-${esc(b.id)}">${esc(b.title)}</a>`).join('')}</section>` : ''}</div></div></div>`;
+}
+function designsView() {
+  const D = designs().sort((a, b) => b.updated - a.updated);
+  return `<div class="gal"><h1>Designs</h1><div class="newd"><span>Start a new one:</span>${Object.entries(TYPES).map(([k, t]) => `<button data-act="newd" data-id="${k}">${t.name}</button>`).join('')}</div>
+    <div class="cards">${D.map(d => { const n = steps(d), k = n.filter(s => d.done.includes(s.t)).length; return `<a href="#design-${esc(d.id)}">${finished(d) || matSVG(d, 'main')?.svg || ''}<b>${esc(d.name)}</b><small>${TYPES[d.type].name}${k ? `, ${k} of ${n.length} steps done` : ''}</small></a>`; }).join('') || '<p class="muted">No designs yet.</p>'}</div></div>`;
+}
+const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, extra: d.extra}));
+function change(d, fn, redraw) {
+  const u = UI.undo[d.id] ??= [], now = Date.now();
+  if (redraw || now - (UI.lastChange || 0) > 700) { u.push(snap(d)); if (u.length > 50) u.shift(); }
+  UI.lastChange = now; fn(d); Object.assign(d, normDesign(d)); saveDesign(d);
+  if (redraw) return render();
+  $('#pics').innerHTML = pictures(d); $('#cuts').innerHTML = cuts(d); $('#steps').innerHTML = stepList(d); $('[data-act=undo]').disabled = false;
+}
+
+/* ---------- sew-along ---------- */
+let wake = null;
+const lock = async () => { try { wake = await navigator.wakeLock?.request('screen'); } catch {} };
+function sewAlong(d) {
+  const S = steps(d); let i = Math.max(0, S.findIndex(s => !d.done.includes(s.t)));
+  const dlg = $('#sew');
+  const draw = () => {
+    const s = S[i];
+    dlg.innerHTML = `<header><span>${esc(d.name)}</span><span>Step ${i + 1} of ${S.length}</span><button data-s="x">Close</button></header><div class="bar"><i style="width:${(i + 1) / S.length * 100}%"></i></div><div class="big"><h2>${esc(s.t)}</h2><div class="md">${md(s.x)}</div>${s.set ? dialCard(s.set) : ''}</div><footer><button data-s="p" ${i ? '' : 'disabled'}>Back</button><button class="pri" data-s="n">${i === S.length - 1 ? 'Finished' : 'Done, next step'}</button></footer>`;
+    $('.big', dlg).scrollTop = 0; $('[data-s=n]', dlg).focus();
+  };
+  const next = () => { if (!d.done.includes(S[i].t)) d.done.push(S[i].t); saveDesign(d); if (i === S.length - 1) return dlg.close(); i++; draw(); };
+  dlg.onclick = e => { const b = e.target.closest('[data-s]')?.dataset.s; if (b === 'x') dlg.close(); if (b === 'p') { i--; draw(); } if (b === 'n') next(); if (e.target.closest('a,.wl')) dlg.close(); };
+  dlg.onkeydown = e => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft' && i) { i--; draw(); } };
+  dlg.onclose = () => { wake?.release?.(); wake = null; render(); };
+  draw(); dlg.showModal(); lock();
+}
+
+/* ---------- printing: real size on A4, 19 x 26 cm per sheet with 1 cm overlap ---------- */
+function printHTML(d, picks) {
+  const TW = 19, TH = 25.5, OV = 1, {P} = build(d), all = P.filter((q, i) => picks.includes(i));
+  let sheets = `<section class="sheet"><h1>${esc(d.name)}</h1><p>Print at 100% or “actual size”. Measure this square first: it must be exactly 5 × 5 cm.</p><svg width="50mm" height="50mm" viewBox="0 0 5 5" id="test"><rect x=".02" y=".02" width="4.96" height="4.96" fill="none" stroke="#000" stroke-width=".04"/><text x="2.5" y="2.7" font-size=".5" text-anchor="middle">5 × 5 cm</text></svg>${cuts(d)}<p>Seam allowance is included. Solid line: cut. Dashed line: sew. Overlap neighbouring sheets by 1 cm, up to the grey line.</p></section>`;
+  for (const q of all) {
+    const nx = Math.max(1, Math.ceil((q.w - OV) / (TW - OV))), ny = Math.max(1, Math.ceil((q.h - OV) / (TH - OV)));
+    const pt = a => a.map(z => z.join()).join(' ');
+    for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
+      const x = c * (TW - OV), y = r * (TH - OV);
+      sheets += `<section class="sheet"><p class="cap"><b>${esc(q.name)}</b>, cut ${q.qty}, ${q.w} × ${q.h} cm. Row ${r + 1} of ${ny}, sheet ${c + 1} of ${nx}</p><svg width="${TW * 10}mm" height="${TH * 10}mm" viewBox="${x} ${y} ${TW} ${TH}"><g fill="none" stroke="#999" stroke-width=".03">${c ? `<path d="M${x + OV} ${y}v${TH}"/>` : ''}${r ? `<path d="M${x} ${y + OV}h${TW}"/>` : ''}</g><polygon points="${pt(outline(q))}" fill="none" stroke="#000" stroke-width=".06"/>${q.sa ? `<polygon points="${pt(seamline(q))}" fill="none" stroke="#000" stroke-width=".04" stroke-dasharray=".4 .25"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" stroke="#000" stroke-width=".03" stroke-dasharray=".2 .2"/>`).join('') : ''}<path d="M${q.w / 2} ${Math.min(3, q.h * .25)}V${Math.max(q.h - 3, q.h * .75)}" stroke="#000" stroke-width=".04"/><text x="${q.w / 2 + .3}" y="${Math.min(q.h / 2, TH / 2)}" font-size=".6">grainline</text></svg></section>`;
+    }
+  }
+  return sheets;
+}
+function printDialog(d) {
+  const {P} = build(d);
+  dialog(`<h2>Print at real size</h2>${framed ? '<p class="alert">Printing is blocked in this preview. Open the downloaded file, or the GitHub version later, to print.</p>' : ''}<p>Straight pieces are often quicker to draw with a ruler from the cut list. Choose what you want on paper.</p>${P.map((q, i) => { const n = Math.max(1, Math.ceil((q.w - 1) / 18)) * Math.max(1, Math.ceil((q.h - 1) / 24.5)); return `<label class="chk"><input type="checkbox" name="pc" value="${i}" ${q.strip || P.findIndex(z => z.w === q.w && z.h === q.h && z.c === q.c) < i ? '' : 'checked'}>${esc(q.name)}, ${q.w} × ${q.h} cm (${n} ${n > 1 ? 'sheets' : 'sheet'})</label>`; }).join('')}`,
+    [['Print', () => { $('#print').innerHTML = printHTML(d, $$('[name=pc]:checked').map(x => +x.value)); $('#dlg').close(); setTimeout(() => print(), 60); }, framed]]);
+}
+
+/* ---------- backup ---------- */
+function backupData() {
+  const all = [...pages().map(p => p.body), ...designs().map(d => d.notes)].join(' ');
+  return {app: 'sewing-bench', v: 1, at: new Date().toISOString(), pages: pages(), designs: designs(), images: Store.list('img:').filter(i => all.includes('photo:' + i.id)), seeded: meta.seeded};
+}
+const backedUp = () => { meta.backup = Date.now(); saveMeta(); badge(); };
+function menu() {
+  dialog(`<h2>Backup</h2><p>Your pages and designs are stored only in this browser. A backup file keeps them safe and moves them to another device.</p><p><b>${meta.backup ? 'Last backup: ' + when(meta.backup) : 'No backup made yet.'}</b></p>
+    ${framed ? '<p class="alert">Downloads are blocked in this preview, so copy the text and keep it in a file.</p><textarea id="bk" readonly aria-label="Backup text"></textarea>' : ''}
+    <label class="btn">Load a backup file<input type="file" id="imp" accept=".json,application/json" hidden></label><p class="muted">Loading adds what is in the file. Pages and designs you also have here are replaced by the version in the file.</p>`,
+    [[framed ? 'Copy backup' : 'Save backup file', async () => {
+      const s = JSON.stringify(backupData());
+      if (framed) { try { await navigator.clipboard.writeText(s); toast('Copied. Paste it into a text file.'); backedUp(); } catch { $('#bk').select(); toast('Copy the selected text yourself.'); } return; }
+      const t = new Date(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], {type: 'application/json'})); a.download = `sewing-backup-${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      backedUp(); $('#dlg').close(); toast('Backup saved to your downloads.');
+    }]]);
+  if (framed) $('#bk').value = JSON.stringify(backupData());
+}
+async function restoreFile(file) {
+  let j; try { j = JSON.parse(await file.text()); } catch { return toast('That file is not a backup from this app.'); }
+  if (j?.app !== 'sewing-bench' || !Array.isArray(j.pages) || !Array.isArray(j.designs)) return toast('That file is not a backup from this app.');
+  const okId = x => x && /^[a-z0-9-]{1,40}$/i.test(x.id);
+  let n = 0;
+  for (const i of j.images || []) if (okId(i) && /^data:image\/(jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(i.src)) await Store.set('img:' + i.id, {id: i.id, src: i.src});
+  for (const p of j.pages) if (okId(p)) { n++; await Store.set('page:' + p.id, {id: p.id, title: freeTitle(cleanTitle(String(p.title || 'Page')) || 'Page', p.id), tag: String(p.tag || 'Notes').slice(0, 30), aliases: (Array.isArray(p.aliases) ? p.aliases : []).map(a => cleanTitle(String(a))), body: String(p.body || ''), created: +p.created || Date.now(), updated: +p.updated || Date.now(), seed: !!p.seed, touched: !!p.touched}); }
+  for (const d of j.designs) if (okId(d)) { n++; const x = normDesign(d); x.name = freeTitle(x.name, d.id); x.updated = +d.updated || Date.now(); x.versions = x.versions.map(v => ({at: +v.at || Date.now(), label: String(v.label || 'Version').slice(0, 60), snap: v.snap || {}})); await Store.set('design:' + d.id, x); }
+  meta.seeded = [...new Set([...meta.seeded, ...(Array.isArray(j.seeded) ? j.seeded.map(String) : [])])]; saveMeta();
+  $('#dlg').close(); toast(`Loaded ${n} pages and designs.`); render();
+}
+function badge() {
+  const need = meta.changed && (!meta.backup || meta.changed - meta.backup > 3 * 864e5) && meta.userEdits;
+  $('#menu').classList.toggle('due', !!need);
+}
+
+/* ---------- small helpers ---------- */
+function dialog(html, btns = []) {
+  const d = $('#dlg'); d.innerHTML = `<div>${html}</div><footer><button data-b="x">Close</button>${btns.map((b, i) => `<button class="pri" data-b="${i}" ${b[2] ? 'disabled' : ''}>${b[0]}</button>`).join('')}</footer>`;
+  d.onclick = e => { const b = e.target.closest('[data-b]')?.dataset.b; if (b === 'x') d.close(); else if (b) btns[b][1](); };
+  if (!d.open) d.showModal();
+}
+let tt; function toast(msg, undo) {
+  const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>Undo</button>' : ''}`; t.hidden = false;
+  if (undo) $('button', t).onclick = () => { t.hidden = true; undo(); };
+  clearTimeout(tt); tt = setTimeout(() => t.hidden = true, undo ? 9000 : 4500);
+}
+async function addPhoto(file, ta) {
+  if (!file?.type.startsWith('image/')) return;
+  try {
+    const b = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+    c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+    const id = uid(); await Store.set('img:' + id, {id, src: c.toDataURL('image/jpeg', .82)});
+    insert(ta, ta.selectionStart, ta.selectionEnd, `\n![[photo:${id}]]\n`);
+  } catch { toast('This picture could not be read. Try a JPG or PNG.'); }
+}
+const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
+const route = () => { const h = decodeURIComponent(location.hash.slice(1)), m = h.match(/^(page|design|job|stitch)-(.+)$/); return m ? {v: m[1], id: m[2]} : {v: h || 'wiki'}; };
+let shown = '';
+function render() {
+  popClose();
+  const r = route(), same = shown === location.hash, y = scrollY;
+  if (UI.editing && UI.editing !== r.id) UI.editing = null;
+  let h, tab;
+  if (r.v === 'design' && getDesign(r.id)) { h = designView(r.id); tab = 'designs'; }
+  else if (r.v === 'design' || r.v === 'designs') { h = designsView(); tab = 'designs'; }
+  else if (r.v === 'job' || r.v === 'stitch' || r.v === 'stitches') { h = stitchesView(r.id, r.v === 'stitch' ? r.id : null); tab = 'stitches'; }
+  else { h = wikiView(r.v === 'page' ? r.id : getPage('start') ? 'start' : pages()[0]?.id); tab = 'wiki'; }
+  $('#app').innerHTML = h; $('#app').dataset.v = tab;
+  $$('#tabs a').forEach(a => a.toggleAttribute('data-on', a.hash === '#' + tab));
+  $$('#tabs a').forEach(a => a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (!same) scrollTo(0, 0); else scrollTo(0, y);
+  if (!same && innerWidth < 800 && (r.v === 'page' || r.v === 'job' || r.v === 'stitch')) $('#app main')?.scrollIntoView();
+  shown = location.hash;
+  if (UI.focus) { const e = $(UI.focus); UI.focus = null; if (e) { e.focus(); e.select?.(); if (e.id === 'body') e.setSelectionRange(e.value.length, e.value.length); } }
+  grow(); badge();
+}
+const grow = () => $$('textarea.wikitext').forEach(t => { const y = scrollY; t.style.height = 'auto'; t.style.height = Math.max(260, t.scrollHeight + 4) + 'px'; scrollTo(0, y); });
+const curPage = () => { const r = route(); return getPage(r.v === 'page' ? r.id : 'start'); }, curDesign = () => getDesign(route().id);
+let st; const pend = {};
+function later(k, fn) { pend[k] = fn; clearTimeout(st); st = setTimeout(flush, 350); }
+function flush() { clearTimeout(st); for (const k in pend) { const f = pend[k]; delete pend[k]; f(); } }
+
+/* ---------- events ---------- */
+const A = {
+  newpage: b => { flush(); const body = b.dataset.body || ''; userEdit(); newPage(b.dataset.title, body); },
+  edit: () => { const p = curPage(); if (route().v !== 'page') { UI.editing = p.id; UI.focus = '#body'; return go('page-' + p.id); } UI.editing = p.id; UI.focus = '#body'; render(); },
+  done: () => { flush(); UI.editing = null; render(); },
+  editnotes: () => { UI.editing = curDesign().id; UI.focus = '#notes'; render(); },
+  delpage: () => { flush(); const p = curPage(); UI.editing = null; Store.del('page:' + p.id); userEdit(); go('wiki'); toast(`Deleted “${p.title}”.`, () => { Store.set('page:' + p.id, p); go('page-' + p.id); }); },
+  reseed: () => { const p = curPage(), s = SEED.find(s => s[0] === p.id), old = {...p}; Object.assign(p, {body: s[4], touched: false}); savePage(p); UI.editing = null; render(); toast('Original text is back.', () => { savePage(old); render(); }); },
+  fab: b => { flush(); meta.fab = b.dataset.id; saveMeta(); render(); },
+  fmt: b => {
+    const t = $('#body'), a = t.selectionStart, z = t.selectionEnd, sel = t.value.slice(a, z), nl = a && t.value[a - 1] !== '\n' ? '\n' : '';
+    const k = b.dataset.id;
+    if (k === 'job') return dialog(`<h2>Insert stitch choices</h2><p>Shows the comparison for a job inside this page.</p><label class="f">Job<select id="jobsel">${JOBS.map(j => `<option value="${j.id}">${esc(j.name)}</option>`).join('')}</select></label>`, [['Insert', () => { const v = $('#jobsel').value; $('#dlg').close(); insert(t, a, z, `${nl}{{job:${v}}}\n`); }]]);
+    insert(t, a, z, {link: '[[' + sel, h: `${nl}## ${sel}`, b: `**${sel || 'bold'}**`, ul: nl + (sel || '').split('\n').map(l => '- ' + l).join('\n'), todo: nl + (sel || '').split('\n').map(l => '- [ ] ' + l).join('\n')}[k]);
+    if (k === 'link') popCheck(t);
+  },
+  newd: b => { userEdit(); go('design-' + newDesign(b.dataset.id).id); },
+  preset: b => { const d = curDesign(); change(d, d => Object.assign(d.p, TYPES[d.type].presets[b.dataset.id][1]), true); },
+  undo: () => { const d = curDesign(), u = UI.undo[d.id]?.pop(); if (u) { Object.assign(d, u); saveDesign(d); render(); } },
+  addx: () => change(curDesign(), d => d.extra.push({name: 'Piece ' + (d.extra.length + 1), w: 20, h: 20, qty: 1, fab: 'main'}), true),
+  delx: b => change(curDesign(), d => d.extra.splice(b.dataset.id, 1), true),
+  copyd: () => { flush(); const d = curDesign(), n = {...JSON.parse(JSON.stringify(d)), id: uid(), name: freeTitle(d.name + ' copy'), done: [], created: Date.now()}; saveDesign(n); go('design-' + n.id); toast('This is the copy. The original is unchanged.'); },
+  deld: () => { flush(); const d = curDesign(); Store.del('design:' + d.id); go('designs'); toast(`Deleted “${d.name}”.`, () => { Store.set('design:' + d.id, d); go('design-' + d.id); }); },
+  savever: () => { const d = curDesign(); d.versions.push({at: Date.now(), label: $('#vname').value.trim() || `Version ${d.versions.length + 1}`, snap: snap(d)}); saveDesign(d); userEdit(); $('#vname').value = ''; $('#vers').innerHTML = versionsHTML(d); toast('Version saved.'); },
+  restore: b => { const d = curDesign(), v = d.versions[b.dataset.id]; change(d, d => Object.assign(d, JSON.parse(JSON.stringify(v.snap))), true); toast(`Back to “${v.label}”.`, () => A.undo()); },
+  delver: b => { const d = curDesign(), i = +b.dataset.id, v = d.versions.splice(i, 1)[0]; saveDesign(d); $('#vers').innerHTML = versionsHTML(d); toast('Version deleted.', () => { d.versions.splice(i, 0, v); saveDesign(d); render(); }); },
+  sew: () => { flush(); UI.editing = null; sewAlong(curDesign()); },
+  print: () => printDialog(curDesign()),
+  menu,
+};
+const userEdit = () => { if (!meta.userEdits) { meta.userEdits = true; saveMeta(); navigator.storage?.persist?.().catch(() => {}); } };
+document.addEventListener('click', e => {
+  const pb = e.target.closest('[data-pop]'); if (pb) return popTake(+pb.dataset.pop);
+  const b = e.target.closest('[data-act]'); if (b) { e.preventDefault(); if ($('#sew').open) $('#sew').close(); return A[b.dataset.act](b); }
+  if (e.target.classList?.contains('wikitext')) popCheck(e.target); else popClose();
+});
+document.addEventListener('mousedown', e => { if (e.target.closest('.pop')) e.preventDefault(); });
+document.addEventListener('submit', e => e.preventDefault());
+document.addEventListener('input', e => {
+  const t = e.target, r = route();
+  if (t.id === 'q') { UI.q = t.value; $('#plist').innerHTML = sideWiki(r.id); return; }
+  if (t.id === 'body') { const p = getPage(UI.editing); userEdit(); grow(); popCheck(t); later('p' + p.id, () => { p.body = t.value; p.touched = true; savePage(p); const s = $('#saved'); if (s) s.textContent = Store.ok ? 'Saved.' : 'Not saved: this browser blocks storage.'; }); return; }
+  if (t.id === 'notes') { const d = getDesign(UI.editing); userEdit(); grow(); popCheck(t); later('d' + d.id, () => { d.notes = t.value; saveDesign(d); }); return; }
+  if (t.dataset.p && t.type !== 'checkbox') {
+    if (t.value === '' || (t.type === 'number' && !t.validity.valid && !t.validity.stepMismatch)) return;
+    $$(`[data-p="${t.dataset.p}"]`).forEach(x => { if (x !== t) x.value = t.value; });
+    userEdit(); change(curDesign(), d => d.p[t.dataset.p] = +t.value);
+  }
+  if (t.dataset.fab && t.type !== 'number') { userEdit(); change(curDesign(), d => d[t.dataset.fab][t.dataset.k] = t.value); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, d = curDesign();
+  if (t.id === 'photo') return addPhoto(t.files[0], $('#body'));
+  if (t.id === 'imp') return restoreFile(t.files[0]);
+  if (t.id === 'ptitle' || t.id === 'palias' || t.id === 'ptag') {
+    const p = getPage(UI.editing); flush(); p.touched = true;
+    if (t.id === 'ptag') p.tag = t.value.trim() || 'Notes';
+    if (t.id === 'palias') p.aliases = t.value.split(',').map(cleanTitle).filter(Boolean);
+    if (t.id === 'ptitle') {
+      const n = cleanTitle(t.value), hit = n && resolve(n), old = p.title;
+      if (!n || (hit && hit.id !== p.id)) { t.value = old; return toast(n ? `There is already something called “${hit.title}”.` : 'A page needs a title.'); }
+      if (n !== old) { p.title = n; savePage(p); renameLinks(old, n); const b = $('#body'); if (b) b.value = p.body; }
+      t.value = p.title;
+    }
+    savePage(p); $('#plist').innerHTML = sideWiki(p.id); return;
+  }
+  if (t.dataset.line) {
+    const holder = t.closest('[data-page]'), notes = t.closest('[data-notes]'), rec = holder ? getPage(holder.dataset.page) : notes ? d : null; if (!rec) return;
+    const k = holder ? 'body' : 'notes', L = rec[k].split('\n'); L[+t.dataset.line] = L[+t.dataset.line].replace(/\[[ xX]\]/, t.checked ? '[x]' : '[ ]'); rec[k] = L.join('\n');
+    if (holder) { rec.touched = true; savePage(rec); } else saveDesign(rec); return userEdit();
+  }
+  if (!d) return;
+  if (t.id === 'dname') { const n = cleanTitle(t.value), hit = n && resolve(n), old = d.name; if (!n || (hit && hit.id !== d.id)) { t.value = old; return toast(n ? `There is already something called “${hit.title}”.` : 'A design needs a name.'); } d.name = n; saveDesign(d); if (n !== old) renameLinks(old, n); userEdit(); return; }
+  if (t.dataset.step) { d.done = d.done.filter(x => x !== t.dataset.step); if (t.checked) d.done.push(t.dataset.step); saveDesign(d); t.closest('li').classList.toggle('done', t.checked); return userEdit(); }
+  if (t.dataset.p && t.type === 'checkbox') { change(d, d => d.p[t.dataset.p] = t.checked); $$('.num[data-dep]').forEach(n => { if (n.dataset.dep) n.hidden = !d.p[n.dataset.dep]; }); return userEdit(); }
+  if (t.dataset.p) { $$(`[data-p="${t.dataset.p}"]`).forEach(x => x.value = d.p[t.dataset.p]); return; }
+  if (t.dataset.fab && t.type === 'number') { change(d, d => d[t.dataset.fab][t.dataset.k] = +t.value); t.value = d[t.dataset.fab][t.dataset.k]; return userEdit(); }
+  if (t.dataset.x) { const i = +t.dataset.x, k = t.dataset.k; change(d, d => d.extra[i][k] = t.type === 'number' ? +t.value : t.value); t.value = d.extra[i][k]; userEdit(); }
+});
+document.addEventListener('paste', e => { if (e.target.id !== 'body') return; const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); addPhoto(f, e.target); } });
+document.addEventListener('keydown', e => {
+  if (Pop.el && e.target === Pop.ta) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); Pop.i = (Pop.i + (e.key === 'ArrowDown' ? 1 : -1) + Pop.items.length) % Pop.items.length; return popDraw(); }
+    if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); return popTake(Pop.i); }
+    if (e.key === 'Escape') { e.preventDefault(); return popClose(); }
+  }
+  if (e.key === 'Escape' && UI.editing && !$('dialog[open]')) return A.done();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (route().v !== 'page') { go('wiki'); setTimeout(() => $('#q')?.focus(), 30); } else $('#q')?.focus(); }
+  if (e.target.id === 'q' && e.key === 'Enter') { const a = $('#plist a, #plist .add'); a?.click(); }
+});
+document.addEventListener('keyup', e => { if (e.target.classList?.contains('wikitext') && /^(Arrow(Left|Right)|Home|End)$/.test(e.key)) popCheck(e.target); });
+addEventListener('hashchange', () => { flush(); render(); });
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if ($('#sew').open) lock(); });
+
+(async () => {
+  await Store.open();
+  meta = {...meta, ...(Store.get('meta') || {})};
+  for (const [id, title, tag, aliases, body] of SEED) {
+    const p = getPage(id);
+    if (!p && !meta.seeded.includes(id)) await Store.set('page:' + id, {id, title: freeTitle(title, id), tag, aliases, body, seed: true, created: Date.now(), updated: 0});
+    else if (p && p.seed && !p.touched && p.body !== body) await Store.set('page:' + id, {...p, tag, aliases, body});
+    if (!meta.seeded.includes(id)) meta.seeded.push(id);
+  }
+  if (!meta.seeded.includes('d1')) { meta.seeded.push('d1'); newDesign('pouch', 'Example pouch'); newDesign('tote', 'Example tote'); }
+  await saveMeta();
+  Store.onRemote = k => { if (k === 'meta') { meta = {...meta, ...Store.get('meta')}; return; } if (!UI.editing && !$('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); };
+  Store.onError = () => toast('This browser could not save. Make a backup now.');
+  if (!Store.ok) $('#nostore').hidden = false;
+  render();
+})();
+
+}
+</script>
+</body>
+</html>

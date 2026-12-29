@@ -1,0 +1,20 @@
+# Sewing bench
+
+A sewing wiki, stitch chooser and small design studio for the Singer Heavy Duty 4552. It is one HTML file with no server. Everything you write stays in your own browser.
+
+- **Wiki**: type `[[` to search existing pages, typos allowed, and link to one. Links to missing pages show in red and create the page when tapped.
+- **Stitches**: pick a job and a fabric, and compare the stitches that work, with the dial settings.
+- **Designs**: resize a zip pouch or tote, or enter your own pieces. Gives a cut list, fabric layout, steps, saved versions and a real-size A4 pattern.
+
+Data is kept per browser. Use **Backup** to save a file, or to move your work to another device.
+
+## Changing the app
+
+Edit the files in `src/`, then run:
+
+    node test.mjs
+    node build.mjs
+
+`build.mjs` joins them into `index.html`, which is the file GitHub Pages serves.
+
+Machine settings come from the Singer HD 4552 manual where a page number is given. The rest is general sewing practice, so test on a scrap. This project is not affiliated with Singer.
