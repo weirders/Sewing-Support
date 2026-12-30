@@ -11,7 +11,7 @@ const TYPES = {
     f: [['w', 'Width', 8, 50, .5], ['h', 'Height', 5, 40, .5], ['d', 'Depth', 0, 24, .5], ['sa', 'Seam allowance', .5, 2, .1], ['zsa', 'Allowance at the zip', .5, 1.5, .1]]},
   tote: {name: 'Tote bag', def: {w: 34, h: 38, d: 10, sa: 1, lined: true, hl: 60, hw: 2.5, pocket: true, pw: 18, ph: 16}, presets: [['Groceries', {w: 34, h: 38, d: 14, hl: 60}], ['Books', {w: 30, h: 36, d: 4, hl: 64}], ['Big market bag', {w: 45, h: 42, d: 18, hl: 66}]],
     f: [['w', 'Width', 12, 70, .5], ['h', 'Height', 12, 70, .5], ['d', 'Depth', 0, 30, .5], ['hl', 'Handle length', 20, 130, 1], ['hw', 'Handle width', 1.5, 6, .5], ['lined', 'Lining'], ['pocket', 'Pocket'], ['pw', 'Pocket width', 6, 50, .5, 'pocket'], ['ph', 'Pocket height', 6, 40, .5, 'pocket'], ['sa', 'Seam allowance', .5, 2, .1]]},
-  free: {name: 'Own pieces', def: {sa: 1}, presets: [], f: []},
+  free: {name: 'Own drawing', def: {sa: 1}, presets: [], f: []},
 };
 function build(d) {
   const p = {...TYPES[d.type].def, ...d.p}, sa = p.sa, P = [], warn = [];
@@ -37,7 +37,10 @@ function build(d) {
       : {n: 7, mm: 7 * main.t, where: 'where a handle crosses the hem', plus: ''};
     if (p.hw * 2 + 4 > p.w) warn.push('The handles do not fit next to each other on this width.');
   }
-  for (const x of d.extra || []) add(x.name || 'Piece', x.fab, x.qty, x.w, x.h, {own: 1, sa: 0});
+  for (const s of d.shapes || []) {
+    const q = shapePiece(s); P.push(q);
+    if (q.bad) warn.push(`The outline of “${s.name}” crosses itself or is empty. Move a point or a slider back.`);
+  }
   return {p, P, bulk, warn};
 }
 /* Place rectangles on cloth of a given width: tallest first, each row filled left to right. */
@@ -46,7 +49,7 @@ function layout(pieces, width, gap = 1) {
   pieces.forEach((q, pi) => { for (let i = 0; i < q.qty; i++) {
     let w = q.w, h = q.h, rot = false;
     if (w > width) { if (h <= width && !q.c) { [w, h] = [h, w]; rot = true; } else { if (!i) bad.push(q); continue; } }
-    items.push({pi, q, w, h, rot});
+    items.push({pi, q, w, h, rot, flip: !!q.pair && i % 2 === 1});
   } });
   items.sort((a, b) => b.h - a.h || b.w - a.w);
   const rows = [];
@@ -63,10 +66,12 @@ function layout(pieces, width, gap = 1) {
 /* Outline of a piece as points, with square cut-outs at the bottom corners when c > 0 */
 function outline(q) {
   const {w, h, c = 0} = q;
+  if (q.poly) return q.poly;
   return c > 0 ? [[0, 0], [w, 0], [w, h - c], [w - c, h - c], [w - c, h], [c, h], [c, h - c], [0, h - c]] : [[0, 0], [w, 0], [w, h], [0, h]];
 }
 function seamline(q) {
   const {w, h, c = 0, sa} = q, t = q.tsa || sa;
+  if (q.poly) return q.seam;
   return c > 0 ? [[sa, t], [w - sa, t], [w - sa, h - c - sa], [w - c - sa, h - c - sa], [w - c - sa, h - sa], [c + sa, h - sa], [c + sa, h - c - sa], [sa, h - c - sa]] : [[sa, t], [w - sa, t], [w - sa, h - sa], [sa, h - sa]];
 }
 function steps(d) {
@@ -74,8 +79,8 @@ function steps(d) {
   const st = (job, s, fab = fm) => { const o = JOBS.find(j => j.id === job).opts.find(x => x.s === s); return settings(o, fab); };
   const add = (t, x, set) => S.push({t, x, set});
   const seam = st('join', fm === 'k' ? 'B1' : 'A1'), top = st('top', fm === 'k' ? 'B1' : 'A1'), slow = {...seam, slow: 1};
-  add('Cut the pieces', P.map(q => `- ${q.qty} × **${q.name}** ${q.w} × ${q.h} cm, ${q.fab === 'main' ? 'main fabric' : 'lining fabric'}`).join('\n') + `\n\nCheck the [[Grainline]]. ${P.some(q => q.c) ? `Cut the ${r1(p.d / 2)} cm squares out of the bottom corners too.` : ''}`);
-  if (d.type === 'free') { add('Your own steps', 'This design has only your own pieces. Write the steps in the notes, or in a wiki page.'); return S; }
+  add('Cut the pieces', P.map(q => `- ${q.qty} × **${q.name}** ${q.w} × ${q.h} cm${q.drawn ? ' (drawn shape)' : ''}${q.pair ? ', half of them mirrored' : ''}, ${q.fab === 'main' ? 'main fabric' : 'lining fabric'}`).join('\n') + `\n\nCheck the [[Grainline]]. ${P.some(q => q.c) ? `Cut the ${r1(p.d / 2)} cm squares out of the bottom corners too.` : ''}`);
+  if (d.type === 'free') { add('Your own steps', 'This design has only your own pieces. Write the steps in the notes, or in a wiki page. Help: [[Drawing your own pieces]]'); return S; }
   if (d.type === 'pouch') {
     if (['m', 'l'].includes(fm)) add('Reinforce the outer pieces', 'Iron medium [[Interfacing]] onto the wrong side of both outer pieces.');
     const z = {...st('zip', 'A1')};

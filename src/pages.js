@@ -325,4 +325,26 @@ See [[Needles]] and [[Grainline]].`],
 | Loud banging | Thread is out of the take-up lever |
 
 (manual 26 to 29)`],
+['draw', 'Drawing your own pieces', 'Project', ['tekenen', 'draw', 'shapes', 'patroon tekenen', 'mirror', 'spiegelen', 'link sliders'], `Open a design, or start one with **Own drawing**, and choose **Draw a piece**.
+
+1. Tap to place corners. Or hold and draw a line freehand: it is tidied into straight lines and smooth curves.
+2. Tap the first point to close the shape, or choose Finish shape.
+3. Every width, height and curve is now a slider. Give the sliders names you understand.
+
+## Mirror
+- **Left–right, top–bottom or both:** draw one half or quarter and the rest follows. The dashed line is the fold.
+- **Flip** turns the piece over.
+- **Cut half of them mirrored** makes left and right pieces, for example for a sleeve.
+
+## Points and edges
+- Drag a point to resize. Points that share a slider move together. **Move separately** gives a point its own sliders.
+- Tap an edge to curve it or to add a point. Tap a corner to round it.
+
+## Link sliders
+Choose **Link** next to a slider and tick the others that should follow. This works between pieces too, so a lining can follow the outer.
+- **Keep proportions:** one doubles, the others double.
+- **Keep the difference:** 2 cm more here is 2 cm more there.
+- **Make them equal:** always the same size.
+
+You draw the finished size, and the [[Seam allowance]] is added around it. Switch that off if you drew the cutting line.`],
 ];

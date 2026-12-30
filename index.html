@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sewing bench</title>
-<meta name="claude:search" content="A sewing wiki, stitch chooser and bag design studio for the Singer Heavy Duty 4552. Write linked pages with a [[ search, compare which stitch to use per job and fabric, and resize a zip pouch or tote with cut list, fabric layout, steps and printable pattern. Dark machine-grey header, green cutting mat.">
+<meta name="claude:search" content="A sewing wiki, stitch chooser and bag design studio for the Singer Heavy Duty 4552. Write linked pages with a [[ search, compare which stitch to use per job and fabric, resize a zip pouch or tote, or draw your own mirrored pieces with linked size sliders, with cut list, fabric layout, steps and printable pattern. Dark machine-grey header, green cutting mat.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314594f'/%3E%3Cpath d='M6 22l5-12 5 12 5-12 5 12' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@88..100,400..800&display=swap">
@@ -57,7 +57,7 @@ textarea.wikitext{width:100%;min-height:260px;line-height:1.6;resize:vertical;pa
 .work{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;margin-top:14px}.ctl fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 14px;margin:0}.ctl legend{font-weight:700;padding:0 8px 0 0}.ctl fieldset .muted{margin:0 0 8px;font-size:14px}
 .presets,.newd{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}.num{display:grid;grid-template-columns:1fr 78px 22px;gap:0 8px;align-items:center;margin:8px 0}.num label{grid-column:1/-1;font-size:14.5px}.num input[type=number]{padding:6px 8px}.num input[type=range]{width:100%;height:32px}
 .chk{display:flex;gap:10px;align-items:center;min-height:40px}.own{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.own label{font-size:13.5px;color:var(--mute);display:grid}.own+button{margin-top:10px}
-.matwrap{background:var(--mat);color:#e9f4f1;border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 20px;align-items:start}figure{margin:0}figcaption{font-weight:600;margin-bottom:6px}.fig{grid-row:span 2}.fig svg{max-height:430px}.matwrap figure:only-of-type,.matwrap .none{grid-column:1/-1;color:var(--ink)}
+.matwrap{background:var(--mat);color:#e9f4f1;border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 20px;align-items:start}figure{margin:0}figcaption{font-weight:600;margin-bottom:6px}.fig{grid-row:span 2}.fig svg{max-height:430px}.matwrap figure:only-of-type,.matwrap .none{grid-column:1/-1}
 .matwrap svg{width:100%;height:auto;display:block}.mat{max-height:620px}.g1{stroke:#ffffff17;stroke-width:.08}.g2{stroke:#ffffff45;stroke-width:.14}.edge{fill:none;stroke:#ffffff80;stroke-width:.3}.cut{stroke:#fff;stroke-width:.35}.seamline{fill:none;stroke:var(--on,#fff);stroke-width:.18;stroke-dasharray:1 .7;opacity:.75}.lab{fill:var(--on,#fff);font-weight:600}
 .sew{stroke:#fff;opacity:.95}.dim{fill:currentColor;font-weight:600}
 .need{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 26px;margin:18px 0}.need b{display:block;font-size:28px;font-stretch:88%;line-height:1.1}.need span{font-size:15px;color:var(--mute)}.need .warn b{color:var(--red)}
@@ -70,7 +70,13 @@ dialog{border:0;border-radius:13px;background:var(--bg);color:inherit;padding:22
 .big{overflow:auto;padding:26px max(18px,calc((100vw - 900px)/2));font-size:clamp(19px,2.3vw,24px)}.big h2{font-size:clamp(32px,5vw,52px)}.big .dial{font-size:18px}#sew footer{margin:0;padding:12px 16px;border-top:1px solid var(--line)}#sew footer button{min-height:60px;font-size:19px;padding:0 26px}#sew footer .pri{flex:1;max-width:440px}
 #toast{position:fixed;z-index:60;bottom:18px;left:50%;translate:-50%;background:var(--case);color:#fff;border-radius:9px;padding:9px 16px;display:flex;gap:16px;align-items:center;max-width:calc(100vw - 24px);box-shadow:0 6px 24px #0006}#toast button{background:#fff;color:#111}
 #print{display:none}
-@media(max-width:1000px){.work{display:flex;flex-direction:column;gap:0}.out{display:contents}#pics{order:0}.ctl{order:1}.out>section{order:2}}
+#top2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}.board{background:var(--mat);color:#e9f4f1;border-radius:12px;padding:16px}.board h2{margin:0;font-size:21px}.board .head{margin-bottom:8px}.board p{margin:8px 0}.hint{font-size:15px}
+.board button:not(.pri),.board select{background:#0000;color:#fff;border-color:#ffffff6b}.board select option{color:#111}.board .seg button[aria-pressed=true]{background:#fff;color:#14594f;border-color:#fff}.seg.mini{margin:8px 0;align-items:center}.seg.mini span{margin-right:6px}
+#canvas{width:100%;max-height:min(66vh,620px);display:block;background:#0002;border-radius:8px;user-select:none;-webkit-user-select:none}#canvas.drawing{touch-action:none;cursor:crosshair}.hd{touch-action:none;cursor:grab}.hd .dot{fill:#fff;stroke:var(--case)}.hd.on .dot,.hd.hot .dot{fill:#ff5a68}.hd text{fill:#fff;font-weight:700}
+.hit{fill:none;stroke:#0000;cursor:pointer;pointer-events:stroke}.ed{fill:none;stroke:#0000}.ed.on{stroke:#ff5a68}.fold{stroke:#fff;stroke-width:.3;stroke-dasharray:1.6 1;opacity:.9}.ink{fill:none;stroke:#fff;stroke-width:.45;stroke-linejoin:round}.pt{fill:#fff}.pt.first{fill:#ff5a68}.hov{fill:#ffffff90}.len{fill:var(--on,#fff);font-weight:600;pointer-events:none}
+.selbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.selbar p{flex-basis:100%;margin:0}.inl{display:flex;gap:8px;align-items:center}
+.num label,.num .pname{grid-column:1/2!important}.lk{grid-column:2/-1;min-height:30px;padding:2px 8px;font-size:13.5px;justify-self:end}.lk.on{background:var(--mat);border-color:var(--mat);color:#fff}.pname{border-color:#0000;padding:3px 6px;margin-left:-6px;font-size:15px}.pname:hover{border-color:var(--line)}.own .wide{grid-column:1/-1}.lks{max-height:34vh;overflow:auto}.lks h3{font-size:15px;margin:10px 0 0}
+@media(max-width:1000px){.work{display:flex;flex-direction:column;gap:0}.out{display:contents}#top2{order:0}.ctl{order:1}.out>section{order:2}}
 @media(max-width:800px){.two{grid-template-columns:1fr;gap:18px}#plist{max-height:200px;overflow:auto;border-bottom:1px solid var(--line)}[data-v=stitches] .side{max-height:230px;overflow:auto;border-bottom:1px solid var(--line);flex-wrap:nowrap}#app main{scroll-margin-top:12px}.find{grid-template-columns:1fr auto}.dial{grid-template-columns:1fr}.sdetail{flex-direction:column}}
 @media(max-width:560px){.matwrap{grid-template-columns:1fr}.row{flex-wrap:wrap}#top{gap:4px 10px;padding-top:8px}#tabs{order:3;flex-basis:100%}#top b{flex:1}#tabs a{flex:1;text-align:center;padding:8px 4px}.steps .md{margin-left:0}table{font-size:14.5px}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
@@ -677,7 +683,233 @@ See [[Needles]] and [[Grainline]].`],
 | Loud banging | Thread is out of the take-up lever |
 
 (manual 26 to 29)`],
+['draw', 'Drawing your own pieces', 'Project', ['tekenen', 'draw', 'shapes', 'patroon tekenen', 'mirror', 'spiegelen', 'link sliders'], `Open a design, or start one with **Own drawing**, and choose **Draw a piece**.
+
+1. Tap to place corners. Or hold and draw a line freehand: it is tidied into straight lines and smooth curves.
+2. Tap the first point to close the shape, or choose Finish shape.
+3. Every width, height and curve is now a slider. Give the sliders names you understand.
+
+## Mirror
+- **Left–right, top–bottom or both:** draw one half or quarter and the rest follows. The dashed line is the fold.
+- **Flip** turns the piece over.
+- **Cut half of them mirrored** makes left and right pieces, for example for a sleeve.
+
+## Points and edges
+- Drag a point to resize. Points that share a slider move together. **Move separately** gives a point its own sliders.
+- Tap an edge to curve it or to add a point. Tap a corner to round it.
+
+## Link sliders
+Choose **Link** next to a slider and tick the others that should follow. This works between pieces too, so a lining can follow the outer.
+- **Keep proportions:** one doubles, the others double.
+- **Keep the difference:** 2 cm more here is 2 cm more there.
+- **Make them equal:** always the same size.
+
+You draw the finished size, and the [[Seam allowance]] is added around it. Switch that off if you drew the cutting line.`],
 ];
+
+/* Drawn pieces. A shape is a list of points whose x, y, rounding and edge curves each point to a named
+   parameter (a slider). Points that share a parameter move together. All sizes in cm.
+   mirror: '' none, 'x' left-right, 'y' top-bottom, 'xy' both. On a mirrored axis only one side is stored,
+   measured from the fold, and the slider shows the full width (so coordinate = value / 2). */
+const r2 = n => Math.round(n * 100) / 100, snap1 = n => Math.round(n * 10) / 10;
+const LET = i => i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(65 + i % 26) + Math.floor(i / 26);
+const axisK = (s, ax) => s.mirror.includes(ax) ? .5 : 1;
+const pval = (s, id) => id && s.par[id] ? s.par[id].v : 0;
+const source = s => s.pts.map(p => ({x: pval(s, p.x) * axisK(s, 'x'), y: pval(s, p.y) * axisK(s, 'y'), r: pval(s, p.r)}));
+/* the full closed outline: v = corners, e[i] = edge from v[i] to v[i+1]; c = curve depth outwards, k = source edge */
+function fullShape(s) {
+  let v = source(s).map((p, i) => ({...p, i})), e = v.slice(1).map((_, i) => ({k: String(i), c: pval(s, s.curves[i])}));
+  const cap = k => ({k, c: pval(s, s.curves[k])}), zero = a => Math.abs(a) < .005;
+  if (!s.mirror) return {v, e: [...e, cap('b')], o: s.o};
+  let first = 'a', last = 'b', o = s.o;
+  if (s.mirror === 'xy' && v.length > 1 && v[0].y < v.at(-1).y - .005) { v = v.reverse(); e = e.reverse(); first = 'b'; last = 'a'; o = -o; }
+  const reflect = (ax, key) => {
+    const rv = v.map(p => ({...p, [ax]: -p[ax], m: 1})).reverse(), re = [...e].reverse();
+    if (zero(v.at(-1)[ax])) { v = [...v, ...rv.slice(1)]; e = [...e, ...re]; } else { v = [...v, ...rv]; e = [...e, cap(key), ...re]; }
+  };
+  if (s.mirror === 'xy') { reflect('y', last); reflect('x', first); } else reflect(s.mirror, last);
+  const ax = s.mirror === 'y' ? 'y' : 'x';
+  if (zero(v[0][ax]) && v.length > 2) v = v.slice(0, -1); else e = [...e, cap(first)];
+  return {v, e, o};
+}
+const normal = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; return {L, x: dy / L, y: -dx / L}; };
+function bend(a, b, depth, n = 32) {             // points after a, up to and including b
+  if (!depth) return [[b.x, b.y]];
+  const N = normal(a, b), cx = (a.x + b.x) / 2 + N.x * 2 * depth, cy = (a.y + b.y) / 2 + N.y * 2 * depth;
+  return Array.from({length: n}, (_, i) => { const t = (i + 1) / n, u = 1 - t; return [u * u * a.x + 2 * u * t * cx + t * t * b.x, u * u * a.y + 2 * u * t * cy + t * t * b.y]; });
+}
+function flatten(s) {
+  const F = fullShape(s), n = F.v.length, cut = [];
+  F.v.forEach((p, i) => {                         // rounded corners between two straight edges
+    const a = F.v[(i + n - 1) % n], b = F.v[(i + 1) % n];
+    if (!p.r || F.e[(i + n - 1) % n].c || F.e[i].c) return;
+    const u = {x: a.x - p.x, y: a.y - p.y}, w = {x: b.x - p.x, y: b.y - p.y}, lu = Math.hypot(u.x, u.y), lw = Math.hypot(w.x, w.y);
+    if (lu < .01 || lw < .01) return;
+    const th = Math.acos(Math.max(-1, Math.min(1, (u.x * w.x + u.y * w.y) / lu / lw)));
+    if (th < .05 || th > Math.PI - .02) return;
+    const d = Math.min(p.r / Math.tan(th / 2), a.r ? lu / 2 : lu, b.r ? lw / 2 : lw), r = d * Math.tan(th / 2);
+    const A = {x: p.x + u.x / lu * d, y: p.y + u.y / lu * d}, B = {x: p.x + w.x / lw * d, y: p.y + w.y / lw * d};
+    const h = r / Math.sin(th / 2), mx = u.x / lu + w.x / lw, my = u.y / lu + w.y / lw, ml = Math.hypot(mx, my), C = {x: p.x + mx / ml * h, y: p.y + my / ml * h};
+    let a0 = Math.atan2(A.y - C.y, A.x - C.x), a1 = Math.atan2(B.y - C.y, B.x - C.x), da = a1 - a0;
+    if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+    const m = Math.max(2, Math.ceil(Math.abs(da) / (Math.PI / 60)));
+    cut[i] = {A, B, arc: Array.from({length: m + 1}, (_, j) => [C.x + r * Math.cos(a0 + da * j / m), C.y + r * Math.sin(a0 + da * j / m)])};
+  });
+  const poly = [], edges = [];
+  F.v.forEach((p, i) => {
+    const b = F.v[(i + 1) % n], from = cut[i] ? cut[i].B : p, to = cut[(i + 1) % n] ? cut[(i + 1) % n].A : b;
+    if (cut[i]) poly.push(...cut[i].arc); else poly.push([p.x, p.y]);
+    const run = bend(from, to, F.e[i].c * F.o);
+    poly.push(...run.slice(0, -1));
+    edges.push({k: F.e[i].k, m: !!(p.m || b.m) && !/[ab]/.test(F.e[i].k), pts: [[from.x, from.y], ...run]});
+  });
+  const seen = poly.filter((p, i) => { const q = poly[(i + 1) % poly.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > .002; });
+  return {poly: seen, edges, v: F.v};
+}
+const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+function offset(P, d) {                           // d > 0 grows the outline, mitred corners
+  const sg = Math.sign(area(P)) || 1, n = P.length, out = [];
+  P.forEach((p, i) => {
+    const a = P[(i + n - 1) % n], b = P[(i + 1) % n];
+    const n1 = normal({x: a[0], y: a[1]}, {x: p[0], y: p[1]}), n2 = normal({x: p[0], y: p[1]}, {x: b[0], y: b[1]});
+    const x1 = n1.x * sg * d, y1 = n1.y * sg * d, x2 = n2.x * sg * d, y2 = n2.y * sg * d, dot = n1.x * n2.x + n1.y * n2.y;
+    const outer = (n1.x * n2.y - n1.y * n2.x) * sg * d > 0;   // only outward points are cut off blunt
+    if (dot < (outer ? -.75 : -.995)) out.push([p[0] + x1, p[1] + y1], [p[0] + x2, p[1] + y2]);
+    else out.push([p[0] + (x1 + x2) / (1 + dot), p[1] + (y1 + y2) / (1 + dot)]);
+  });
+  return out;
+}
+function crosses(P) {
+  const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), n = P.length;
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+    if (!i && j === n - 1) continue;
+    const a = P[i], b = P[i + 1], c = P[j], d = P[(j + 1) % n];
+    if (side(a, b, c) * side(a, b, d) < -1e-9 && side(c, d, a) * side(c, d, b) < -1e-9) return true;
+  }
+  return false;
+}
+const bbox = P => { const X = P.map(p => p[0]), Y = P.map(p => p[1]); return {x: Math.min(...X), y: Math.min(...Y), w: Math.max(...X) - Math.min(...X), h: Math.max(...Y) - Math.min(...Y)}; };
+function shapeGeom(s) {                           // in the shape's own coordinates
+  const f = flatten(s), cut = s.add && s.sa ? offset(f.poly, s.sa) : f.poly, seam = !s.sa ? null : s.add ? f.poly : offset(f.poly, -s.sa);
+  return {...f, cut, seam, bad: crosses(f.poly) || Math.abs(area(f.poly)) < .5};
+}
+function shapePiece(s) {                          // ready for the cut list, layout and print
+  const g = shapeGeom(s), b = bbox(g.cut), mv = P => P && P.map(p => [r2(p[0] - b.x), r2(p[1] - b.y)]);
+  const n = g.poly.length, rect = n === 4 && g.poly.every((p, i) => { const q = g.poly[(i + 1) % 4]; return Math.abs(p[0] - q[0]) < .01 || Math.abs(p[1] - q[1]) < .01; });
+  return {name: s.name, fab: s.fab, qty: s.qty, pair: s.pair, w: r1(b.w), h: r1(b.h), sa: s.sa, poly: mv(g.cut), seam: mv(g.seam), drawn: !rect, bad: g.bad};
+}
+/* Build a shape from plain numbers. Equal coordinates become one shared parameter. */
+function fromPoints(pts, mirror, curves = {}, o = 1, extra = {}) {
+  const off = ax => mirror.includes(ax) ? 0 : Math.min(...pts.map(p => p[ax]));
+  const ox = off('x'), oy = off('y'), par = {}; let n = 0;
+  const S = {id: extra.id, name: extra.name || 'Piece', fab: extra.fab || 'main', qty: extra.qty || 1, pair: !!extra.pair, sa: extra.sa ?? 1, add: extra.add ?? true, mirror, o, pts: [], curves: {}, par};
+  const P = pts.map((p, i) => ({x: p.x - ox, y: p.y - oy, r: p.r || 0, l: p.l || LET(i)}));
+  const make = (k, v, name) => { const id = 'q' + n++; par[id] = {k, v: r2(v), name}; return id; };
+  const ids = {x: [], y: []};
+  for (const ax of ['x', 'y']) {
+    const m = mirror.includes(ax), k = m ? 2 : 1, vals = [];
+    P.forEach((p, i) => { if (Math.abs(p[ax]) < .05) return; let g = vals.find(g => Math.abs(g.v - p[ax]) < .05); if (!g) vals.push(g = {v: p[ax], at: []}); g.at.push(i); });
+    const max = Math.max(...vals.map(g => g.v)), W = ax === 'x' ? 'Width' : 'Height';
+    vals.sort((a, b) => b.v - a.v).forEach(g => { const L = g.at.map(i => P[i].l).slice(0, 4).join(', '); const id = make(ax, g.v * k, vals.length === 1 || (!m && g.v === max) ? W : m ? `${W} at ${L}` : `${L} from the ${ax === 'x' ? 'left' : 'top'}`); g.at.forEach(i => ids[ax][i] = id); });
+  }
+  P.forEach((p, i) => S.pts.push({x: ids.x[i] || null, y: ids.y[i] || null, r: p.r ? make('r', p.r, `Rounding at ${p.l}`) : null, l: p.l}));
+  for (const k in curves) if (curves[k]) S.curves[k] = make('c', curves[k], `Curve ${edgeName(S, k)}`);
+  return S;
+}
+const edgeName = (s, k) => k === 'a' ? (s.mirror ? `across ${s.pts[0].l}` : s.pts[0].l) : k === 'b' ? (s.mirror ? `across ${s.pts.at(-1).l}` : `${s.pts.at(-1).l}–${s.pts[0].l}`) : `${s.pts[+k].l}–${s.pts[+k + 1]?.l}`;
+const keepOf = s => ({id: s.id, name: s.name, fab: s.fab, qty: s.qty, pair: s.pair, sa: s.sa, add: s.add});
+/* one side of a closed outline, as an open path that starts and ends at the fold */
+function halfPath(F, ax) {
+  const ot = ax === 'x' ? 'y' : 'x', n = F.v.length, B = bbox(F.v.map(p => [p.x, p.y])), c = ax === 'x' ? B.x + B.w / 2 : B.y + B.h / 2;
+  const V = F.v.map(p => ({...p, [ax]: p[ax] - c}));
+  let best = null;
+  for (let s = 0; s < n; s++) {
+    if (!(V[s][ax] > .01 && V[(s + n - 1) % n][ax] <= .01)) continue;
+    const pts = [], e = []; let i = s;
+    while (V[i][ax] > .01 && pts.length < n) { pts.push(V[i]); e.push(F.e[i].c); i = (i + 1) % n; }
+    const cross = (a, b) => { const t = a[ax] / (a[ax] - b[ax]); return {x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, r: 0, [ax]: 0}; };
+    const before = V[(s + n - 1) % n], ce = F.e[(s + n - 1) % n].c, end = V[i], cb = e.pop(), out = {pts: [...pts], e, a: 0, b: 0};
+    const flat = (p, q) => Math.abs(p[ot] - q[ot]) < .02;
+    if (Math.abs(before[ax]) <= .01) { out.pts.unshift({...before, [ax]: 0}); out.e.unshift(ce); } else if (flat(before, pts[0])) out.a = ce; else { out.pts.unshift(cross(pts[0], before)); out.e.unshift(0); }
+    if (Math.abs(end[ax]) <= .01) { out.pts.push({...end, [ax]: 0}); out.e.push(cb); } else if (flat(end, pts.at(-1))) out.b = cb; else { out.pts.push(cross(pts.at(-1), end)); out.e.push(0); }
+    if (!best || out.pts.length > best.pts.length) best = out;
+  }
+  return best;
+}
+const pathShape = (h, mirror, o, keep) => fromPoints(h.pts.map(p => ({x: p.x, y: p.y, r: p.r})), mirror, {...h.e, a: h.a, b: h.b}, o, keep);
+function setMirror(s, to) {
+  const F = fullShape(s), keep = keepOf(s);
+  if (!to) return fromPoints(F.v.map(p => ({x: p.x, y: p.y, r: p.r})), '', {...F.e.slice(0, -1).map(e => e.c), b: F.e.at(-1).c}, F.o, keep);
+  if (to !== 'xy') { const h = halfPath(F, to); return h && pathShape(h, to, F.o, keep); }
+  const half = halfPath(F, 'x'); if (!half) return null;
+  const h = halfPath(fullShape(pathShape(half, 'x', F.o, keep)), 'y'); if (!h) return null;
+  // the lower half runs across the vertical fold: keep the part right of it
+  const V = h.pts, E = h.e, i = V.findIndex((p, j) => j && ((V[j - 1].x > .01) !== (p.x > .01)));
+  let run, e, a = h.a, b = h.b, o = F.o;
+  if (i < 0) { run = V.filter(p => p.x > -.01); e = E.slice(0, run.length - 1); }
+  else if (V[0].x > .01) { run = V.slice(0, i); e = E.slice(0, i - 1); b = 0; if (Math.abs(V[i].x) <= .01) { run.push({...V[i], x: 0}); e.push(E[i - 1]); } else b = E[i - 1]; }
+  else { const st = Math.abs(V[i - 1].x) <= .01 ? i - 1 : i; run = V.slice(st).map((p, j) => j ? p : {...p, x: Math.max(0, p.x)}); e = E.slice(st); a = st === i ? E[i - 1] : 0; }
+  return pathShape({pts: run.map(p => ({...p, y: Math.abs(p.y)})), e, a, b}, 'xy', o, keep);
+}
+function flipShape(s, ax) {
+  if (s.mirror.includes(ax)) return s;
+  const P = source(s), c = {}; for (const k in s.curves) c[k] = pval(s, s.curves[k]);
+  return fromPoints(P.map((p, i) => ({...p, [ax]: -p[ax], l: s.pts[i].l})), s.mirror, c, -s.o, keepOf(s));
+}
+/* Freehand line to a few points with curves. Returns [{x, y, d}], d = curve depth of the edge that ends here. */
+function fitStroke(R, tol) {
+  const a = R[0], b = R.at(-1), N = normal(a, b), end = d => [{x: b.x, y: b.y, d}];
+  if (R.length < 3) return end(0);
+  if (N.L < tol * 2) { let m = 1, best = 0; R.forEach((p, i) => { const q = Math.hypot(p.x - a.x, p.y - a.y); if (q > best) { best = q; m = i; } }); return best < tol * 2 || m === R.length - 1 ? end(0) : [...fitStroke(R.slice(0, m + 1), tol), ...fitStroke(R.slice(m), tol)]; }
+  let sy = 0, sm = 0; const Q = R.map(p => { const t = ((p.x - a.x) * -N.y + (p.y - a.y) * N.x) / N.L, y = (p.x - a.x) * N.x + (p.y - a.y) * N.y, m = 4 * t * (1 - t); sy += y * m; sm += m * m; return {t, y, m}; });
+  const d = sm ? sy / sm : 0; let err = 0, far = 0, at = R.length >> 1;
+  Q.forEach((q, i) => { err = Math.max(err, Math.abs(q.y - d * q.m), Math.max(-q.t, q.t - 1) * N.L); if (Math.abs(q.y) > far) { far = Math.abs(q.y); at = i; } });
+  if (err <= tol && Math.abs(d) < N.L * .4) return end(Math.abs(d) < tol * .7 ? 0 : d);
+  at = Math.max(1, Math.min(R.length - 2, at));
+  return [...fitStroke(R.slice(0, at + 1), tol), ...fitStroke(R.slice(at), tol)];
+}
+/* Drawing in progress {mirror, pts: [{x, y, d}]} to a shape, or null when it encloses nothing */
+const strokePath = pts => pts.flatMap((p, i) => i ? bend(pts[i - 1], p, p.d || 0) : [[p.x, p.y]]);
+function finishDrawing(dr, keep) {
+  let P = dr.pts, m = dr.mirror; const c = {}; let closeD = 0;
+  if (!m && P.length > 2 && Math.hypot(P[0].x - P.at(-1).x, P[0].y - P.at(-1).y) < .05) { closeD = P.at(-1).d || 0; P = P.slice(0, -1); }
+  if (P.length < (m === 'xy' ? 1 : m ? 2 : 3)) return null;
+  const F = P[0], L = P.at(-1), ring = strokePath(dr.pts);
+  if (m === 'x') ring.push([0, L.y], [0, F.y]); if (m === 'y') ring.push([L.x, 0], [F.x, 0]);
+  if (m === 'xy') { if (F.y < L.y) ring.push([0, L.y], [0, 0], [F.x, 0]); else ring.push([L.x, 0], [0, 0], [0, F.y]); }
+  const A = area(ring); if (Math.abs(A) < 1) return null;
+  const o = Math.sign(A); P.forEach((p, i) => { if (i && p.d) c[i - 1] = p.d * o; }); if (closeD) c.b = closeD * o;
+  return fromPoints(P, m, c, o, keep);
+}
+
+/* ---------- parameters and links ---------- */
+const LIM = {x: [0, 300], y: [0, 300], r: [0, 100], c: [-60, 60]};
+function paramRefs(d) {
+  const T = TYPES[d.type];
+  return [...T.f.filter(f => typeof T.def[f[0]] !== 'boolean' && (!f[5] || d.p[f[5]])).map(f => ({ref: 'p:' + f[0], group: T.name, name: f[1]})),
+    ...d.shapes.flatMap(s => Object.entries(s.par).map(([id, q]) => ({ref: `q:${s.id}.${id}`, group: s.name, name: q.name})))];
+}
+const parOf = (d, ref) => { const [sid, id] = ref.slice(2).split('.'); return d.shapes.find(s => s.id === sid)?.par[id]; };
+const getParam = (d, ref) => ref[0] === 'p' ? d.p[ref.slice(2)] : parOf(d, ref)?.v;
+const limits = (d, ref) => { if (ref[0] === 'p') { const f = TYPES[d.type].f.find(f => f[0] === ref.slice(2)); return [f[2], f[3]]; } return LIM[parOf(d, ref).k]; };
+const putParam = (d, ref, v) => { if (ref[0] === 'p') d.p[ref.slice(2)] = v; else parOf(d, ref).v = v; };
+const linkOf = (d, ref) => d.links.find(l => l.m.includes(ref));
+/* Move one slider and everything linked to it. Stops where the first linked slider hits its limit. */
+function setParam(d, ref, v) {
+  const L = linkOf(d, ref), mem = L ? L.m : [ref], b = L?.base || {};
+  const k = m => !L || L.mode === 'same' || m === ref ? [1, 0] : L.mode === 'ratio' ? [b[m] / b[ref], 0] : [1, b[m] - b[ref]];
+  let lo = -1e9, hi = 1e9;
+  for (const m of mem) { const [f, a] = k(m), [l, h] = limits(d, m); if (!f) continue; const e = [(l - a) / f, (h - a) / f].sort((x, y) => x - y); lo = Math.max(lo, e[0]); hi = Math.min(hi, e[1]); }
+  v = Math.max(lo, Math.min(hi, v));
+  for (const m of mem) { const [f, a] = k(m); putParam(d, m, r2(v * f + a)); }
+}
+function rebase(d) { for (const L of d.links) { if (L.mode === 'same') setParam(d, L.m[0], getParam(d, L.m[0])); L.base = Object.fromEntries(L.m.map(m => [m, getParam(d, m)])); } }
+function setLink(d, refs, mode, lead) {
+  d.links = d.links.map(l => ({...l, m: l.m.filter(m => !refs.includes(m))})).filter(l => l.m.length > 1);
+  if (refs.length < 2) return;
+  const L = {mode, m: [lead, ...refs.filter(r => r !== lead)], base: Object.fromEntries(refs.map(m => [m, getParam(d, m)]))};
+  d.links.push(L); if (mode === 'same') { setParam(d, lead, getParam(d, lead)); rebase(d); }
+}
 
 /* Design maths. All sizes in cm. Every piece size includes seam allowance. */
 const CLOTH = [
@@ -692,7 +924,7 @@ const TYPES = {
     f: [['w', 'Width', 8, 50, .5], ['h', 'Height', 5, 40, .5], ['d', 'Depth', 0, 24, .5], ['sa', 'Seam allowance', .5, 2, .1], ['zsa', 'Allowance at the zip', .5, 1.5, .1]]},
   tote: {name: 'Tote bag', def: {w: 34, h: 38, d: 10, sa: 1, lined: true, hl: 60, hw: 2.5, pocket: true, pw: 18, ph: 16}, presets: [['Groceries', {w: 34, h: 38, d: 14, hl: 60}], ['Books', {w: 30, h: 36, d: 4, hl: 64}], ['Big market bag', {w: 45, h: 42, d: 18, hl: 66}]],
     f: [['w', 'Width', 12, 70, .5], ['h', 'Height', 12, 70, .5], ['d', 'Depth', 0, 30, .5], ['hl', 'Handle length', 20, 130, 1], ['hw', 'Handle width', 1.5, 6, .5], ['lined', 'Lining'], ['pocket', 'Pocket'], ['pw', 'Pocket width', 6, 50, .5, 'pocket'], ['ph', 'Pocket height', 6, 40, .5, 'pocket'], ['sa', 'Seam allowance', .5, 2, .1]]},
-  free: {name: 'Own pieces', def: {sa: 1}, presets: [], f: []},
+  free: {name: 'Own drawing', def: {sa: 1}, presets: [], f: []},
 };
 function build(d) {
   const p = {...TYPES[d.type].def, ...d.p}, sa = p.sa, P = [], warn = [];
@@ -718,7 +950,10 @@ function build(d) {
       : {n: 7, mm: 7 * main.t, where: 'where a handle crosses the hem', plus: ''};
     if (p.hw * 2 + 4 > p.w) warn.push('The handles do not fit next to each other on this width.');
   }
-  for (const x of d.extra || []) add(x.name || 'Piece', x.fab, x.qty, x.w, x.h, {own: 1, sa: 0});
+  for (const s of d.shapes || []) {
+    const q = shapePiece(s); P.push(q);
+    if (q.bad) warn.push(`The outline of “${s.name}” crosses itself or is empty. Move a point or a slider back.`);
+  }
   return {p, P, bulk, warn};
 }
 /* Place rectangles on cloth of a given width: tallest first, each row filled left to right. */
@@ -727,7 +962,7 @@ function layout(pieces, width, gap = 1) {
   pieces.forEach((q, pi) => { for (let i = 0; i < q.qty; i++) {
     let w = q.w, h = q.h, rot = false;
     if (w > width) { if (h <= width && !q.c) { [w, h] = [h, w]; rot = true; } else { if (!i) bad.push(q); continue; } }
-    items.push({pi, q, w, h, rot});
+    items.push({pi, q, w, h, rot, flip: !!q.pair && i % 2 === 1});
   } });
   items.sort((a, b) => b.h - a.h || b.w - a.w);
   const rows = [];
@@ -744,10 +979,12 @@ function layout(pieces, width, gap = 1) {
 /* Outline of a piece as points, with square cut-outs at the bottom corners when c > 0 */
 function outline(q) {
   const {w, h, c = 0} = q;
+  if (q.poly) return q.poly;
   return c > 0 ? [[0, 0], [w, 0], [w, h - c], [w - c, h - c], [w - c, h], [c, h], [c, h - c], [0, h - c]] : [[0, 0], [w, 0], [w, h], [0, h]];
 }
 function seamline(q) {
   const {w, h, c = 0, sa} = q, t = q.tsa || sa;
+  if (q.poly) return q.seam;
   return c > 0 ? [[sa, t], [w - sa, t], [w - sa, h - c - sa], [w - c - sa, h - c - sa], [w - c - sa, h - sa], [c + sa, h - sa], [c + sa, h - c - sa], [sa, h - c - sa]] : [[sa, t], [w - sa, t], [w - sa, h - sa], [sa, h - sa]];
 }
 function steps(d) {
@@ -755,8 +992,8 @@ function steps(d) {
   const st = (job, s, fab = fm) => { const o = JOBS.find(j => j.id === job).opts.find(x => x.s === s); return settings(o, fab); };
   const add = (t, x, set) => S.push({t, x, set});
   const seam = st('join', fm === 'k' ? 'B1' : 'A1'), top = st('top', fm === 'k' ? 'B1' : 'A1'), slow = {...seam, slow: 1};
-  add('Cut the pieces', P.map(q => `- ${q.qty} × **${q.name}** ${q.w} × ${q.h} cm, ${q.fab === 'main' ? 'main fabric' : 'lining fabric'}`).join('\n') + `\n\nCheck the [[Grainline]]. ${P.some(q => q.c) ? `Cut the ${r1(p.d / 2)} cm squares out of the bottom corners too.` : ''}`);
-  if (d.type === 'free') { add('Your own steps', 'This design has only your own pieces. Write the steps in the notes, or in a wiki page.'); return S; }
+  add('Cut the pieces', P.map(q => `- ${q.qty} × **${q.name}** ${q.w} × ${q.h} cm${q.drawn ? ' (drawn shape)' : ''}${q.pair ? ', half of them mirrored' : ''}, ${q.fab === 'main' ? 'main fabric' : 'lining fabric'}`).join('\n') + `\n\nCheck the [[Grainline]]. ${P.some(q => q.c) ? `Cut the ${r1(p.d / 2)} cm squares out of the bottom corners too.` : ''}`);
+  if (d.type === 'free') { add('Your own steps', 'This design has only your own pieces. Write the steps in the notes, or in a wiki page. Help: [[Drawing your own pieces]]'); return S; }
   if (d.type === 'pouch') {
     if (['m', 'l'].includes(fm)) add('Reinforce the outer pieces', 'Iron medium [[Interfacing]] onto the wrong side of both outer pieces.');
     const z = {...st('zip', 'A1')};
@@ -995,16 +1232,35 @@ function popTake(i) {
 }
 
 /* ---------- designs ---------- */
+const num = (v, lo, hi, def) => v !== null && v !== '' && isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : def;
+function normShapes(d) {
+  // pieces from the first version were plain rectangles with sizes as cut
+  const old = (Array.isArray(d.extra) ? d.extra : []).slice(0, 60).map((x, i) => { const w = num(x.w, 1, 300, 10), h = num(x.h, 1, 300, 10); return fromPoints([{x: 0, y: 0}, {x: w, y: 0}, {x: w, y: h}, {x: 0, y: h}], '', {}, 1, {id: uid() + i, name: String(x.name || 'Piece'), fab: x.fab, qty: x.qty, sa: 0, add: false}); });
+  const okId = x => /^[a-z0-9]{1,30}$/i.test(x);
+  return [...(Array.isArray(d.shapes) ? d.shapes : []), ...old].slice(0, 80).filter(s => s && okId(s.id) && Array.isArray(s.pts) && s.pts.length && s.par).map(s => {
+    const par = {}, use = new Set(), at = (id, k) => { const q = typeof id === 'string' && okId(id) && Object.hasOwn(s.par, id) && s.par[id]; if (!q) return null; if (!par[id]) par[id] = {k: LIM[q.k] ? q.k : k, v: num(q.v, ...LIM[k], 0), name: String(q.name || 'Size').slice(0, 40)}; use.add(id); return id; };
+    const pts = s.pts.slice(0, 300).map((p, i) => ({x: at(p.x, 'x'), y: at(p.y, 'y'), r: at(p.r, 'r'), l: String(p.l || LET(i)).slice(0, 4)})), curves = {};
+    for (const k in s.curves || {}) if (/^(\d{1,3}|a|b)$/.test(k)) { const id = at(s.curves[k], 'c'); if (id) curves[k] = id; }
+    const sorted = Object.fromEntries(Object.keys(s.par).filter(id => use.has(id)).map(id => [id, par[id]]));
+    return {id: s.id, name: String(s.name || 'Piece').trim().slice(0, 40) || 'Piece', fab: s.fab === 'lining' ? 'lining' : 'main', qty: Math.round(num(s.qty, 1, 40, 1)), pair: !!s.pair, sa: num(s.sa, 0, 10, 1), add: !!s.add, mirror: ['', 'x', 'y', 'xy'].includes(s.mirror) ? s.mirror : '', o: s.o === -1 ? -1 : 1, pts, curves, par: sorted};
+  });
+}
+function normLinks(links, type, p, shapes) {
+  const D = {type, p, shapes, links: []}, ok = new Set(paramRefs(D).map(x => x.ref)), used = new Set();
+  return (Array.isArray(links) ? links : []).map(L => ({mode: ['same', 'ratio', 'diff'].includes(L?.mode) ? L.mode : 'diff', base: L?.base || {}, m: (Array.isArray(L?.m) ? L.m : []).filter(m => ok.has(m) && !used.has(m) && isFinite(L.base?.[m]) && (used.add(m), 1))}))
+    .filter(L => L.m.length > 1 && (L.mode !== 'ratio' || L.m.every(m => +L.base[m]))).map(L => ({...L, base: Object.fromEntries(L.m.map(m => [m, +L.base[m]]))}));
+}
 function normDesign(d) {
   const T = TYPES[d.type] ? d.type : 'free', def = TYPES[T].def, p = {};
   for (const k in def) { const f = TYPES[T].f.find(f => f[0] === k), v = d.p?.[k]; p[k] = typeof def[k] === 'boolean' ? (v === undefined ? def[k] : !!v) : isFinite(+v) && v !== undefined && v !== null && v !== '' ? Math.min(f?.[3] ?? 99, Math.max(f?.[2] ?? 0, +v)) : def[k]; }
   const c = (x, k, w, col) => ({cloth: CLOTH.some(c => c.id === x?.cloth) ? x.cloth : k, width: Math.min(400, Math.max(20, +x?.width || w)), color: /^#[0-9a-f]{6}$/i.test(x?.color) ? x.color : col});
+  const shapes = normShapes(d);
   return {...d, type: T, name: cleanTitle(String(d.name || 'Design')) || 'Design', p, main: c(d.main, 'canvas', 140, '#c9572f'), lining: c(d.lining, 'cotton', 110, '#f2c230'),
-    extra: (Array.isArray(d.extra) ? d.extra : []).slice(0, 60).map(x => ({name: String(x.name || 'Piece').slice(0, 40), fab: x.fab === 'lining' ? 'lining' : 'main', qty: Math.min(40, Math.max(1, Math.round(+x.qty) || 1)), w: Math.min(400, Math.max(1, +x.w || 10)), h: Math.min(400, Math.max(1, +x.h || 10))})),
+    shapes, extra: [], links: normLinks(d.links, T, p, shapes),
     notes: String(d.notes || ''), versions: Array.isArray(d.versions) ? d.versions : [], done: Array.isArray(d.done) ? d.done.map(String) : []};
 }
 function newDesign(type, name) {
-  const d = normDesign({id: uid(), type, name: freeTitle(name || TYPES[type].name), created: Date.now(), p: {}, main: type === 'pouch' ? {cloth: 'cotton', width: 110, color: '#2f6fb0'} : {}, extra: type === 'free' ? [{name: 'Front', w: 42, h: 42, qty: 1, fab: 'main'}, {name: 'Back', w: 42, h: 30, qty: 2, fab: 'main'}] : []});
+  const d = normDesign({id: uid(), type, name: freeTitle(name || TYPES[type].name), created: Date.now(), p: {}, main: type === 'pouch' ? {cloth: 'cotton', width: 110, color: '#2f6fb0'} : {}});
   saveDesign(d); return d;
 }
 const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
@@ -1034,9 +1290,9 @@ function matSVG(d, fab) {
   if (!L.items.length && !L.bad.length) return null;
   const len = Math.max(L.len, 10), f = Math.max(2.1, F.width / 50);
   const g = L.items.map(it => {
-    const q = it.q, tr = it.rot ? `translate(${it.x + it.w} ${it.y}) rotate(90)` : `translate(${it.x} ${it.y})`, pt = a => a.map(z => z.join()).join(' ');
+    const q = it.q, sl = seamline(q), tr = it.rot ? `translate(${it.x + it.w} ${it.y}) rotate(90)` : `translate(${it.x} ${it.y})`, fl = it.flip ? ` translate(${q.w} 0) scale(-1 1)` : '', pt = a => a.map(z => z.join()).join(' ');
     const fs = Math.min(f, it.w / Math.max(6, q.name.length) * 1.5, it.h / 3.6), turn = it.h > it.w * 2.2, ff = turn ? Math.min(f, it.w / 3) : fs;
-    return `<g transform="${tr}"><polygon points="${pt(outline(q))}" fill="${F.color}" class="cut"/>${q.sa ? `<polygon points="${pt(seamline(q))}" class="seamline"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" class="seamline"/>`).join('') : ''}</g>
+    return `<g transform="${tr}${fl}"><polygon points="${pt(outline(q))}" fill="${F.color}" class="cut"/>${q.sa && sl ? `<polygon points="${pt(sl)}" class="seamline"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" class="seamline"/>`).join('') : ''}</g>
       <g class="lab" transform="translate(${it.x + it.w / 2} ${it.y + it.h / 2})${turn ? ' rotate(-90)' : ''}" font-size="${ff}"><text text-anchor="middle" y="-.2em">${esc(q.name)}</text><text text-anchor="middle" y="1em">${q.w} × ${q.h}</text></g>`;
   }).join('');
   return {bad: L.bad, len: L.len, svg: `<svg viewBox="-1 -1 ${F.width + 2} ${len + 2}" class="mat" role="img" aria-label="Pieces laid out on ${fab === 'main' ? 'main' : 'lining'} fabric"><defs><pattern id="g${fab}" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M1 0V10M2 0V10M3 0V10M4 0V10M5 0V10M6 0V10M7 0V10M8 0V10M9 0V10M0 1H10M0 2H10M0 3H10M0 4H10M0 5H10M0 6H10M0 7H10M0 8H10M0 9H10" class="g1"/><path d="M0 0H10M0 0V10" class="g2"/></pattern></defs><rect width="${F.width}" height="${len}" fill="url(#g${fab})"/><rect width="${F.width}" height="${len}" class="edge"/>${g}</svg>`};
@@ -1052,10 +1308,10 @@ function pictures(d) {
     mats += `<figure style="--on:${contrast(d[fab].color)}"><figcaption>${fab === 'main' ? 'Main fabric' : 'Lining'}</figcaption>${m.svg}</figure>`;
   }
   if (bulk) { const mm = r1(bulk.mm); need.push(`<div class="${bulk.mm > 5.5 ? 'warn' : ''}"><b>${bulk.n} layers</b><span>${esc(bulk.where)}${bulk.plus}. Roughly ${mm} mm before pressing${bulk.mm > 5.5 ? ', and there is only 6.5 mm under the foot. Choose thinner fabric for some layers.' : '. The foot has 6.5 mm of room.'}</span></div>`); }
-  return `<div class="matwrap">${finished(d) ? `<figure class="fig"><figcaption>Finished</figcaption>${finished(d)}</figure>` : ''}${mats || '<p class="none">Add a piece to see it here.</p>'}</div>
+  return `<div class="matwrap">${finished(d) ? `<figure class="fig"><figcaption>Finished</figcaption>${finished(d)}</figure>` : ''}${mats || '<p class="none">Your pieces appear here, laid out on the fabric.</p>'}</div>
     ${warn.length ? `<div class="alert" role="alert">${warn.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : ''}<div class="need">${need.join('')}</div>`;
 }
-const cuts = d => `<div class="scroll"><table><thead><tr><th>Piece</th><th>Cut</th><th>Width × height</th><th>Fabric</th></tr></thead><tbody>${build(d).P.map(q => `<tr><td>${esc(q.name)}</td><td>${q.qty}×</td><td>${q.w} × ${q.h} cm${q.c ? `<small>and ${r1(q.c)} cm squares out of both bottom corners</small>` : ''}</td><td>${q.fab === 'main' ? 'Main' : 'Lining'}</td></tr>`).join('')}</tbody></table></div>`;
+const cuts = d => `<div class="scroll"><table><thead><tr><th>Piece</th><th>Cut</th><th>Width × height</th><th>Fabric</th></tr></thead><tbody>${build(d).P.map(q => `<tr><td>${esc(q.name)}</td><td>${q.qty}×</td><td>${q.w} × ${q.h} cm${q.c ? `<small>and ${r1(q.c)} cm squares out of both bottom corners</small>` : ''}${q.drawn ? '<small>drawn shape, print it at real size</small>' : ''}${q.pair ? '<small>half of them mirrored</small>' : ''}</td><td>${q.fab === 'main' ? 'Main' : 'Lining'}</td></tr>`).join('')}</tbody></table></div>`;
 function stepList(d) {
   const S = steps(d);
   return `<ol class="steps">${S.map((s, i) => `<li class="${d.done.includes(s.t) ? 'done' : ''}"><label class="tick"><input type="checkbox" data-step="${esc(s.t)}" ${d.done.includes(s.t) ? 'checked' : ''}><b>${i + 1}. ${esc(s.t)}</b></label><div class="md">${md(s.x)}${s.set ? `<details><summary>Machine settings: ${esc(ST[s.set.s].name.toLowerCase())}, length ${esc(s.set.len)}</summary>${dialCard(s.set)}</details>` : ''}</div></li>`).join('')}</ol>`;
@@ -1063,10 +1319,9 @@ function stepList(d) {
 function controls(d) {
   const T = TYPES[d.type];
   const fields = T.f.map(([k, n, lo, hi, st, dep]) => typeof T.def[k] === 'boolean' ? `<label class="chk"><input type="checkbox" id="f-${k}" data-p="${k}" ${d.p[k] ? 'checked' : ''}>${n}</label>`
-    : `<div class="num" ${dep && !d.p[dep] ? 'hidden' : ''} data-dep="${dep || ''}"><label for="f-${k}">${n}</label><input type="range" min="${lo}" max="${hi}" step="${st}" value="${d.p[k]}" data-p="${k}" aria-label="${n}"><input type="number" id="f-${k}" min="${lo}" max="${hi}" step="${st}" value="${d.p[k]}" data-p="${k}"><span>cm</span></div>`).join('');
+    : `<div class="num" ${dep && !d.p[dep] ? 'hidden' : ''} data-dep="${dep || ''}"><label for="f-${k}">${n}</label>${linkBtn(d, 'p:' + k, n)}<input type="range" min="${lo}" max="${hi}" step="${st}" value="${d.p[k]}" data-ref="p:${k}" aria-label="${n}"><input type="number" id="f-${k}" min="${lo}" max="${hi}" step="any" value="${snap1(d.p[k])}" data-ref="p:${k}"><span>cm</span></div>`).join('');
   const fab = (k, n) => `<fieldset><legend>${n}</legend><label class="f">Fabric<select id="c-${k}" data-fab="${k}" data-k="cloth">${CLOTH.map(c => `<option value="${c.id}" ${c.id === d[k].cloth ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label><div class="row"><label class="f">Roll width, cm<input type="number" id="w-${k}" data-fab="${k}" data-k="width" min="20" max="400" value="${d[k].width}"></label><label class="f">Colour<input type="color" id="k-${k}" data-fab="${k}" data-k="color" value="${d[k].color}"></label></div></fieldset>`;
-  return `${T.presets.length ? `<div class="presets">${T.presets.map((p, i) => `<button data-act="preset" data-id="${i}">${esc(p[0])}</button>`).join('')}</div>` : ''}${fields ? `<fieldset><legend>Finished size</legend>${fields}</fieldset>` : ''}${fab('main', 'Main fabric')}${fab('lining', 'Lining')}
-    <fieldset><legend>Own pieces</legend><p class="muted">Sizes as cut, seam allowance included.</p>${d.extra.map((x, i) => `<div class="own"><input aria-label="Name" data-x="${i}" data-k="name" value="${esc(x.name)}" maxlength="40"><button data-act="delx" data-id="${i}" aria-label="Remove ${esc(x.name)}">Remove</button><label>Width<input type="number" data-x="${i}" data-k="w" min="1" max="400" step=".1" value="${x.w}"></label><label>Height<input type="number" data-x="${i}" data-k="h" min="1" max="400" step=".1" value="${x.h}"></label><label>Count<input type="number" data-x="${i}" data-k="qty" min="1" max="40" value="${x.qty}"></label><label>Fabric<select data-x="${i}" data-k="fab"><option value="main" ${x.fab === 'main' ? 'selected' : ''}>Main</option><option value="lining" ${x.fab === 'lining' ? 'selected' : ''}>Lining</option></select></label></div>`).join('')}<button data-act="addx">Add a piece</button></fieldset>`;
+  return `${T.presets.length ? `<div class="presets">${T.presets.map((p, i) => `<button data-act="preset" data-id="${i}">${esc(p[0])}</button>`).join('')}</div>` : ''}${fields ? `<fieldset><legend>Finished size</legend>${fields}</fieldset>` : ''}${shapeControls(d)}${fab('main', 'Main fabric')}${fab('lining', 'Lining')}`;
 }
 const versionsHTML = d => d.versions.length ? `<ul class="vers">${d.versions.map((v, i) => ({v, i})).reverse().map(({v, i}) => `<li><span><b>${esc(v.label)}</b><small>${when(v.at)}</small></span><button data-act="restore" data-id="${i}">Go back to this</button><button data-act="delver" data-id="${i}" aria-label="Delete version ${esc(v.label)}">Delete</button></li>`).join('')}</ul>` : '<p class="muted">Save a version before you try something, so you can always go back.</p>';
 function designView(id) {
@@ -1074,7 +1329,7 @@ function designView(id) {
   if (!d) return designsView();
   const back = linksTo(d), en = UI.editing === d.id;
   return `<div class="studio"><div class="head"><input id="dname" class="title" value="${esc(d.name)}" aria-label="Design name" maxlength="90"><div class="acts"><button class="pri" data-act="sew">Start sewing</button><button data-act="undo" ${UI.undo[d.id]?.length ? '' : 'disabled'}>Undo</button><button data-act="print">Print pattern</button><button data-act="copyd">Duplicate</button><button data-act="deld">Delete</button></div></div>
-    <div class="work"><form class="ctl" id="ctl" aria-label="Sizes and fabric">${controls(d)}</form><div class="out"><div id="pics">${pictures(d)}</div>
+    <div class="work"><form class="ctl" id="ctl" aria-label="Sizes and fabric">${controls(d)}</form><div class="out"><div id="top2">${d.type === 'free' ? board(d) : ''}<div id="pics">${pictures(d)}</div>${d.type === 'free' ? '' : board(d)}</div>
       <section><h2>Cut list</h2><div id="cuts">${cuts(d)}</div></section>
       <section><h2>Steps</h2><div id="steps">${stepList(d)}</div></section>
       <section><h2>Versions</h2><div class="row"><input id="vname" placeholder="Name, for example: wider bottom" aria-label="Version name" maxlength="60"><button data-act="savever">Save version</button></div><div id="vers">${versionsHTML(d)}</div></section>
@@ -1086,13 +1341,14 @@ function designsView() {
   return `<div class="gal"><h1>Designs</h1><div class="newd"><span>Start a new one:</span>${Object.entries(TYPES).map(([k, t]) => `<button data-act="newd" data-id="${k}">${t.name}</button>`).join('')}</div>
     <div class="cards">${D.map(d => { const n = steps(d), k = n.filter(s => d.done.includes(s.t)).length; return `<a href="#design-${esc(d.id)}">${finished(d) || matSVG(d, 'main')?.svg || ''}<b>${esc(d.name)}</b><small>${TYPES[d.type].name}${k ? `, ${k} of ${n.length} steps done` : ''}</small></a>`; }).join('') || '<p class="muted">No designs yet.</p>'}</div></div>`;
 }
-const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, extra: d.extra}));
+const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, shapes: d.shapes, links: d.links}));
 function change(d, fn, redraw) {
   const u = UI.undo[d.id] ??= [], now = Date.now();
   if (redraw || now - (UI.lastChange || 0) > 700) { u.push(snap(d)); if (u.length > 50) u.shift(); }
   UI.lastChange = now; fn(d); Object.assign(d, normDesign(d)); saveDesign(d);
   if (redraw) return render();
   $('#pics').innerHTML = pictures(d); $('#cuts').innerHTML = cuts(d); $('#steps').innerHTML = stepList(d); $('[data-act=undo]').disabled = false;
+  $$('[data-ref]').forEach(x => { if (x !== document.activeElement && x.tagName === 'INPUT') { const v = snap1(getParam(d, x.dataset.ref)); if (x.type === 'range' && Math.abs(v) > +x.max) x.max = Math.ceil(Math.abs(v) / 10) * 10; x.value = v; } });
 }
 
 /* ---------- sew-along ---------- */
@@ -1119,17 +1375,17 @@ function printHTML(d, picks) {
   let sheets = `<section class="sheet"><h1>${esc(d.name)}</h1><p>Print at 100% or “actual size”. Measure this square first: it must be exactly 5 × 5 cm.</p><svg width="50mm" height="50mm" viewBox="0 0 5 5" id="test"><rect x=".02" y=".02" width="4.96" height="4.96" fill="none" stroke="#000" stroke-width=".04"/><text x="2.5" y="2.7" font-size=".5" text-anchor="middle">5 × 5 cm</text></svg>${cuts(d)}<p>Seam allowance is included. Solid line: cut. Dashed line: sew. Overlap neighbouring sheets by 1 cm, up to the grey line.</p></section>`;
   for (const q of all) {
     const nx = Math.max(1, Math.ceil((q.w - OV) / (TW - OV))), ny = Math.max(1, Math.ceil((q.h - OV) / (TH - OV)));
-    const pt = a => a.map(z => z.join()).join(' ');
+    const pt = a => a.map(z => z.join()).join(' '), sl = seamline(q);
     for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
       const x = c * (TW - OV), y = r * (TH - OV);
-      sheets += `<section class="sheet"><p class="cap"><b>${esc(q.name)}</b>, cut ${q.qty}, ${q.w} × ${q.h} cm. Row ${r + 1} of ${ny}, sheet ${c + 1} of ${nx}</p><svg width="${TW * 10}mm" height="${TH * 10}mm" viewBox="${x} ${y} ${TW} ${TH}"><g fill="none" stroke="#999" stroke-width=".03">${c ? `<path d="M${x + OV} ${y}v${TH}"/>` : ''}${r ? `<path d="M${x} ${y + OV}h${TW}"/>` : ''}</g><polygon points="${pt(outline(q))}" fill="none" stroke="#000" stroke-width=".06"/>${q.sa ? `<polygon points="${pt(seamline(q))}" fill="none" stroke="#000" stroke-width=".04" stroke-dasharray=".4 .25"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" stroke="#000" stroke-width=".03" stroke-dasharray=".2 .2"/>`).join('') : ''}<path d="M${q.w / 2} ${Math.min(3, q.h * .25)}V${Math.max(q.h - 3, q.h * .75)}" stroke="#000" stroke-width=".04"/><text x="${q.w / 2 + .3}" y="${Math.min(q.h / 2, TH / 2)}" font-size=".6">grainline</text></svg></section>`;
+      sheets += `<section class="sheet"><p class="cap"><b>${esc(q.name)}</b>, cut ${q.qty}${q.pair ? ' (turn the paper over for half of them)' : ''}, ${q.w} × ${q.h} cm. Row ${r + 1} of ${ny}, sheet ${c + 1} of ${nx}</p><svg width="${TW * 10}mm" height="${TH * 10}mm" viewBox="${x} ${y} ${TW} ${TH}"><g fill="none" stroke="#999" stroke-width=".03">${c ? `<path d="M${x + OV} ${y}v${TH}"/>` : ''}${r ? `<path d="M${x} ${y + OV}h${TW}"/>` : ''}</g><polygon points="${pt(outline(q))}" fill="none" stroke="#000" stroke-width=".06"/>${q.sa && sl ? `<polygon points="${pt(sl)}" fill="none" stroke="#000" stroke-width=".04" stroke-dasharray=".4 .25"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" stroke="#000" stroke-width=".03" stroke-dasharray=".2 .2"/>`).join('') : ''}<path d="M${q.w / 2} ${Math.min(3, q.h * .25)}V${Math.max(q.h - 3, q.h * .75)}" stroke="#000" stroke-width=".04"/><text x="${q.w / 2 + .3}" y="${Math.min(q.h / 2, TH / 2)}" font-size=".6">grainline</text></svg></section>`;
     }
   }
   return sheets;
 }
 function printDialog(d) {
   const {P} = build(d);
-  dialog(`<h2>Print at real size</h2>${framed ? '<p class="alert">Printing is blocked in this preview. Open the downloaded file, or the GitHub version later, to print.</p>' : ''}<p>Straight pieces are often quicker to draw with a ruler from the cut list. Choose what you want on paper.</p>${P.map((q, i) => { const n = Math.max(1, Math.ceil((q.w - 1) / 18)) * Math.max(1, Math.ceil((q.h - 1) / 24.5)); return `<label class="chk"><input type="checkbox" name="pc" value="${i}" ${q.strip || P.findIndex(z => z.w === q.w && z.h === q.h && z.c === q.c) < i ? '' : 'checked'}>${esc(q.name)}, ${q.w} × ${q.h} cm (${n} ${n > 1 ? 'sheets' : 'sheet'})</label>`; }).join('')}`,
+  dialog(`<h2>Print at real size</h2>${framed ? '<p class="alert">Printing is blocked in this preview. Open the downloaded file, or the GitHub version later, to print.</p>' : ''}<p>Straight pieces are often quicker to draw with a ruler from the cut list. Choose what you want on paper.</p>${P.map((q, i) => { const n = Math.max(1, Math.ceil((q.w - 1) / 18)) * Math.max(1, Math.ceil((q.h - 1) / 24.5)); return `<label class="chk"><input type="checkbox" name="pc" value="${i}" ${q.strip || (q.poly ? -1 : P.findIndex(z => z.w === q.w && z.h === q.h && z.c === q.c && !z.poly)) < i && !q.poly ? '' : 'checked'}>${esc(q.name)}, ${q.w} × ${q.h} cm (${n} ${n > 1 ? 'sheets' : 'sheet'})</label>`; }).join('')}`,
     [['Print', () => { $('#print').innerHTML = printHTML(d, $$('[name=pc]:checked').map(x => +x.value)); $('#dlg').close(); setTimeout(() => print(), 60); }, framed]]);
 }
 
@@ -1158,7 +1414,7 @@ async function restoreFile(file) {
   let n = 0;
   for (const i of j.images || []) if (okId(i) && /^data:image\/(jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(i.src)) await Store.set('img:' + i.id, {id: i.id, src: i.src});
   for (const p of j.pages) if (okId(p)) { n++; await Store.set('page:' + p.id, {id: p.id, title: freeTitle(cleanTitle(String(p.title || 'Page')) || 'Page', p.id), tag: String(p.tag || 'Notes').slice(0, 30), aliases: (Array.isArray(p.aliases) ? p.aliases : []).map(a => cleanTitle(String(a))), body: String(p.body || ''), created: +p.created || Date.now(), updated: +p.updated || Date.now(), seed: !!p.seed, touched: !!p.touched}); }
-  for (const d of j.designs) if (okId(d)) { n++; const x = normDesign(d); x.name = freeTitle(x.name, d.id); x.updated = +d.updated || Date.now(); x.versions = x.versions.map(v => ({at: +v.at || Date.now(), label: String(v.label || 'Version').slice(0, 60), snap: v.snap || {}})); await Store.set('design:' + d.id, x); }
+  for (const d of j.designs) if (okId(d)) { n++; const x = normDesign(d); x.name = freeTitle(x.name, d.id); x.updated = +d.updated || Date.now(); x.versions = x.versions.filter(Boolean).map(v => ({at: +v.at || Date.now(), label: String(v.label || 'Version').slice(0, 60), snap: v.snap || {}})); await Store.set('design:' + d.id, x); }
   meta.seeded = [...new Set([...meta.seeded, ...(Array.isArray(j.seeded) ? j.seeded.map(String) : [])])]; saveMeta();
   $('#dlg').close(); toast(`Loaded ${n} pages and designs.`); render();
 }
@@ -1194,6 +1450,7 @@ function render() {
   popClose();
   const r = route(), same = shown === location.hash, y = scrollY;
   if (UI.editing && UI.editing !== r.id) UI.editing = null;
+  if (r.id !== UI.boardFor) { UI.boardFor = r.id; stopDraw(); UI.shape = null; if (UI.startDraw) UI.draw = {mirror: '', pts: [], zoom: 60}; UI.startDraw = false; }
   let h, tab;
   if (r.v === 'design' && getDesign(r.id)) { h = designView(r.id); tab = 'designs'; }
   else if (r.v === 'design' || r.v === 'designs') { h = designsView(); tab = 'designs'; }
@@ -1230,15 +1487,13 @@ const A = {
     insert(t, a, z, {link: '[[' + sel, h: `${nl}## ${sel}`, b: `**${sel || 'bold'}**`, ul: nl + (sel || '').split('\n').map(l => '- ' + l).join('\n'), todo: nl + (sel || '').split('\n').map(l => '- [ ] ' + l).join('\n')}[k]);
     if (k === 'link') popCheck(t);
   },
-  newd: b => { userEdit(); go('design-' + newDesign(b.dataset.id).id); },
-  preset: b => { const d = curDesign(); change(d, d => Object.assign(d.p, TYPES[d.type].presets[b.dataset.id][1]), true); },
-  undo: () => { const d = curDesign(), u = UI.undo[d.id]?.pop(); if (u) { Object.assign(d, u); saveDesign(d); render(); } },
-  addx: () => change(curDesign(), d => d.extra.push({name: 'Piece ' + (d.extra.length + 1), w: 20, h: 20, qty: 1, fab: 'main'}), true),
-  delx: b => change(curDesign(), d => d.extra.splice(b.dataset.id, 1), true),
+  newd: b => { userEdit(); const d = newDesign(b.dataset.id); UI.draw = null; UI.startDraw = b.dataset.id === 'free'; go('design-' + d.id); },
+  preset: b => { const d = curDesign(); change(d, d => { Object.assign(d.p, TYPES[d.type].presets[b.dataset.id][1]); rebase(d); }, true); },
+  undo: () => { const d = curDesign(), u = UI.undo[d.id]?.pop(); if (u) { UI.sel = null; Object.assign(d, u); saveDesign(d); render(); } },
   copyd: () => { flush(); const d = curDesign(), n = {...JSON.parse(JSON.stringify(d)), id: uid(), name: freeTitle(d.name + ' copy'), done: [], created: Date.now()}; saveDesign(n); go('design-' + n.id); toast('This is the copy. The original is unchanged.'); },
   deld: () => { flush(); const d = curDesign(); Store.del('design:' + d.id); go('designs'); toast(`Deleted “${d.name}”.`, () => { Store.set('design:' + d.id, d); go('design-' + d.id); }); },
   savever: () => { const d = curDesign(); d.versions.push({at: Date.now(), label: $('#vname').value.trim() || `Version ${d.versions.length + 1}`, snap: snap(d)}); saveDesign(d); userEdit(); $('#vname').value = ''; $('#vers').innerHTML = versionsHTML(d); toast('Version saved.'); },
-  restore: b => { const d = curDesign(), v = d.versions[b.dataset.id]; change(d, d => Object.assign(d, JSON.parse(JSON.stringify(v.snap))), true); toast(`Back to “${v.label}”.`, () => A.undo()); },
+  restore: b => { const d = curDesign(), v = d.versions[b.dataset.id]; change(d, d => Object.assign(d, {shapes: [], links: [], extra: []}, JSON.parse(JSON.stringify(v.snap))), true); toast(`Back to “${v.label}”.`, () => A.undo()); },
   delver: b => { const d = curDesign(), i = +b.dataset.id, v = d.versions.splice(i, 1)[0]; saveDesign(d); $('#vers').innerHTML = versionsHTML(d); toast('Version deleted.', () => { d.versions.splice(i, 0, v); saveDesign(d); render(); }); },
   sew: () => { flush(); UI.editing = null; sewAlong(curDesign()); },
   print: () => printDialog(curDesign()),
@@ -1257,10 +1512,13 @@ document.addEventListener('input', e => {
   if (t.id === 'q') { UI.q = t.value; $('#plist').innerHTML = sideWiki(r.id); return; }
   if (t.id === 'body') { const p = getPage(UI.editing); userEdit(); grow(); popCheck(t); later('p' + p.id, () => { p.body = t.value; p.touched = true; savePage(p); const s = $('#saved'); if (s) s.textContent = Store.ok ? 'Saved.' : 'Not saved: this browser blocks storage.'; }); return; }
   if (t.id === 'notes') { const d = getDesign(UI.editing); userEdit(); grow(); popCheck(t); later('d' + d.id, () => { d.notes = t.value; saveDesign(d); }); return; }
-  if (t.dataset.p && t.type !== 'checkbox') {
-    if (t.value === '' || (t.type === 'number' && !t.validity.valid && !t.validity.stepMismatch)) return;
-    $$(`[data-p="${t.dataset.p}"]`).forEach(x => { if (x !== t) x.value = t.value; });
-    userEdit(); change(curDesign(), d => d.p[t.dataset.p] = +t.value);
+  if (t.dataset.ref) {
+    if (t.value === '' || (t.type === 'number' && !t.validity.valid)) return;
+    userEdit(); change(curDesign(), d => setParam(d, t.dataset.ref, +t.value));
+    $$(`[data-ref="${t.dataset.ref}"]`).forEach(x => { if (x !== t && x.tagName === 'INPUT') x.value = t.value; });
+    if (t.dataset.ref[0] === 'q') { const [sid, id] = t.dataset.ref.slice(2).split('.'); UI.shape = sid; UI.hot = id; }
+    if (!UI.draw) redrawBoard();
+    return;
   }
   if (t.dataset.fab && t.type !== 'number') { userEdit(); change(curDesign(), d => d[t.dataset.fab][t.dataset.k] = t.value); }
 });
@@ -1289,9 +1547,12 @@ document.addEventListener('change', e => {
   if (t.id === 'dname') { const n = cleanTitle(t.value), hit = n && resolve(n), old = d.name; if (!n || (hit && hit.id !== d.id)) { t.value = old; return toast(n ? `There is already something called “${hit.title}”.` : 'A design needs a name.'); } d.name = n; saveDesign(d); if (n !== old) renameLinks(old, n); userEdit(); return; }
   if (t.dataset.step) { d.done = d.done.filter(x => x !== t.dataset.step); if (t.checked) d.done.push(t.dataset.step); saveDesign(d); t.closest('li').classList.toggle('done', t.checked); return userEdit(); }
   if (t.dataset.p && t.type === 'checkbox') { change(d, d => d.p[t.dataset.p] = t.checked); $$('.num[data-dep]').forEach(n => { if (n.dataset.dep) n.hidden = !d.p[n.dataset.dep]; }); return userEdit(); }
-  if (t.dataset.p) { $$(`[data-p="${t.dataset.p}"]`).forEach(x => x.value = d.p[t.dataset.p]); return; }
+  if (t.dataset.ref) { $$(`input[data-ref="${t.dataset.ref}"]`).forEach(x => x.value = snap1(getParam(d, t.dataset.ref))); return; }
+  if (t.dataset.pname) { const q = parOf(d, t.dataset.pname), n = t.value.trim(); if (n) q.name = n; t.value = q.name; saveDesign(d); return userEdit(); }
+  if (t.id === 'dsnap') { UI.snap = +t.value; return; }
+  if (t.id === 'dzoom') { UI.zoom = UI.draw.zoom = +t.value; return redrawBoard(); }
+  if (t.dataset.s) { const id = t.closest('[data-shape]').dataset.shape, k = t.dataset.s, v = k === 'pair' ? t.checked : k === 'add' ? t.value === '1' : k === 'qty' || k === 'sa' ? +t.value : t.value; UI.shape = id; change(d, d => { d.shapes.find(s => s.id === id)[k] = v; }, true); return userEdit(); }
   if (t.dataset.fab && t.type === 'number') { change(d, d => d[t.dataset.fab][t.dataset.k] = +t.value); t.value = d[t.dataset.fab][t.dataset.k]; return userEdit(); }
-  if (t.dataset.x) { const i = +t.dataset.x, k = t.dataset.k; change(d, d => d.extra[i][k] = t.type === 'number' ? +t.value : t.value); t.value = d.extra[i][k]; userEdit(); }
 });
 document.addEventListener('paste', e => { if (e.target.id !== 'body') return; const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); addPhoto(f, e.target); } });
 document.addEventListener('keydown', e => {
@@ -1309,6 +1570,205 @@ addEventListener('hashchange', () => { flush(); render(); });
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if ($('#sew').open) lock(); });
 
+/* The drawing board: draw a piece, select points and edges, drag them */
+const MIRR = [['', 'None'], ['x', 'Left–right'], ['y', 'Top–bottom'], ['xy', 'Both']];
+const curShape = d => d.shapes.find(s => s.id === UI.shape) || d.shapes[0];
+const pathD = P => 'M' + P.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L');
+const gridDefs = (x, y, w, h) => `<defs><pattern id="gb" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M1 0V10M2 0V10M3 0V10M4 0V10M5 0V10M6 0V10M7 0V10M8 0V10M9 0V10M0 1H10M0 2H10M0 3H10M0 4H10M0 5H10M0 6H10M0 7H10M0 8H10M0 9H10" class="g1"/><path d="M0 0H10M0 0V10" class="g2"/></pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gb)"/>`;
+const folds = (m, x, y, w, h) => (m.includes('x') ? `<path class="fold" d="M0 ${y}V${y + h}"/>` : '') + (m.includes('y') ? `<path class="fold" d="M${x} 0H${x + w}"/>` : '');
+function drawView() { const D = UI.draw, w = D.zoom, h = w * .72; return [D.mirror.includes('x') ? -w / 2 : -2, D.mirror.includes('y') ? -h / 2 : -2, w, h]; }
+function drawInner() {                            // redrawn while the pointer moves
+  const D = UI.draw, u = D.zoom / 100, P = D.pts, live = D.raw ? D.raw.map(p => [p.x, p.y]) : [], line = P.length ? strokePath(P) : [];
+  const all = [...line, ...(live.length ? live : D.hover && P.length ? [[D.hover.x, D.hover.y]] : [])];
+  const one = all.length ? `<path d="${pathD(all)}" class="ink"/>` : '', m = D.mirror;
+  const gh = (a, b) => `<g transform="scale(${a} ${b})" opacity=".55">${one}</g>`;
+  const L = D.hover && P.length && !D.raw ? Math.hypot(D.hover.x - P.at(-1).x, D.hover.y - P.at(-1).y) : 0;
+  return one + (m.includes('x') ? gh(-1, 1) : '') + (m.includes('y') ? gh(1, -1) : '') + (m === 'xy' ? gh(-1, -1) : '')
+    + P.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${u * (i ? .8 : 1.2)}" class="pt${i ? '' : ' first'}"/>`).join('')
+    + (D.hover ? `<circle cx="${D.hover.x}" cy="${D.hover.y}" r="${u * .6}" class="hov"/>` : '')
+    + (L > .2 ? `<text x="${(D.hover.x + P.at(-1).x) / 2 + u}" y="${(D.hover.y + P.at(-1).y) / 2 - u}" font-size="${u * 2.8}" class="len">${r1(L)} cm</text>` : '');
+}
+function board(d) {
+  const D = UI.draw, seg = (cur, act) => `<div class="seg mini" role="group" aria-label="Mirror"><span>Mirror</span>${MIRR.map(([k, n]) => `<button data-act="${act}" data-id="${k}" aria-pressed="${k === cur}">${n}</button>`).join('')}</div>`;
+  if (D) {
+    const [x, y, w, h] = drawView(), n = D.pts.length;
+    const hint = D.mirror ? `Draw one ${D.mirror === 'xy' ? 'quarter' : 'half'}. The other side follows. Start and end near the dashed fold line, or leave a gap there for a straight edge.` : 'Tap to place corners, or hold and draw a line freehand. Tap the first point to close the shape.';
+    return `<section class="board"><h2>Draw a piece</h2>${seg(D.mirror, 'dmirror')}<p class="hint">${hint}</p>
+      <svg id="canvas" class="drawing" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="Drawing board">${gridDefs(x, y, w, h)}${folds(D.mirror, x, y, w, h)}<g id="ink">${drawInner()}</g></svg>
+      <div class="tools"><button class="pri" data-act="dfinish" ${n ? '' : 'disabled'}>Finish shape</button><button data-act="dback" ${n ? '' : 'disabled'}>Undo last</button><button data-act="dcancel">Cancel</button>
+      <label class="inl">Snap<select id="dsnap">${[[1, '1 cm'], [.5, '0.5 cm'], [.1, '1 mm']].map(([v, t]) => `<option value="${v}" ${v === UI.snap ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="inl">Board width<select id="dzoom">${[30, 60, 100, 160].map(v => `<option value="${v}" ${v === D.zoom ? 'selected' : ''}>${v} cm</option>`).join('')}</select></label></div></section>`;
+  }
+  const add = `<div class="tools"><button class="pri" data-act="dstart">Draw a piece</button><button data-act="dquick" data-id="rect">Rectangle</button><button data-act="dquick" data-id="circle">Circle</button><button data-act="dquick" data-id="round">Rounded rectangle</button></div>`;
+  const s = curShape(d);
+  if (!s) return `<section class="board"><h2>Draw your own pieces</h2><p>Draw a shape and every size in it becomes a slider.</p>${add}</section>`;
+  const g = shapeGeom(s), V = UI.view || bbox(g.cut), pad = Math.max(V.w, V.h) * .13 + 2, x = V.x - pad, y = V.y - pad, w = V.w + pad * 2, h = V.h + pad * 2, u = Math.max(w, h * 1.4) / 100;
+  const src = source(s), hot = UI.hot, ePt = e => e.pts[e.pts.length >> 1];
+  const mid = e => { if (e.pts.length > 2) return ePt(e); const [a, b] = e.pts; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+  const len = e => e.pts.reduce((t, p, i) => i ? t + Math.hypot(p[0] - e.pts[i - 1][0], p[1] - e.pts[i - 1][1]) : 0, 0);
+  const cx = V.x + V.w / 2, cy = V.y + V.h / 2;
+  const sel = UI.sel || {}, sp = s.pts[sel.pt], se = sel.edge !== undefined && (g.edges.find(e => e.k === sel.edge));
+  const labels = g.edges.filter(e => !e.m && len(e) > u * 6).map(e => { const m = mid(e), dx = m[0] - cx, dy = m[1] - cy, L = Math.hypot(dx, dy) || 1; return `<text x="${m[0] - dx / L * u * 4}" y="${m[1] - dy / L * u * 4 + u}" font-size="${u * 2.5}" text-anchor="middle" class="len">${r1(len(e))}</text>`; }).join('');
+  const others = d.shapes.length > 1 ? `<div class="seg mini" role="group" aria-label="Piece">${d.shapes.map(z => `<button data-act="pickshape" data-id="${esc(z.id)}" aria-pressed="${z === s}">${esc(z.name)}</button>`).join('')}</div>` : '';
+  const panel = sp ? `<div class="selbar"><b>Point ${esc(sp.l)}</b>${sp.r ? '' : '<button data-act="round">Round this corner</button>'}<button data-act="apart">Move separately</button><button data-act="delpt">Delete point</button><p>${sp.x || sp.y ? 'Drag it to resize. Points that share a slider move with it.' : 'This point is the fixed corner everything is measured from.'}</p></div>`
+    : se ? `<div class="selbar"><b>Edge ${esc(edgeName(s, sel.edge))}</b>${s.curves[sel.edge] ? '<button data-act="straight">Make it straight</button>' : '<button data-act="curve">Curve this edge</button>'}<button data-act="addpt">Add a point here</button><p>${r1(len(se))} cm long.</p></div>`
+    : '<p class="hint">Tap a point or an edge to change it, or drag a point. The sliders are under “Sizes”.</p>';
+  return `<section class="board"><div class="head"><h2>Drawn pieces</h2>${others}</div>${seg(s.mirror, 'smirror')}
+    <svg id="canvas" viewBox="${x} ${y} ${w} ${h}" style="--on:${contrast(d[s.fab].color)}" role="img" aria-label="${esc(s.name)}">${gridDefs(x, y, w, h)}
+      <path d="${pathD(g.cut)}Z" fill="${d[s.fab].color}" class="cut" style="stroke-width:${u * .35}"/>${g.seam ? `<path d="${pathD(g.seam)}Z" class="seamline" style="stroke-width:${u * .25};stroke-dasharray:${u} ${u * .7}"/>` : ''}${folds(s.mirror, x, y, w, h)}
+      ${g.edges.map(e => `<path d="${pathD(e.pts)}" class="ed${sel.edge === e.k ? ' on' : ''}${hot && s.curves[e.k] === hot ? ' on' : ''}" style="stroke-width:${u * .7}"/><path d="${pathD(e.pts)}" class="hit" data-edge="${e.k}" style="stroke-width:${u * 5}"/>`).join('')}${labels}
+      ${src.map((p, i) => { const q = s.pts[i], on = sel.pt === i, h = hot && [q.x, q.y, q.r].includes(hot), dx = p.x - cx, dy = p.y - cy, L = Math.hypot(dx, dy) || 1; return `<g data-pt="${i}" class="hd${on ? ' on' : ''}${h ? ' hot' : ''}"><circle cx="${p.x}" cy="${p.y}" r="${u * 3.6}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${u * 1.3}" class="dot" style="stroke-width:${u * .4}"/><text x="${p.x + dx / L * u * 4}" y="${p.y + dy / L * u * 4 + u}" font-size="${u * 3}" text-anchor="middle">${esc(q.l)}</text></g>`; }).join('')}
+    </svg>${panel}
+    <div class="tools">${s.mirror.includes('x') ? '' : '<button data-act="flip" data-id="x">Flip left–right</button>'}${s.mirror.includes('y') ? '' : '<button data-act="flip" data-id="y">Flip top–bottom</button>'}<button data-act="dupshape">Duplicate piece</button><button data-act="delshape">Delete piece</button></div>
+    <p class="hint">Add another piece:</p>${add}</section>`;
+}
+/* sliders for drawn pieces, shown next to the template sliders */
+const linkBtn = (d, ref, name) => { const L = linkOf(d, ref); return `<button class="lk${L ? ' on' : ''}" data-act="link" data-ref="${ref}" aria-label="Link ${esc(name)}">${L ? `Linked ${d.links.indexOf(L) + 1}` : 'Link'}</button>`; };
+function shapeControls(d) {
+  return d.shapes.map(s => `<fieldset class="shp" data-shape="${esc(s.id)}"><legend>Sizes: ${esc(s.name)}</legend>
+    ${Object.entries(s.par).map(([id, q]) => { const ref = `q:${s.id}.${id}`, [lo, hi] = LIM[q.k], top = Math.min(hi, Math.max(q.k === 'c' ? 10 : 20, Math.ceil(Math.abs(q.v) * 2 / 10) * 10)); return `<div class="num"><input class="pname" value="${esc(q.name)}" data-pname="${ref}" maxlength="40" aria-label="Slider name">${linkBtn(d, ref, q.name)}<input type="range" min="${q.k === 'c' ? -top : lo}" max="${top}" step="${q.k === 'c' ? .1 : .5}" value="${q.v}" data-ref="${ref}" aria-label="${esc(q.name)}"><input type="number" min="${lo}" max="${hi}" step="any" value="${snap1(q.v)}" data-ref="${ref}" aria-label="${esc(q.name)} in cm"><span>cm</span></div>`; }).join('')}
+    <div class="own"><label class="wide">Piece name<input data-s="name" value="${esc(s.name)}" maxlength="40"></label><label>Count<input type="number" data-s="qty" min="1" max="40" value="${s.qty}"></label><label>Fabric<select data-s="fab"><option value="main">Main</option><option value="lining" ${s.fab === 'lining' ? 'selected' : ''}>Lining</option></select></label><label>Seam allowance<input type="number" data-s="sa" min="0" max="10" step="any" value="${s.sa}"></label><label>I drew the<select data-s="add"><option value="1">finished size</option><option value="0" ${s.add ? '' : 'selected'}>cutting line</option></select></label></div>
+    <label class="chk"><input type="checkbox" data-s="pair" ${s.pair ? 'checked' : ''}>Cut half of them mirrored (left and right)</label></fieldset>`).join('');
+}
+/* ---------- actions ---------- */
+const stopDraw = () => { UI.draw = null; UI.sel = null; UI.hot = null; UI.view = null; };
+const editShape = (fn, msg) => { const d = curDesign(), s = curShape(d), had = d.links.length; let ok = true; change(d, d => { const i = d.shapes.findIndex(z => z.id === s.id), n = fn(s, d); if (n === null) ok = false; else if (n) d.shapes[i] = n; }, true); const lost = curDesign().links.length < had; if (!ok) toast('That does not work for this shape.'); else if (msg || lost) toast((msg || '') + (lost ? ' Some links of this piece were removed.' : ''), () => A.undo()); };
+const freeName = (d, n) => { let x = n, i = 2; while (d.shapes.some(s => s.name === x)) x = `${n} ${i++}`; return x; };
+const addShape = s => { change(curDesign(), d => { d.shapes.push(s); UI.shape = s.id; }, true); userEdit(); };
+const newPar = (s, k, v, name) => { let i = 0; while (s.par['q' + i]) i++; s.par['q' + i] = {k, v: r2(v), name}; return 'q' + i; };
+const letter = s => { let i = 0; while (s.pts.some(p => p.l === LET(i))) i++; return LET(i); };
+Object.assign(A, {
+  dstart: () => { stopDraw(); UI.draw = {mirror: UI.lastMirror || '', pts: [], zoom: UI.zoom || 60}; render(); $('.board')?.scrollIntoView({block: 'nearest'}); },
+  dcancel: () => { stopDraw(); render(); },
+  dback: () => { UI.draw.pts.pop(); UI.draw.hover = null; redrawBoard(); },
+  dmirror: b => { const D = UI.draw; D.mirror = UI.lastMirror = b.dataset.id; if (D.pts.length) toast('Started again with the new mirror setting.'); D.pts = []; redrawBoard(); },
+  dfinish: () => {
+    const d = curDesign(), s = finishDrawing(UI.draw, {id: uid(), name: freeName(d, 'Piece'), sa: d.p.sa ?? 1});
+    if (!s) return toast(UI.draw.mirror ? 'Draw a line that stays away from the fold in at least one place.' : 'A shape needs at least three points.');
+    stopDraw(); addShape(s); toast('Every size is now a slider.');
+  },
+  dquick: b => {
+    const d = curDesign(), k = b.dataset.id, keep = {id: uid(), name: freeName(d, {rect: 'Rectangle', circle: 'Circle', round: 'Rounded piece'}[k]), sa: d.p.sa ?? 1};
+    stopDraw();
+    let s = k === 'rect' ? fromPoints([{x: 0, y: 0}, {x: 30, y: 0}, {x: 30, y: 20}, {x: 0, y: 20}], '', {}, 1, keep) : k === 'round' ? fromPoints([{x: 15, y: 10, r: 4}], 'xy', {}, 1, keep) : fromPoints([{x: 10, y: 10, r: 10}], 'xy', {}, 1, keep);
+    if (k !== 'rect') s.o = -1;
+    if (k === 'circle') { const w = s.pts[0].x; delete s.par[s.pts[0].y]; s.pts[0].y = w; s.par[w].name = 'Diameter'; s.par[s.pts[0].r].v = 150; s.par[s.pts[0].r].k = 'r'; s.par[s.pts[0].r].name = 'Rounding'; }
+    addShape(s);
+  },
+  pickshape: b => { stopDraw(); UI.shape = b.dataset.id; redrawBoard(); },
+  smirror: b => { UI.sel = null; if (curShape(curDesign()).mirror !== b.dataset.id) editShape(s => setMirror(s, b.dataset.id), 'Mirror changed. The sliders were made again.'); },
+  flip: b => { UI.sel = null; editShape(s => flipShape(s, b.dataset.id), 'Flipped.'); },
+  dupshape: () => { const d = curDesign(), s = JSON.parse(JSON.stringify(curShape(d))); s.id = uid(); s.name = freeName(d, s.name); stopDraw(); addShape(s); },
+  delshape: () => { stopDraw(); const n = curShape(curDesign()).name; editShape((s, d) => { d.shapes = d.shapes.filter(z => z.id !== s.id); }, `Deleted “${n}”.`); },
+  round: () => editShape(s => { const p = s.pts[UI.sel.pt]; p.r = newPar(s, 'r', 3, `Rounding at ${p.l}`); }),
+  apart: () => editShape(s => {
+    const p = s.pts[UI.sel.pt];
+    for (const [ax, W] of [['x', 'Width'], ['y', 'Height']]) {
+      if (!s.mirror.includes(ax) || p[ax]) { if (p[ax] && !s.pts.some(q => q !== p && q[ax] === p[ax])) continue; p[ax] = newPar(s, ax, pval(s, p[ax]), s.mirror.includes(ax) ? `${W} at ${p.l}` : `${p.l} from the ${ax === 'x' ? 'left' : 'top'}`); }
+    }
+  }, 'This point now has its own sliders.'),
+  delpt: () => { const i = UI.sel.pt; UI.sel = null; editShape(s => {
+    if (s.pts.length <= (s.mirror === 'xy' ? 1 : s.mirror ? 2 : 3)) return null;
+    s.pts.splice(i, 1); const c = {}; for (const k in s.curves) if (/[ab]/.test(k)) c[k] = s.curves[k]; else if (+k < i - 1) c[k] = s.curves[k]; else if (+k > i) c[k - 1] = s.curves[k]; s.curves = c;
+  }); },
+  curve: () => editShape(s => { const k = UI.sel.edge; s.curves[k] = newPar(s, 'c', 2, `Curve ${edgeName(s, k)}`); }),
+  straight: () => editShape(s => { delete s.curves[UI.sel.edge]; }),
+  addpt: () => { const k = UI.sel.edge; editShape(s => {
+    const P = source(s), n = P.length, fold = s.mirror && /[ab]/.test(k), a = k === 'a' ? 0 : k === 'b' ? n - 1 : +k, b = k === 'b' ? 0 : a + 1, l = letter(s), at = k === 'a' ? 0 : k === 'b' ? n : a + 1;
+    let ax = s.mirror.includes('x') ? 'x' : 'y'; if (s.mirror === 'xy') ax = (P[a].x < P[n - 1 - a].x) || (n === 1 && k === 'b') ? 'x' : 'y';
+    const np = {x: null, y: null, r: null, l};
+    for (const q of ['x', 'y']) {
+      if (fold && q === ax) continue;
+      const A0 = s.pts[a], B0 = fold ? A0 : s.pts[b], m = fold ? P[a][q] : (P[a][q] + P[b][q]) / 2;
+      np[q] = newPar(s, q, m / axisK(s, q), s.mirror.includes(q) ? `${q === 'x' ? 'Width' : 'Height'} at ${l}` : `${l} from the ${q === 'x' ? 'left' : 'top'}`);
+    }
+    const c = {}; for (const j in s.curves) if (j === k) continue; else if (/[ab]/.test(j)) c[j] = s.curves[j]; else c[+j >= at ? +j + 1 : j] = s.curves[j];
+    s.curves = c; s.pts.splice(at, 0, np); UI.sel = {pt: at};
+  }, 'Point added. Drag it.'); },
+  link: b => {
+    const d = curDesign(), ref = b.dataset.ref, all = paramRefs(d), me = all.find(x => x.ref === ref), L = linkOf(d, ref), groups = [...new Set(all.map(x => x.group))];
+    dialog(`<h2>Link “${esc(me.name)}”</h2><p>Linked sliders size together. Move one and the others follow.</p><div class="lks">${groups.map(g => { const R = all.filter(x => x.group === g && x.ref !== ref); return R.length ? `<h3>${esc(g)}</h3>${R.map(x => `<label class="chk"><input type="checkbox" name="lk" value="${esc(x.ref)}" ${L?.m.includes(x.ref) ? 'checked' : ''}><span>${esc(x.name)} <small>${snap1(getParam(d, x.ref))} cm${!L?.m.includes(x.ref) && linkOf(d, x.ref) ? ', linked elsewhere, will move here' : ''}</small></span></label>`).join('')}` : ''; }).join('') || '<p>There are no other sliders yet.</p>'}</div>
+      <h3>How</h3>${[['ratio', 'Keep proportions', 'one doubles, the others double'], ['diff', 'Keep the difference', '2 cm more here is 2 cm more there'], ['same', 'Make them equal', `all become ${snap1(me && getParam(d, ref))} cm`]].map(([k, n, t], i) => `<label class="chk"><input type="radio" name="lm" value="${k}" ${(L ? L.mode === k : !i) ? 'checked' : ''}><span>${n} <small>${t}</small></span></label>`).join('')}`,
+      [['Save link', () => {
+        const m = [ref, ...$$('[name=lk]:checked').map(x => x.value)], mode = $('[name=lm]:checked').value;
+        if (mode === 'ratio' && m.length > 1 && m.some(r => Math.abs(getParam(d, r)) < .05)) return toast('A slider at 0 has no proportion. Choose “Keep the difference”.');
+        $('#dlg').close(); change(d, d => { if (L) d.links = d.links.filter(z => z !== linkOf(d, ref)); setLink(d, m, mode, ref); }, true); toast(m.length > 1 ? `${m.length} sliders are linked.` : 'Link removed.'); userEdit();
+      }]]);
+  },
+});
+/* ---------- pointer ---------- */
+const redrawBoard = () => {
+  const b = $('.board'); if (!b) return;
+  if (ptr) {                                      // keep the canvas itself while a finger is on it, or the browser drops the touch
+    const n = document.createElement('div'); n.innerHTML = board(curDesign());
+    const a = $('#canvas'), c = n.querySelector('#canvas'); a.setAttribute('viewBox', c.getAttribute('viewBox')); a.innerHTML = c.innerHTML;
+  } else b.outerHTML = board(curDesign());
+};
+const cpoint = e => { const c = $('#canvas'), m = c.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return {x: p.x, y: p.y}; };
+const snapTo = (v, g = UI.snap) => r2(Math.round(v / g) * g);
+UI.snap = 1;
+let ptr = null;
+function drawPoint(e, raw) {                      // pointer to board position: right side of the fold, snapped
+  const D = UI.draw, p = cpoint(e), u = D.zoom / 100;
+  for (const ax of ['x', 'y']) if (D.mirror.includes(ax)) { D.sg ??= {}; if (!D.pts.length && !ptr?.sg) D.sg[ax] = p[ax] < 0 ? -1 : 1; p[ax] = Math.max(0, p[ax] * (D.sg[ax] || 1)); }
+  if (raw) return p;
+  const q = {x: snapTo(p.x), y: snapTo(p.y)}; for (const ax of ['x', 'y']) if (D.mirror.includes(ax) && p[ax] < u * 2) q[ax] = 0;
+  const f = D.pts[0]; if (f && D.pts.length > 2 && Math.hypot(p.x - f.x, p.y - f.y) < u * 3) { q.x = f.x; q.y = f.y; }
+  return q;
+}
+const onFold = (m, p) => (m.includes('x') && p.x === 0) || (m.includes('y') && p.y === 0);
+function drawnEnough() {
+  const D = UI.draw, P = D.pts, f = P[0], l = P.at(-1), n = P.length;
+  if (!D.mirror) return n > 2 && f.x === l.x && f.y === l.y;
+  if (D.mirror === 'xy') return n > 1 && ((f.x === 0 && l.y === 0) || (f.y === 0 && l.x === 0)) && !(f.x === l.x && f.y === l.y);
+  return n > 2 && onFold(D.mirror, f) && onFold(D.mirror, l);
+}
+document.addEventListener('pointerdown', e => {
+  const c = e.target.closest?.('#canvas'); if (!c || e.button || ptr) return;
+  if (UI.draw) { e.preventDefault(); ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, raw: [drawPoint(e, true)]}; ptr.sg = 1; c.setPointerCapture(e.pointerId); return; }
+  const h = e.target.closest('[data-pt]'), ed = e.target.closest('[data-edge]');
+  if (h) { e.preventDefault(); const d = curDesign(); UI.view = bbox(shapeGeom(curShape(d)).cut); UI.sel = {pt: +h.dataset.pt}; ptr = {drag: +h.dataset.pt, x: e.clientX, y: e.clientY, id: e.pointerId}; c.setPointerCapture(e.pointerId); return; } // redraw later: the touchstart that follows needs this element
+  else UI.sel = ed ? {edge: ed.dataset.edge} : null;
+  redrawBoard();
+});
+document.addEventListener('pointermove', e => {
+  if (UI.draw && $('#canvas')) {
+    if (ptr && ptr.id === e.pointerId) {
+      if (Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) > 10) ptr.free = true;
+      ptr.raw.push(drawPoint(e, true)); UI.draw.raw = ptr.free ? ptr.raw : null; UI.draw.hover = null;
+    } else if (!ptr && e.target.closest?.('#canvas') && e.pointerType === 'mouse') UI.draw.hover = drawPoint(e); else return;
+    $('#ink').innerHTML = drawInner(); return;
+  }
+  if (ptr?.drag === undefined || ptr.id !== e.pointerId || !$('#canvas')) return;
+  if (!ptr.moved && Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) < 4) return;
+  const d = curDesign(), s = curShape(d), q = s.pts[ptr.drag], p = cpoint(e), had = ptr.moved; ptr.moved = true;
+  if (had) UI.lastChange = Date.now(); else UI.lastChange = 0;
+  change(d, d => { for (const ax of ['x', 'y']) if (q[ax]) setParam(d, `q:${s.id}.${q[ax]}`, Math.max(0, snapTo(p[ax])) / axisK(s, ax)); });
+  redrawBoard();
+});
+const ptrEnd = e => {
+  if (!ptr || ptr.id !== e.pointerId) return;
+  const t = ptr; ptr = null;
+  if (UI.draw) {
+    const D = UI.draw; D.raw = null; D.hover = null;
+    if (e.type === 'pointercancel') return redrawBoard();
+    if (t.free) {
+      const st = D.pts.length ? D.pts.at(-1) : null; if (!st) { const q = snapEnd(t.raw[0]); D.pts.push(q); }
+      const seg = fitStroke([D.pts.at(-1), ...t.raw], D.zoom * .011);
+      for (const p of seg) { const q = snapEnd(p), l = D.pts.at(-1); if (Math.hypot(q.x - l.x, q.y - l.y) > .05) D.pts.push({...q, d: Math.abs(p.d) > .3 ? r2(p.d) : 0}); }
+      const f = D.pts[0], l = D.pts.at(-1); if (!D.mirror && D.pts.length > 3 && Math.hypot(f.x - l.x, f.y - l.y) < D.zoom * .05) { l.x = f.x; l.y = f.y; }
+    } else { const q = drawPoint(e), l = D.pts.at(-1); if (!l || l.x !== q.x || l.y !== q.y) D.pts.push(q); }
+    userEdit(); return drawnEnough() ? A.dfinish() : redrawBoard();
+  }
+  UI.view = null; if (t.moved) { UI.lastChange = 0; userEdit(); render(); } else redrawBoard();
+};
+const snapEnd = p => { const m = UI.draw.mirror, u = UI.draw.zoom / 100, q = {x: snapTo(p.x), y: snapTo(p.y)}; for (const ax of ['x', 'y']) if (m.includes(ax) && p[ax] < u * 2.5) q[ax] = 0; return q; };
+// a finger on a point, or on the board while drawing, must not scroll the page
+document.addEventListener('touchstart', e => { if (e.cancelable && (e.target.closest?.('[data-pt]') || (UI.draw && e.target.closest?.('#canvas')))) e.preventDefault(); }, {passive: false});
+document.addEventListener('pointerup', ptrEnd); document.addEventListener('pointercancel', ptrEnd);
+document.addEventListener('focusin', e => { const r = e.target.dataset?.ref || e.target.dataset?.pname; if (r?.startsWith('q:') && !UI.draw) hotRef(r); });
+function hotRef(ref) { const [sid, id] = ref.slice(2).split('.'); if (UI.hot === id && UI.shape === sid) return; UI.shape = sid; UI.hot = id; UI.sel = null; redrawBoard(); }
+
 (async () => {
   await Store.open();
   meta = {...meta, ...(Store.get('meta') || {})};
@@ -1319,6 +1779,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
     if (!meta.seeded.includes(id)) meta.seeded.push(id);
   }
   if (!meta.seeded.includes('d1')) { meta.seeded.push('d1'); newDesign('pouch', 'Example pouch'); newDesign('tote', 'Example tote'); }
+  for (const d of designs()) if (!Array.isArray(d.shapes)) await Store.set('design:' + d.id, normDesign(d));
   await saveMeta();
   Store.onRemote = k => { if (k === 'meta') { meta = {...meta, ...Store.get('meta')}; return; } if (!UI.editing && !$('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); };
   Store.onError = () => toast('This browser could not save. Make a backup now.');

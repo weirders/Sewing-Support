@@ -202,16 +202,35 @@ function popTake(i) {
 }
 
 /* ---------- designs ---------- */
+const num = (v, lo, hi, def) => v !== null && v !== '' && isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : def;
+function normShapes(d) {
+  // pieces from the first version were plain rectangles with sizes as cut
+  const old = (Array.isArray(d.extra) ? d.extra : []).slice(0, 60).map((x, i) => { const w = num(x.w, 1, 300, 10), h = num(x.h, 1, 300, 10); return fromPoints([{x: 0, y: 0}, {x: w, y: 0}, {x: w, y: h}, {x: 0, y: h}], '', {}, 1, {id: uid() + i, name: String(x.name || 'Piece'), fab: x.fab, qty: x.qty, sa: 0, add: false}); });
+  const okId = x => /^[a-z0-9]{1,30}$/i.test(x);
+  return [...(Array.isArray(d.shapes) ? d.shapes : []), ...old].slice(0, 80).filter(s => s && okId(s.id) && Array.isArray(s.pts) && s.pts.length && s.par).map(s => {
+    const par = {}, use = new Set(), at = (id, k) => { const q = typeof id === 'string' && okId(id) && Object.hasOwn(s.par, id) && s.par[id]; if (!q) return null; if (!par[id]) par[id] = {k: LIM[q.k] ? q.k : k, v: num(q.v, ...LIM[k], 0), name: String(q.name || 'Size').slice(0, 40)}; use.add(id); return id; };
+    const pts = s.pts.slice(0, 300).map((p, i) => ({x: at(p.x, 'x'), y: at(p.y, 'y'), r: at(p.r, 'r'), l: String(p.l || LET(i)).slice(0, 4)})), curves = {};
+    for (const k in s.curves || {}) if (/^(\d{1,3}|a|b)$/.test(k)) { const id = at(s.curves[k], 'c'); if (id) curves[k] = id; }
+    const sorted = Object.fromEntries(Object.keys(s.par).filter(id => use.has(id)).map(id => [id, par[id]]));
+    return {id: s.id, name: String(s.name || 'Piece').trim().slice(0, 40) || 'Piece', fab: s.fab === 'lining' ? 'lining' : 'main', qty: Math.round(num(s.qty, 1, 40, 1)), pair: !!s.pair, sa: num(s.sa, 0, 10, 1), add: !!s.add, mirror: ['', 'x', 'y', 'xy'].includes(s.mirror) ? s.mirror : '', o: s.o === -1 ? -1 : 1, pts, curves, par: sorted};
+  });
+}
+function normLinks(links, type, p, shapes) {
+  const D = {type, p, shapes, links: []}, ok = new Set(paramRefs(D).map(x => x.ref)), used = new Set();
+  return (Array.isArray(links) ? links : []).map(L => ({mode: ['same', 'ratio', 'diff'].includes(L?.mode) ? L.mode : 'diff', base: L?.base || {}, m: (Array.isArray(L?.m) ? L.m : []).filter(m => ok.has(m) && !used.has(m) && isFinite(L.base?.[m]) && (used.add(m), 1))}))
+    .filter(L => L.m.length > 1 && (L.mode !== 'ratio' || L.m.every(m => +L.base[m]))).map(L => ({...L, base: Object.fromEntries(L.m.map(m => [m, +L.base[m]]))}));
+}
 function normDesign(d) {
   const T = TYPES[d.type] ? d.type : 'free', def = TYPES[T].def, p = {};
   for (const k in def) { const f = TYPES[T].f.find(f => f[0] === k), v = d.p?.[k]; p[k] = typeof def[k] === 'boolean' ? (v === undefined ? def[k] : !!v) : isFinite(+v) && v !== undefined && v !== null && v !== '' ? Math.min(f?.[3] ?? 99, Math.max(f?.[2] ?? 0, +v)) : def[k]; }
   const c = (x, k, w, col) => ({cloth: CLOTH.some(c => c.id === x?.cloth) ? x.cloth : k, width: Math.min(400, Math.max(20, +x?.width || w)), color: /^#[0-9a-f]{6}$/i.test(x?.color) ? x.color : col});
+  const shapes = normShapes(d);
   return {...d, type: T, name: cleanTitle(String(d.name || 'Design')) || 'Design', p, main: c(d.main, 'canvas', 140, '#c9572f'), lining: c(d.lining, 'cotton', 110, '#f2c230'),
-    extra: (Array.isArray(d.extra) ? d.extra : []).slice(0, 60).map(x => ({name: String(x.name || 'Piece').slice(0, 40), fab: x.fab === 'lining' ? 'lining' : 'main', qty: Math.min(40, Math.max(1, Math.round(+x.qty) || 1)), w: Math.min(400, Math.max(1, +x.w || 10)), h: Math.min(400, Math.max(1, +x.h || 10))})),
+    shapes, extra: [], links: normLinks(d.links, T, p, shapes),
     notes: String(d.notes || ''), versions: Array.isArray(d.versions) ? d.versions : [], done: Array.isArray(d.done) ? d.done.map(String) : []};
 }
 function newDesign(type, name) {
-  const d = normDesign({id: uid(), type, name: freeTitle(name || TYPES[type].name), created: Date.now(), p: {}, main: type === 'pouch' ? {cloth: 'cotton', width: 110, color: '#2f6fb0'} : {}, extra: type === 'free' ? [{name: 'Front', w: 42, h: 42, qty: 1, fab: 'main'}, {name: 'Back', w: 42, h: 30, qty: 2, fab: 'main'}] : []});
+  const d = normDesign({id: uid(), type, name: freeTitle(name || TYPES[type].name), created: Date.now(), p: {}, main: type === 'pouch' ? {cloth: 'cotton', width: 110, color: '#2f6fb0'} : {}});
   saveDesign(d); return d;
 }
 const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
@@ -241,9 +260,9 @@ function matSVG(d, fab) {
   if (!L.items.length && !L.bad.length) return null;
   const len = Math.max(L.len, 10), f = Math.max(2.1, F.width / 50);
   const g = L.items.map(it => {
-    const q = it.q, tr = it.rot ? `translate(${it.x + it.w} ${it.y}) rotate(90)` : `translate(${it.x} ${it.y})`, pt = a => a.map(z => z.join()).join(' ');
+    const q = it.q, sl = seamline(q), tr = it.rot ? `translate(${it.x + it.w} ${it.y}) rotate(90)` : `translate(${it.x} ${it.y})`, fl = it.flip ? ` translate(${q.w} 0) scale(-1 1)` : '', pt = a => a.map(z => z.join()).join(' ');
     const fs = Math.min(f, it.w / Math.max(6, q.name.length) * 1.5, it.h / 3.6), turn = it.h > it.w * 2.2, ff = turn ? Math.min(f, it.w / 3) : fs;
-    return `<g transform="${tr}"><polygon points="${pt(outline(q))}" fill="${F.color}" class="cut"/>${q.sa ? `<polygon points="${pt(seamline(q))}" class="seamline"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" class="seamline"/>`).join('') : ''}</g>
+    return `<g transform="${tr}${fl}"><polygon points="${pt(outline(q))}" fill="${F.color}" class="cut"/>${q.sa && sl ? `<polygon points="${pt(sl)}" class="seamline"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" class="seamline"/>`).join('') : ''}</g>
       <g class="lab" transform="translate(${it.x + it.w / 2} ${it.y + it.h / 2})${turn ? ' rotate(-90)' : ''}" font-size="${ff}"><text text-anchor="middle" y="-.2em">${esc(q.name)}</text><text text-anchor="middle" y="1em">${q.w} × ${q.h}</text></g>`;
   }).join('');
   return {bad: L.bad, len: L.len, svg: `<svg viewBox="-1 -1 ${F.width + 2} ${len + 2}" class="mat" role="img" aria-label="Pieces laid out on ${fab === 'main' ? 'main' : 'lining'} fabric"><defs><pattern id="g${fab}" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M1 0V10M2 0V10M3 0V10M4 0V10M5 0V10M6 0V10M7 0V10M8 0V10M9 0V10M0 1H10M0 2H10M0 3H10M0 4H10M0 5H10M0 6H10M0 7H10M0 8H10M0 9H10" class="g1"/><path d="M0 0H10M0 0V10" class="g2"/></pattern></defs><rect width="${F.width}" height="${len}" fill="url(#g${fab})"/><rect width="${F.width}" height="${len}" class="edge"/>${g}</svg>`};
@@ -259,10 +278,10 @@ function pictures(d) {
     mats += `<figure style="--on:${contrast(d[fab].color)}"><figcaption>${fab === 'main' ? 'Main fabric' : 'Lining'}</figcaption>${m.svg}</figure>`;
   }
   if (bulk) { const mm = r1(bulk.mm); need.push(`<div class="${bulk.mm > 5.5 ? 'warn' : ''}"><b>${bulk.n} layers</b><span>${esc(bulk.where)}${bulk.plus}. Roughly ${mm} mm before pressing${bulk.mm > 5.5 ? ', and there is only 6.5 mm under the foot. Choose thinner fabric for some layers.' : '. The foot has 6.5 mm of room.'}</span></div>`); }
-  return `<div class="matwrap">${finished(d) ? `<figure class="fig"><figcaption>Finished</figcaption>${finished(d)}</figure>` : ''}${mats || '<p class="none">Add a piece to see it here.</p>'}</div>
+  return `<div class="matwrap">${finished(d) ? `<figure class="fig"><figcaption>Finished</figcaption>${finished(d)}</figure>` : ''}${mats || '<p class="none">Your pieces appear here, laid out on the fabric.</p>'}</div>
     ${warn.length ? `<div class="alert" role="alert">${warn.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : ''}<div class="need">${need.join('')}</div>`;
 }
-const cuts = d => `<div class="scroll"><table><thead><tr><th>Piece</th><th>Cut</th><th>Width × height</th><th>Fabric</th></tr></thead><tbody>${build(d).P.map(q => `<tr><td>${esc(q.name)}</td><td>${q.qty}×</td><td>${q.w} × ${q.h} cm${q.c ? `<small>and ${r1(q.c)} cm squares out of both bottom corners</small>` : ''}</td><td>${q.fab === 'main' ? 'Main' : 'Lining'}</td></tr>`).join('')}</tbody></table></div>`;
+const cuts = d => `<div class="scroll"><table><thead><tr><th>Piece</th><th>Cut</th><th>Width × height</th><th>Fabric</th></tr></thead><tbody>${build(d).P.map(q => `<tr><td>${esc(q.name)}</td><td>${q.qty}×</td><td>${q.w} × ${q.h} cm${q.c ? `<small>and ${r1(q.c)} cm squares out of both bottom corners</small>` : ''}${q.drawn ? '<small>drawn shape, print it at real size</small>' : ''}${q.pair ? '<small>half of them mirrored</small>' : ''}</td><td>${q.fab === 'main' ? 'Main' : 'Lining'}</td></tr>`).join('')}</tbody></table></div>`;
 function stepList(d) {
   const S = steps(d);
   return `<ol class="steps">${S.map((s, i) => `<li class="${d.done.includes(s.t) ? 'done' : ''}"><label class="tick"><input type="checkbox" data-step="${esc(s.t)}" ${d.done.includes(s.t) ? 'checked' : ''}><b>${i + 1}. ${esc(s.t)}</b></label><div class="md">${md(s.x)}${s.set ? `<details><summary>Machine settings: ${esc(ST[s.set.s].name.toLowerCase())}, length ${esc(s.set.len)}</summary>${dialCard(s.set)}</details>` : ''}</div></li>`).join('')}</ol>`;
@@ -270,10 +289,9 @@ function stepList(d) {
 function controls(d) {
   const T = TYPES[d.type];
   const fields = T.f.map(([k, n, lo, hi, st, dep]) => typeof T.def[k] === 'boolean' ? `<label class="chk"><input type="checkbox" id="f-${k}" data-p="${k}" ${d.p[k] ? 'checked' : ''}>${n}</label>`
-    : `<div class="num" ${dep && !d.p[dep] ? 'hidden' : ''} data-dep="${dep || ''}"><label for="f-${k}">${n}</label><input type="range" min="${lo}" max="${hi}" step="${st}" value="${d.p[k]}" data-p="${k}" aria-label="${n}"><input type="number" id="f-${k}" min="${lo}" max="${hi}" step="${st}" value="${d.p[k]}" data-p="${k}"><span>cm</span></div>`).join('');
+    : `<div class="num" ${dep && !d.p[dep] ? 'hidden' : ''} data-dep="${dep || ''}"><label for="f-${k}">${n}</label>${linkBtn(d, 'p:' + k, n)}<input type="range" min="${lo}" max="${hi}" step="${st}" value="${d.p[k]}" data-ref="p:${k}" aria-label="${n}"><input type="number" id="f-${k}" min="${lo}" max="${hi}" step="any" value="${snap1(d.p[k])}" data-ref="p:${k}"><span>cm</span></div>`).join('');
   const fab = (k, n) => `<fieldset><legend>${n}</legend><label class="f">Fabric<select id="c-${k}" data-fab="${k}" data-k="cloth">${CLOTH.map(c => `<option value="${c.id}" ${c.id === d[k].cloth ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label><div class="row"><label class="f">Roll width, cm<input type="number" id="w-${k}" data-fab="${k}" data-k="width" min="20" max="400" value="${d[k].width}"></label><label class="f">Colour<input type="color" id="k-${k}" data-fab="${k}" data-k="color" value="${d[k].color}"></label></div></fieldset>`;
-  return `${T.presets.length ? `<div class="presets">${T.presets.map((p, i) => `<button data-act="preset" data-id="${i}">${esc(p[0])}</button>`).join('')}</div>` : ''}${fields ? `<fieldset><legend>Finished size</legend>${fields}</fieldset>` : ''}${fab('main', 'Main fabric')}${fab('lining', 'Lining')}
-    <fieldset><legend>Own pieces</legend><p class="muted">Sizes as cut, seam allowance included.</p>${d.extra.map((x, i) => `<div class="own"><input aria-label="Name" data-x="${i}" data-k="name" value="${esc(x.name)}" maxlength="40"><button data-act="delx" data-id="${i}" aria-label="Remove ${esc(x.name)}">Remove</button><label>Width<input type="number" data-x="${i}" data-k="w" min="1" max="400" step=".1" value="${x.w}"></label><label>Height<input type="number" data-x="${i}" data-k="h" min="1" max="400" step=".1" value="${x.h}"></label><label>Count<input type="number" data-x="${i}" data-k="qty" min="1" max="40" value="${x.qty}"></label><label>Fabric<select data-x="${i}" data-k="fab"><option value="main" ${x.fab === 'main' ? 'selected' : ''}>Main</option><option value="lining" ${x.fab === 'lining' ? 'selected' : ''}>Lining</option></select></label></div>`).join('')}<button data-act="addx">Add a piece</button></fieldset>`;
+  return `${T.presets.length ? `<div class="presets">${T.presets.map((p, i) => `<button data-act="preset" data-id="${i}">${esc(p[0])}</button>`).join('')}</div>` : ''}${fields ? `<fieldset><legend>Finished size</legend>${fields}</fieldset>` : ''}${shapeControls(d)}${fab('main', 'Main fabric')}${fab('lining', 'Lining')}`;
 }
 const versionsHTML = d => d.versions.length ? `<ul class="vers">${d.versions.map((v, i) => ({v, i})).reverse().map(({v, i}) => `<li><span><b>${esc(v.label)}</b><small>${when(v.at)}</small></span><button data-act="restore" data-id="${i}">Go back to this</button><button data-act="delver" data-id="${i}" aria-label="Delete version ${esc(v.label)}">Delete</button></li>`).join('')}</ul>` : '<p class="muted">Save a version before you try something, so you can always go back.</p>';
 function designView(id) {
@@ -281,7 +299,7 @@ function designView(id) {
   if (!d) return designsView();
   const back = linksTo(d), en = UI.editing === d.id;
   return `<div class="studio"><div class="head"><input id="dname" class="title" value="${esc(d.name)}" aria-label="Design name" maxlength="90"><div class="acts"><button class="pri" data-act="sew">Start sewing</button><button data-act="undo" ${UI.undo[d.id]?.length ? '' : 'disabled'}>Undo</button><button data-act="print">Print pattern</button><button data-act="copyd">Duplicate</button><button data-act="deld">Delete</button></div></div>
-    <div class="work"><form class="ctl" id="ctl" aria-label="Sizes and fabric">${controls(d)}</form><div class="out"><div id="pics">${pictures(d)}</div>
+    <div class="work"><form class="ctl" id="ctl" aria-label="Sizes and fabric">${controls(d)}</form><div class="out"><div id="top2">${d.type === 'free' ? board(d) : ''}<div id="pics">${pictures(d)}</div>${d.type === 'free' ? '' : board(d)}</div>
       <section><h2>Cut list</h2><div id="cuts">${cuts(d)}</div></section>
       <section><h2>Steps</h2><div id="steps">${stepList(d)}</div></section>
       <section><h2>Versions</h2><div class="row"><input id="vname" placeholder="Name, for example: wider bottom" aria-label="Version name" maxlength="60"><button data-act="savever">Save version</button></div><div id="vers">${versionsHTML(d)}</div></section>
@@ -293,13 +311,14 @@ function designsView() {
   return `<div class="gal"><h1>Designs</h1><div class="newd"><span>Start a new one:</span>${Object.entries(TYPES).map(([k, t]) => `<button data-act="newd" data-id="${k}">${t.name}</button>`).join('')}</div>
     <div class="cards">${D.map(d => { const n = steps(d), k = n.filter(s => d.done.includes(s.t)).length; return `<a href="#design-${esc(d.id)}">${finished(d) || matSVG(d, 'main')?.svg || ''}<b>${esc(d.name)}</b><small>${TYPES[d.type].name}${k ? `, ${k} of ${n.length} steps done` : ''}</small></a>`; }).join('') || '<p class="muted">No designs yet.</p>'}</div></div>`;
 }
-const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, extra: d.extra}));
+const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, shapes: d.shapes, links: d.links}));
 function change(d, fn, redraw) {
   const u = UI.undo[d.id] ??= [], now = Date.now();
   if (redraw || now - (UI.lastChange || 0) > 700) { u.push(snap(d)); if (u.length > 50) u.shift(); }
   UI.lastChange = now; fn(d); Object.assign(d, normDesign(d)); saveDesign(d);
   if (redraw) return render();
   $('#pics').innerHTML = pictures(d); $('#cuts').innerHTML = cuts(d); $('#steps').innerHTML = stepList(d); $('[data-act=undo]').disabled = false;
+  $$('[data-ref]').forEach(x => { if (x !== document.activeElement && x.tagName === 'INPUT') { const v = snap1(getParam(d, x.dataset.ref)); if (x.type === 'range' && Math.abs(v) > +x.max) x.max = Math.ceil(Math.abs(v) / 10) * 10; x.value = v; } });
 }
 
 /* ---------- sew-along ---------- */
@@ -326,17 +345,17 @@ function printHTML(d, picks) {
   let sheets = `<section class="sheet"><h1>${esc(d.name)}</h1><p>Print at 100% or “actual size”. Measure this square first: it must be exactly 5 × 5 cm.</p><svg width="50mm" height="50mm" viewBox="0 0 5 5" id="test"><rect x=".02" y=".02" width="4.96" height="4.96" fill="none" stroke="#000" stroke-width=".04"/><text x="2.5" y="2.7" font-size=".5" text-anchor="middle">5 × 5 cm</text></svg>${cuts(d)}<p>Seam allowance is included. Solid line: cut. Dashed line: sew. Overlap neighbouring sheets by 1 cm, up to the grey line.</p></section>`;
   for (const q of all) {
     const nx = Math.max(1, Math.ceil((q.w - OV) / (TW - OV))), ny = Math.max(1, Math.ceil((q.h - OV) / (TH - OV)));
-    const pt = a => a.map(z => z.join()).join(' ');
+    const pt = a => a.map(z => z.join()).join(' '), sl = seamline(q);
     for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
       const x = c * (TW - OV), y = r * (TH - OV);
-      sheets += `<section class="sheet"><p class="cap"><b>${esc(q.name)}</b>, cut ${q.qty}, ${q.w} × ${q.h} cm. Row ${r + 1} of ${ny}, sheet ${c + 1} of ${nx}</p><svg width="${TW * 10}mm" height="${TH * 10}mm" viewBox="${x} ${y} ${TW} ${TH}"><g fill="none" stroke="#999" stroke-width=".03">${c ? `<path d="M${x + OV} ${y}v${TH}"/>` : ''}${r ? `<path d="M${x} ${y + OV}h${TW}"/>` : ''}</g><polygon points="${pt(outline(q))}" fill="none" stroke="#000" stroke-width=".06"/>${q.sa ? `<polygon points="${pt(seamline(q))}" fill="none" stroke="#000" stroke-width=".04" stroke-dasharray=".4 .25"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" stroke="#000" stroke-width=".03" stroke-dasharray=".2 .2"/>`).join('') : ''}<path d="M${q.w / 2} ${Math.min(3, q.h * .25)}V${Math.max(q.h - 3, q.h * .75)}" stroke="#000" stroke-width=".04"/><text x="${q.w / 2 + .3}" y="${Math.min(q.h / 2, TH / 2)}" font-size=".6">grainline</text></svg></section>`;
+      sheets += `<section class="sheet"><p class="cap"><b>${esc(q.name)}</b>, cut ${q.qty}${q.pair ? ' (turn the paper over for half of them)' : ''}, ${q.w} × ${q.h} cm. Row ${r + 1} of ${ny}, sheet ${c + 1} of ${nx}</p><svg width="${TW * 10}mm" height="${TH * 10}mm" viewBox="${x} ${y} ${TW} ${TH}"><g fill="none" stroke="#999" stroke-width=".03">${c ? `<path d="M${x + OV} ${y}v${TH}"/>` : ''}${r ? `<path d="M${x} ${y + OV}h${TW}"/>` : ''}</g><polygon points="${pt(outline(q))}" fill="none" stroke="#000" stroke-width=".06"/>${q.sa && sl ? `<polygon points="${pt(sl)}" fill="none" stroke="#000" stroke-width=".04" stroke-dasharray=".4 .25"/>` : ''}${q.strip ? [1, 2, 3].map(k => `<path d="M${q.w * k / 4} 0V${q.h}" stroke="#000" stroke-width=".03" stroke-dasharray=".2 .2"/>`).join('') : ''}<path d="M${q.w / 2} ${Math.min(3, q.h * .25)}V${Math.max(q.h - 3, q.h * .75)}" stroke="#000" stroke-width=".04"/><text x="${q.w / 2 + .3}" y="${Math.min(q.h / 2, TH / 2)}" font-size=".6">grainline</text></svg></section>`;
     }
   }
   return sheets;
 }
 function printDialog(d) {
   const {P} = build(d);
-  dialog(`<h2>Print at real size</h2>${framed ? '<p class="alert">Printing is blocked in this preview. Open the downloaded file, or the GitHub version later, to print.</p>' : ''}<p>Straight pieces are often quicker to draw with a ruler from the cut list. Choose what you want on paper.</p>${P.map((q, i) => { const n = Math.max(1, Math.ceil((q.w - 1) / 18)) * Math.max(1, Math.ceil((q.h - 1) / 24.5)); return `<label class="chk"><input type="checkbox" name="pc" value="${i}" ${q.strip || P.findIndex(z => z.w === q.w && z.h === q.h && z.c === q.c) < i ? '' : 'checked'}>${esc(q.name)}, ${q.w} × ${q.h} cm (${n} ${n > 1 ? 'sheets' : 'sheet'})</label>`; }).join('')}`,
+  dialog(`<h2>Print at real size</h2>${framed ? '<p class="alert">Printing is blocked in this preview. Open the downloaded file, or the GitHub version later, to print.</p>' : ''}<p>Straight pieces are often quicker to draw with a ruler from the cut list. Choose what you want on paper.</p>${P.map((q, i) => { const n = Math.max(1, Math.ceil((q.w - 1) / 18)) * Math.max(1, Math.ceil((q.h - 1) / 24.5)); return `<label class="chk"><input type="checkbox" name="pc" value="${i}" ${q.strip || (q.poly ? -1 : P.findIndex(z => z.w === q.w && z.h === q.h && z.c === q.c && !z.poly)) < i && !q.poly ? '' : 'checked'}>${esc(q.name)}, ${q.w} × ${q.h} cm (${n} ${n > 1 ? 'sheets' : 'sheet'})</label>`; }).join('')}`,
     [['Print', () => { $('#print').innerHTML = printHTML(d, $$('[name=pc]:checked').map(x => +x.value)); $('#dlg').close(); setTimeout(() => print(), 60); }, framed]]);
 }
 
@@ -365,7 +384,7 @@ async function restoreFile(file) {
   let n = 0;
   for (const i of j.images || []) if (okId(i) && /^data:image\/(jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(i.src)) await Store.set('img:' + i.id, {id: i.id, src: i.src});
   for (const p of j.pages) if (okId(p)) { n++; await Store.set('page:' + p.id, {id: p.id, title: freeTitle(cleanTitle(String(p.title || 'Page')) || 'Page', p.id), tag: String(p.tag || 'Notes').slice(0, 30), aliases: (Array.isArray(p.aliases) ? p.aliases : []).map(a => cleanTitle(String(a))), body: String(p.body || ''), created: +p.created || Date.now(), updated: +p.updated || Date.now(), seed: !!p.seed, touched: !!p.touched}); }
-  for (const d of j.designs) if (okId(d)) { n++; const x = normDesign(d); x.name = freeTitle(x.name, d.id); x.updated = +d.updated || Date.now(); x.versions = x.versions.map(v => ({at: +v.at || Date.now(), label: String(v.label || 'Version').slice(0, 60), snap: v.snap || {}})); await Store.set('design:' + d.id, x); }
+  for (const d of j.designs) if (okId(d)) { n++; const x = normDesign(d); x.name = freeTitle(x.name, d.id); x.updated = +d.updated || Date.now(); x.versions = x.versions.filter(Boolean).map(v => ({at: +v.at || Date.now(), label: String(v.label || 'Version').slice(0, 60), snap: v.snap || {}})); await Store.set('design:' + d.id, x); }
   meta.seeded = [...new Set([...meta.seeded, ...(Array.isArray(j.seeded) ? j.seeded.map(String) : [])])]; saveMeta();
   $('#dlg').close(); toast(`Loaded ${n} pages and designs.`); render();
 }
@@ -401,6 +420,7 @@ function render() {
   popClose();
   const r = route(), same = shown === location.hash, y = scrollY;
   if (UI.editing && UI.editing !== r.id) UI.editing = null;
+  if (r.id !== UI.boardFor) { UI.boardFor = r.id; stopDraw(); UI.shape = null; if (UI.startDraw) UI.draw = {mirror: '', pts: [], zoom: 60}; UI.startDraw = false; }
   let h, tab;
   if (r.v === 'design' && getDesign(r.id)) { h = designView(r.id); tab = 'designs'; }
   else if (r.v === 'design' || r.v === 'designs') { h = designsView(); tab = 'designs'; }
@@ -437,15 +457,13 @@ const A = {
     insert(t, a, z, {link: '[[' + sel, h: `${nl}## ${sel}`, b: `**${sel || 'bold'}**`, ul: nl + (sel || '').split('\n').map(l => '- ' + l).join('\n'), todo: nl + (sel || '').split('\n').map(l => '- [ ] ' + l).join('\n')}[k]);
     if (k === 'link') popCheck(t);
   },
-  newd: b => { userEdit(); go('design-' + newDesign(b.dataset.id).id); },
-  preset: b => { const d = curDesign(); change(d, d => Object.assign(d.p, TYPES[d.type].presets[b.dataset.id][1]), true); },
-  undo: () => { const d = curDesign(), u = UI.undo[d.id]?.pop(); if (u) { Object.assign(d, u); saveDesign(d); render(); } },
-  addx: () => change(curDesign(), d => d.extra.push({name: 'Piece ' + (d.extra.length + 1), w: 20, h: 20, qty: 1, fab: 'main'}), true),
-  delx: b => change(curDesign(), d => d.extra.splice(b.dataset.id, 1), true),
+  newd: b => { userEdit(); const d = newDesign(b.dataset.id); UI.draw = null; UI.startDraw = b.dataset.id === 'free'; go('design-' + d.id); },
+  preset: b => { const d = curDesign(); change(d, d => { Object.assign(d.p, TYPES[d.type].presets[b.dataset.id][1]); rebase(d); }, true); },
+  undo: () => { const d = curDesign(), u = UI.undo[d.id]?.pop(); if (u) { UI.sel = null; Object.assign(d, u); saveDesign(d); render(); } },
   copyd: () => { flush(); const d = curDesign(), n = {...JSON.parse(JSON.stringify(d)), id: uid(), name: freeTitle(d.name + ' copy'), done: [], created: Date.now()}; saveDesign(n); go('design-' + n.id); toast('This is the copy. The original is unchanged.'); },
   deld: () => { flush(); const d = curDesign(); Store.del('design:' + d.id); go('designs'); toast(`Deleted “${d.name}”.`, () => { Store.set('design:' + d.id, d); go('design-' + d.id); }); },
   savever: () => { const d = curDesign(); d.versions.push({at: Date.now(), label: $('#vname').value.trim() || `Version ${d.versions.length + 1}`, snap: snap(d)}); saveDesign(d); userEdit(); $('#vname').value = ''; $('#vers').innerHTML = versionsHTML(d); toast('Version saved.'); },
-  restore: b => { const d = curDesign(), v = d.versions[b.dataset.id]; change(d, d => Object.assign(d, JSON.parse(JSON.stringify(v.snap))), true); toast(`Back to “${v.label}”.`, () => A.undo()); },
+  restore: b => { const d = curDesign(), v = d.versions[b.dataset.id]; change(d, d => Object.assign(d, {shapes: [], links: [], extra: []}, JSON.parse(JSON.stringify(v.snap))), true); toast(`Back to “${v.label}”.`, () => A.undo()); },
   delver: b => { const d = curDesign(), i = +b.dataset.id, v = d.versions.splice(i, 1)[0]; saveDesign(d); $('#vers').innerHTML = versionsHTML(d); toast('Version deleted.', () => { d.versions.splice(i, 0, v); saveDesign(d); render(); }); },
   sew: () => { flush(); UI.editing = null; sewAlong(curDesign()); },
   print: () => printDialog(curDesign()),
@@ -464,10 +482,13 @@ document.addEventListener('input', e => {
   if (t.id === 'q') { UI.q = t.value; $('#plist').innerHTML = sideWiki(r.id); return; }
   if (t.id === 'body') { const p = getPage(UI.editing); userEdit(); grow(); popCheck(t); later('p' + p.id, () => { p.body = t.value; p.touched = true; savePage(p); const s = $('#saved'); if (s) s.textContent = Store.ok ? 'Saved.' : 'Not saved: this browser blocks storage.'; }); return; }
   if (t.id === 'notes') { const d = getDesign(UI.editing); userEdit(); grow(); popCheck(t); later('d' + d.id, () => { d.notes = t.value; saveDesign(d); }); return; }
-  if (t.dataset.p && t.type !== 'checkbox') {
-    if (t.value === '' || (t.type === 'number' && !t.validity.valid && !t.validity.stepMismatch)) return;
-    $$(`[data-p="${t.dataset.p}"]`).forEach(x => { if (x !== t) x.value = t.value; });
-    userEdit(); change(curDesign(), d => d.p[t.dataset.p] = +t.value);
+  if (t.dataset.ref) {
+    if (t.value === '' || (t.type === 'number' && !t.validity.valid)) return;
+    userEdit(); change(curDesign(), d => setParam(d, t.dataset.ref, +t.value));
+    $$(`[data-ref="${t.dataset.ref}"]`).forEach(x => { if (x !== t && x.tagName === 'INPUT') x.value = t.value; });
+    if (t.dataset.ref[0] === 'q') { const [sid, id] = t.dataset.ref.slice(2).split('.'); UI.shape = sid; UI.hot = id; }
+    if (!UI.draw) redrawBoard();
+    return;
   }
   if (t.dataset.fab && t.type !== 'number') { userEdit(); change(curDesign(), d => d[t.dataset.fab][t.dataset.k] = t.value); }
 });
@@ -496,9 +517,12 @@ document.addEventListener('change', e => {
   if (t.id === 'dname') { const n = cleanTitle(t.value), hit = n && resolve(n), old = d.name; if (!n || (hit && hit.id !== d.id)) { t.value = old; return toast(n ? `There is already something called “${hit.title}”.` : 'A design needs a name.'); } d.name = n; saveDesign(d); if (n !== old) renameLinks(old, n); userEdit(); return; }
   if (t.dataset.step) { d.done = d.done.filter(x => x !== t.dataset.step); if (t.checked) d.done.push(t.dataset.step); saveDesign(d); t.closest('li').classList.toggle('done', t.checked); return userEdit(); }
   if (t.dataset.p && t.type === 'checkbox') { change(d, d => d.p[t.dataset.p] = t.checked); $$('.num[data-dep]').forEach(n => { if (n.dataset.dep) n.hidden = !d.p[n.dataset.dep]; }); return userEdit(); }
-  if (t.dataset.p) { $$(`[data-p="${t.dataset.p}"]`).forEach(x => x.value = d.p[t.dataset.p]); return; }
+  if (t.dataset.ref) { $$(`input[data-ref="${t.dataset.ref}"]`).forEach(x => x.value = snap1(getParam(d, t.dataset.ref))); return; }
+  if (t.dataset.pname) { const q = parOf(d, t.dataset.pname), n = t.value.trim(); if (n) q.name = n; t.value = q.name; saveDesign(d); return userEdit(); }
+  if (t.id === 'dsnap') { UI.snap = +t.value; return; }
+  if (t.id === 'dzoom') { UI.zoom = UI.draw.zoom = +t.value; return redrawBoard(); }
+  if (t.dataset.s) { const id = t.closest('[data-shape]').dataset.shape, k = t.dataset.s, v = k === 'pair' ? t.checked : k === 'add' ? t.value === '1' : k === 'qty' || k === 'sa' ? +t.value : t.value; UI.shape = id; change(d, d => { d.shapes.find(s => s.id === id)[k] = v; }, true); return userEdit(); }
   if (t.dataset.fab && t.type === 'number') { change(d, d => d[t.dataset.fab][t.dataset.k] = +t.value); t.value = d[t.dataset.fab][t.dataset.k]; return userEdit(); }
-  if (t.dataset.x) { const i = +t.dataset.x, k = t.dataset.k; change(d, d => d.extra[i][k] = t.type === 'number' ? +t.value : t.value); t.value = d.extra[i][k]; userEdit(); }
 });
 document.addEventListener('paste', e => { if (e.target.id !== 'body') return; const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); addPhoto(f, e.target); } });
 document.addEventListener('keydown', e => {
@@ -516,6 +540,7 @@ addEventListener('hashchange', () => { flush(); render(); });
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if ($('#sew').open) lock(); });
 
+//BOARD
 (async () => {
   await Store.open();
   meta = {...meta, ...(Store.get('meta') || {})};
@@ -526,6 +551,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
     if (!meta.seeded.includes(id)) meta.seeded.push(id);
   }
   if (!meta.seeded.includes('d1')) { meta.seeded.push('d1'); newDesign('pouch', 'Example pouch'); newDesign('tote', 'Example tote'); }
+  for (const d of designs()) if (!Array.isArray(d.shapes)) await Store.set('design:' + d.id, normDesign(d));
   await saveMeta();
   Store.onRemote = k => { if (k === 'meta') { meta = {...meta, ...Store.get('meta')}; return; } if (!UI.editing && !$('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); };
   Store.onError = () => toast('This browser could not save. Make a backup now.');
