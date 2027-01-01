@@ -94,9 +94,11 @@ function inOrder(M, L) {
     const n = M.P[e.pi].sides.length, has = new Set(L.filter(x => x.pi === e.pi).map(x => x.si)), skip = i => M.P[e.pi].sides[i].len < .05 && !has.has(i);
     const prev = i => { let j = (i + n - 1) % n; while (skip(j) && j !== i) j = (j + n - 1) % n; return j; };
     let st = has.size === n ? e.si : [...has].find(i => !has.has(prev(i))) ?? e.si;
-    out.push(Array.from({length: n}, (_, i) => (st + i) % n).filter(i => has.has(i)).map(si => ({pi: e.pi, si})));
+    let run = null, gap = true;
+    for (let i = 0; i < n; i++) { const si = (st + i) % n; if (has.has(si)) { if (gap) out.push(run = []); run.push({pi: e.pi, si}); gap = false; } else if (!skip(si)) gap = true; }
   }
-  return out;                                     // one list per piece
+  const tap = R => Math.min(...R.map(e => L.findIndex(x => x.pi === e.pi && x.si === e.si)));
+  return out.sort((a, b) => tap(a) - tap(b));     // one list per unbroken run of edges, in the order they were tapped
 }
 /* corners that already lie on each other because of the seams so far */
 function corners(M) {
@@ -107,9 +109,17 @@ function corners(M) {
     const near = (x, y) => { const p = find(x), q = find(y); if (p !== q) up.set(p, q); };
     if (m.f) { near(end(m.a[0], false), end(m.a[0], true)); continue; }
     const cut = E => { const T = chainLen(M, E) || 1; let c = 0; return [[0, end(E[0], false)], ...E.flatMap((e, i) => { c += M.P[e.pi].sides[e.si].len; return [[c / T, end(e, true)], ...(E[i + 1] ? [[c / T, end(E[i + 1], false)]] : [])]; })]; };
-    const A = cut(m.a), B = cut(m.b); for (const [t, x] of A) for (const [u, y] of B) if (Math.abs(t - u) < .01) near(x, y);
+    const A = cut(m.a), B = cut(m.b); for (const Z of [A, B]) Z.forEach(([t, x], i) => { if (i && Z[i - 1][0] === t) near(Z[i - 1][1], x); });
+    for (const [t, x] of A) for (const [u, y] of B) if (Math.abs(t - u) < .01) near(x, y);
   }
-  return (e, f) => find(end(e, true)) === find(end(f, false));        // does edge f start where edge e ends?
+  const touch = (e, f) => find(end(e, true)) === find(end(f, false));        // does edge f start where edge e ends?
+  // how well two chains lie on each other: joined corners that meet, and runs that follow on
+  touch.score = (a, b) => {
+    const cut = E => { const T = chainLen(M, E) || 1; let c = 0; return E.flatMap((e, i) => { const t = c / T; c += M.P[e.pi].sides[e.si].len; return [[t, find(end(e, false))], [c / T, find(end(e, true))]]; }); };
+    const A = cut(a), B = cut(b); let n = 0; for (const [t, x] of A) for (const [u, y] of B) if (x === y && Math.abs(t - u) < .01) n++;
+    for (const E of [a, b]) E.forEach((e, i) => { if (i && touch(E[i - 1], e)) n += .5; }); return n;
+  };
+  return touch;
 }
 /* turn two taps into a seam: work out which end goes to which */
 function makeSeam(M, A, B) {
@@ -121,17 +131,18 @@ function makeSeam(M, A, B) {
       if (k === 1 && !gi) turn = 1;
       else if (known.has(r)) turn = known.get(r) * s;
       else if (p.shape === M.P[e0.pi].shape) turn = p.sgn === v0 ? -1 : 1;                    // two of the same piece lie face to face
-      else if (k === -1) { const u = vec(ga[0], 1), w = vec(L, 1), c = u[0] * w[0] + u[1] * w[1]; if (Math.abs(c) > .5) { dir = Math.sign(c); turn = dir * p.sgn * v0 * k; } }   // top to top, left to left
+      else if (k === -1 && ga.length + gs.length === 2) { const u = vec(ga[0], 1), w = vec(L, 1), c = u[0] * w[0] + u[1] * w[1]; if (Math.abs(c) > .5) { dir = Math.sign(c); turn = dir * p.sgn * v0 * k; } }   // top to top, left to left
       turn ??= 1; dir ??= turn * p.sgn * v0 * k; if (!known.has(r)) known.set(r, turn * s);
       return (dir > 0 ? L : [...L].reverse()).map(e => ({...e, dir}));
     });
-    // several pieces in a row: follow the corners that are already joined
-    const row = [], left = [...out];
-    let cur = left.find(g => !out.some(h => h !== g && touch(h.at(-1), g[0]))) || left[0];
+    // several runs in a row: follow the corners that are already joined
+    const row = [], left = [...out]; let cur = left.find(g => !out.some(h => h !== g && touch(h.at(-1), g[0]))) || left[0];
     while (cur) { row.push(cur); left.splice(left.indexOf(cur), 1); cur = left.find(g => touch(cur.at(-1), g[0])) || left[0]; }
-    return row.flat();
+    return row;
   };
-  let a = lay(ga, 1), b = lay(gb, -1);
+  const ra = lay(ga, 1), rb = lay(gb, -1), perms = L => L.length < 2 || L.length > 4 ? [L] : L.flatMap((x, i) => perms([...L.slice(0, i), ...L.slice(i + 1)]).map(p => [x, ...p]));
+  let a = ra.flat(), b = rb.flat(), top = touch.score(a, b);
+  for (const p of perms(ra)) for (const q of perms(rb)) { const x = p.flat(), y = q.flat(), n = touch.score(x, y); if (n > top + 1e-6) { top = n; a = x; b = y; } }
   // all the way round: start where the corners of both sides meet best
   const whole = (E, gs) => gs.length === 1 && E.length > 1 && E.length === M.P[E[0].pi].sides.filter((z, i) => z.len >= .05 || E.some(e => e.si === i)).length;
   const best = (E, F) => { const at = L => { const T = chainLen(M, L) || 1; let c = 0; return L.map(e => (c += M.P[e.pi].sides[e.si].len) / T); }, f = at(F); return E.map((_, i) => [...E.slice(i), ...E.slice(0, i)]).map(R => { const r = at(R); return [f.reduce((t, x) => t + Math.min(...r.map(y => Math.abs(x - y))), 0) + r.reduce((t, x) => t + Math.min(...f.map(y => Math.abs(x - y))), 0), R]; }).reduce((m, x) => x[0] < m[0] - 1e-6 ? x : m)[1]; };
@@ -253,6 +264,8 @@ function lineFit(L) {                             // best line through points, a
   const off = Math.max(...L.map(p => { const q = V3.sub(p, c), k = V3.dot(q, u); return Math.hypot(...V3.add(q, u, -k)); }));
   return {c, u, straight: off < .07 * (far[0] || 1)};
 }
+/* a narrow strip sewn on along both long sides is not one straight edge */
+const spans = (L, {c, u}, H) => { const Q = L.map(p => { const q = V3.sub(p, c); return [V3.dot(q, u), q[0] * -u[1] + q[1] * u[0]]; }).sort((a, b) => a[0] - b[0]); return Q.some((q, i) => { for (let j = i + 1; j < Q.length && Q[j][0] - q[0] < .6 * H; j++) if (Math.abs(Q[j][1] - q[1]) > .25 * H) return true; }); };
 function bestTurn(A, B) {                         // rotation that lays points A on points B (Horn)
   const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; A.forEach((a, i) => { for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) S[r][c] += a[r] * B[i][c]; });
   const [[a, b, c], [d, e, f], [g, h, i]] = S, N = [[a + e + i, f - h, g - c, b - d], [f - h, a - e - i, b + d, c + g], [g - c, b + d, e - a - i, f + h], [b - d, c + g, f + h, i - a - e]], Q = [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => +(r === c)));
@@ -283,6 +296,12 @@ function fitPlace(G) {
   const far = new Map();
   for (const [a, b] of G.stitch) { const p = G.piece[a], q = G.piece[b]; if (p === q) { const d = V3.sub(L[b], L[a]), l = Math.hypot(...d); if (l > (far.get(p)?.l || 0)) far.set(p, {l, d}); } else { link.get(p).push([a, b]); link.get(q).push([b, a]); } }
   const flat = L.map(p => p);
+  // a large piece closed by a narrow one between two far edges, such as a zip in a wrapped body: that is a tube as well
+  for (const C of comps.values()) {
+    const big = C.reduce((b, q) => M.P[q.pi].area > M.P[b.pi].area * 1.01 ? q : b), by = new Map(); for (const k of link.get(big.pi)) by.set(G.piece[k[1]], [...(by.get(G.piece[k[1]]) || []), k]);
+    let best = null; for (const E of by.values()) for (let i = 0; i < E.length; i++) for (let j = 0; j < i; j++) { const d = V3.sub(L[E[i][0]], L[E[j][0]]), a = Math.hypot(...d), b = Math.hypot(...V3.sub(L[E[i][1]], L[E[j][1]])); if (a - b > .5 * a && a - b > (best?.gain || 0) + 1e-6) best = {gain: a - b, l: a + b, d}; }
+    if (best && best.l > (far.get(big.pi)?.l || 0)) far.set(big.pi, best);
+  }
   for (const [pi, {l, d}] of far) {               // edges of one piece sewn to each other: roll it into a tube
     const q = of.get(pi), e1 = V3.unit(d), e2 = [-e1[1], e1[0], 0], s = idx(q).map(i => V3.dot(L[i], e1)), lo = Math.min(...s), hi = Math.max(...s); if (l < .6 * (hi - lo)) continue;
     const R = l / 2 / Math.PI; rolled.add(pi);
@@ -294,9 +313,9 @@ function fitPlace(G) {
     idx(big).forEach(i => X[i] = L[i]); todo.delete(big.pi); done.add(big.pi);
     while (todo.size) {
       let best = null, n = 0; for (const pi of todo) { const k = link.get(pi).filter(([, b]) => done.has(G.piece[b])).length; if (k > n) { n = k; best = pi; } }
-      const q = of.get(best), E = link.get(best).filter(([, b]) => done.has(G.piece[b])), I = idx(q), nb = new Set(E.map(([, b]) => G.piece[b])), T = E.map(([, b]) => X[b]), sf = lineFit(E.map(([a]) => flat[a])), tf = lineFit(T);
+      const q = of.get(best), E = link.get(best).filter(([, b]) => done.has(G.piece[b])), I = idx(q), nb = new Set(E.map(([, b]) => G.piece[b])), T = E.map(([, b]) => X[b]), sf = lineFit(E.map(([a]) => flat[a])), wide = spans(E.map(([a]) => flat[a]), sf, H), tf = lineFit(T);
       const mid = V3.mean([...nb].flatMap(p => idx(of.get(p)).map(i => X[i])));
-      if (sf.straight) {                          // a straight edge follows the others; the rest of the piece folds back
+      if (sf.straight && !wide) {                          // a straight edge follows the others; the rest of the piece folds back
         let v = [-sf.u[1], sf.u[0], 0]; if (V3.dot(V3.sub(V3.mean(I.map(i => flat[i])), sf.c), v) < 0) v = v.map(k => -k);
         const nrm = normalsOf({...G, tris: G.tris.filter(t => done.has(G.piece[t[0]]))}, X), onTube = [...nb].every(p => rolled.has(p)) && rolled.has(best);
         const K = E.map(([a, b]) => ({s: V3.dot(V3.sub(flat[a], sf.c), sf.u), p: X[b], n: nrm[b]})).sort((a, b) => a.s - b.s).filter((k, i, A) => !i || k.s - A[i - 1].s > H * .05);
@@ -316,9 +335,10 @@ function fitPlace(G) {
       }
       todo.delete(best); done.add(best);
     }
-    // the opening goes up
+    // the zip or else the opening goes up
     const all = C.flatMap(idx), c = V3.mean(all.map(i => X[i])), openV = G.border.filter(b => !b[2] && done.has(G.piece[b[0]])).map(b => X[b[0]]);
-    const ext = Math.max(...all.map(i => Math.hypot(...V3.sub(X[i], c)))); let up = openV.length ? V3.sub(V3.mean(openV), c) : [0, 1, 0]; if (Math.hypot(...up) < .2 * ext) up = [0, 1, 0]; up = V3.unit(up);
+    const ext = Math.max(...all.map(i => Math.hypot(...V3.sub(X[i], c)))); const zip = C.filter(q => /\b(zip|zipper|rits)/i.test(M.P[q.pi].name)).flatMap(idx).map(i => X[i]), top = zip.length ? zip : openV; let up = top.length ? V3.sub(V3.mean(top), c) : [0, 1, 0]; if (Math.hypot(...up) < .2 * ext) up = [0, 1, 0]; up = V3.unit(up);
+    const ax0 = up.findIndex(v => Math.abs(v) > .8); if (ax0 >= 0) up = up.map((v, k) => k === ax0 ? Math.sign(v) : 0);   // a little off centre must not tilt the whole bag
     if (up[1] < .9) { const ax = Math.abs(up[1]) > .999 ? [1, 0, 0] : V3.unit(V3.x(up, [0, 1, 0])), an = Math.acos(Math.max(-1, Math.min(1, up[1]))), co = Math.cos(an), si = Math.sin(an); all.forEach(i => { const p = V3.sub(X[i], c); X[i] = V3.add(V3.add(V3.add(p.map(k => k * co), V3.x(ax, p), si), ax, V3.dot(ax, p) * (1 - co)), c); }); }
     const xs = all.map(i => X[i][0]), lo = Math.min(...xs), hi = Math.max(...xs), dx = roots.length ? shift - lo : 0; all.forEach(i => X[i] = [X[i][0] + dx, X[i][1], X[i][2]]); shift = hi + dx + ext * .5;
     roots.push({verts: all, open: openV.length > 2, names: C.map(q => M.P[q.pi].name)});
