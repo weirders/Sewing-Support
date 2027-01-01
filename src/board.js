@@ -1,6 +1,7 @@
 /* The drawing board: draw a piece, select points and edges, drag them */
 const MIRR = [['', 'None'], ['x', 'Left–right'], ['y', 'Top–bottom'], ['xy', 'Both']];
 const curShape = d => d.shapes.find(s => s.id === UI.shape) || d.shapes[0];
+const fine = () => innerWidth < 700 ? 2.6 : 1.5;     // letter height of the sizes, in hundredths of the drawing's width
 const pathD = P => 'M' + P.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L');
 const gridDefs = (x, y, w, h) => `<defs><pattern id="gb" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M1 0V10M2 0V10M3 0V10M4 0V10M5 0V10M6 0V10M7 0V10M8 0V10M9 0V10M0 1H10M0 2H10M0 3H10M0 4H10M0 5H10M0 6H10M0 7H10M0 8H10M0 9H10" class="g1"/><path d="M0 0H10M0 0V10" class="g2"/></pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gb)"/>`;
 const folds = (m, x, y, w, h) => (m.includes('x') ? `<path class="fold" d="M0 ${y}V${y + h}"/>` : '') + (m.includes('y') ? `<path class="fold" d="M${x} 0H${x + w}"/>` : '');
@@ -21,7 +22,7 @@ function board(d) {
   if (D) {
     const [x, y, w, h] = drawView(), n = D.pts.length;
     const hint = D.mirror ? `Draw one ${D.mirror === 'xy' ? 'quarter' : 'half'}. The other side follows. Start and end near the dashed fold line, or leave a gap there for a straight edge.` : 'Tap to place corners, or hold and draw a line freehand. Tap the first point to close the shape.';
-    return `<section class="board"><h2>Draw a piece</h2>${seg(D.mirror, 'dmirror')}<p class="hint">${hint}</p>
+    return `<section class="board">${miniHTML(d)}<h2>Draw a piece</h2>${seg(D.mirror, 'dmirror')}<p class="hint">${hint}</p>
       <svg id="canvas" class="drawing" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="Drawing board">${gridDefs(x, y, w, h)}${folds(D.mirror, x, y, w, h)}<g id="ink">${drawInner()}</g></svg>
       <div class="tools"><button class="pri" data-act="dfinish" ${n ? '' : 'disabled'}>Finish shape</button><button data-act="dback" ${n ? '' : 'disabled'}>Undo last</button><button data-act="dcancel">Cancel</button>
       <label class="inl">Snap<select id="dsnap">${[[1, '1 cm'], [.5, '0.5 cm'], [.1, '1 mm']].map(([v, t]) => `<option value="${v}" ${v === UI.snap ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -31,22 +32,23 @@ function board(d) {
   const s = curShape(d);
   if (!s) return `<section class="board"><h2>Draw your own pieces</h2><p>Draw a shape and every size in it becomes a slider.</p>${add}</section>`;
   const g = shapeGeom(s), V = UI.view || bbox(g.cut), pad = Math.max(V.w, V.h) * .13 + 2, x = V.x - pad, y = V.y - pad, w = V.w + pad * 2, h = V.h + pad * 2, u = Math.max(w, h * 1.4) / 100;
-  const src = source(s), hot = UI.hot, ePt = e => e.pts[e.pts.length >> 1];
-  const mid = e => { if (e.pts.length > 2) return ePt(e); const [a, b] = e.pts; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
-  const len = e => e.pts.reduce((t, p, i) => i ? t + Math.hypot(p[0] - e.pts[i - 1][0], p[1] - e.pts[i - 1][1]) : 0, 0);
-  const cx = V.x + V.w / 2, cy = V.y + V.h / 2;
+  const src = source(s), hot = UI.hot, cx = V.x + V.w / 2, cy = V.y + V.h / 2, f = u * fine(), G = shapeSides(s), sg = Math.sign(area(ringOf(G.sides))) || 1;
   const sel = UI.sel || {}, sp = s.pts[sel.pt], se = sel.edge !== undefined && (g.edges.find(e => e.k === sel.edge));
-  const labels = g.edges.filter(e => !e.m && len(e) > u * 6).map(e => { const m = mid(e), dx = m[0] - cx, dy = m[1] - cy, L = Math.hypot(dx, dy) || 1; return `<text x="${m[0] - dx / L * u * 4}" y="${m[1] - dy / L * u * 4 + u}" font-size="${u * 2.5}" text-anchor="middle" class="len">${r1(len(e))}</text>`; }).join('');
+  const dots = src.map(p => [p.x - u, p.y - u, u * 2, u * 2]), ringF = g.v.map(p => [p.x, p.y]), nv = ringF.length;
+  const letters = cornerLetters(src.map((p, i) => { let k = g.v.findIndex(q => q.i === i && !q.m); k = Math.max(0, k); return {p, a: ringF[(k + nv - 1) % nv], b: ringF[(k + 1) % nv]}; }), sg, f, Math.max(u * .6, s.add ? s.sa : 0), dots.slice(), G.cut);
+  const two = s.sa > 0 && !g.thin, real = (z, k) => plen(z[k]) >= .05, nums = [...G.sides.filter(z => two && real(z, 'pts')).map(z => ({pts: z.pts, text: String(r1(plen(z.pts)))})), ...G.sides.filter(z => real(z, 'cut')).map(z => ({pts: z.cut, text: String(r1(plen(z.cut))), out: true}))];
+  const labels = numbersSVG([false, true].flatMap(out => edgeNumbers(nums.filter(n => !!n.out === out), sg, f, [...letters.map(p => p.B), ...dots, ...(s.mirror.includes('x') ? [[-.3, y, .6, h]] : []), ...(s.mirror.includes('y') ? [[x, -.3, w, .6]] : [])], out ? G.cut : ringOf(G.sides))), f);
+  const sb = bbox(ringOf(G.sides)), seNow = se && G.sides.filter(z => z.key.startsWith(sideKey(s, sel.edge) + '.'))[0], big = b => `${r1(b.w)} × ${r1(b.h)} cm`;
   const others = d.shapes.length > 1 ? `<div class="seg mini" role="group" aria-label="Piece">${d.shapes.map(z => `<button data-act="pickshape" data-id="${esc(z.id)}" aria-pressed="${z === s}">${esc(z.name)}</button>`).join('')}</div>` : '';
   const panel = sp ? `<div class="selbar"><b>Point ${esc(sp.l)}</b>${sp.r ? '' : '<button data-act="round">Round this corner</button>'}<button data-act="apart">Move separately</button><button data-act="delpt">Delete point</button><p>${sp.x || sp.y ? 'Drag it to resize. Points that share a slider move with it.' : 'This point is the fixed corner everything is measured from.'}</p></div>`
-    : se ? `<div class="selbar"><b>Edge ${esc(edgeName(s, sel.edge))}</b>${s.curves[sel.edge] ? '<button data-act="straight">Make it straight</button>' : '<button data-act="curve">Curve this edge</button>'}<button data-act="addpt">Add a point here</button><p>${r1(len(se))} cm long.</p></div>`
+    : se ? `<div class="selbar"><b>Edge ${esc(edgeName(s, sel.edge))}</b>${s.curves[sel.edge] ? '<button data-act="straight">Make it straight</button>' : '<button data-act="curve">Curve this edge</button>'}<button data-act="addpt">Add a point here</button><p>${seNow ? (two ? `Cut ${r1(plen(seNow.cut))} cm, sewn ${r1(plen(seNow.pts))} cm.` : `${r1(plen(seNow.cut))} cm long.`) : ''}</p></div>`
     : '<p class="hint">Tap a point or an edge to change it, or drag a point. The sliders are under “Sizes”.</p>';
-  return `<section class="board"><div class="head"><h2>Drawn pieces</h2>${others}</div>${seg(s.mirror, 'smirror')}
+  return `<section class="board">${miniHTML(d)}<div class="head"><h2>Drawn pieces</h2>${others}</div>${seg(s.mirror, 'smirror')}
     <svg id="canvas" viewBox="${x} ${y} ${w} ${h}" style="--on:${contrast(d[s.fab].color)}" role="img" aria-label="${esc(s.name)}">${gridDefs(x, y, w, h)}
       <path d="${pathD(g.cut)}Z" fill="${d[s.fab].color}" class="cut" style="stroke-width:${u * .35}"/>${g.seam ? `<path d="${pathD(g.seam)}Z" class="seamline" style="stroke-width:${u * .25};stroke-dasharray:${u} ${u * .7}"/>` : ''}${folds(s.mirror, x, y, w, h)}
       ${g.edges.map(e => `<path d="${pathD(e.pts)}" class="ed${sel.edge === e.k ? ' on' : ''}${hot && s.curves[e.k] === hot ? ' on' : ''}" style="stroke-width:${u * .7}"/><path d="${pathD(e.pts)}" class="hit" data-edge="${e.k}" style="stroke-width:${u * 5}"/>`).join('')}${labels}
-      ${src.map((p, i) => { const q = s.pts[i], on = sel.pt === i, h = hot && [q.x, q.y, q.r].includes(hot), dx = p.x - cx, dy = p.y - cy, L = Math.hypot(dx, dy) || 1; return `<g data-pt="${i}" class="hd${on ? ' on' : ''}${h ? ' hot' : ''}"><circle cx="${p.x}" cy="${p.y}" r="${u * 3.6}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${u * 1.3}" class="dot" style="stroke-width:${u * .4}"/><text x="${p.x + dx / L * u * 4}" y="${p.y + dy / L * u * 4 + u}" font-size="${u * 3}" text-anchor="middle">${esc(q.l)}</text></g>`; }).join('')}
-    </svg>${panel}
+      ${src.map((p, i) => { const q = s.pts[i], on = sel.pt === i, h = hot && [q.x, q.y, q.r].includes(hot); return `<g data-pt="${i}" class="hd${on ? ' on' : ''}${h ? ' hot' : ''}"><circle cx="${p.x}" cy="${p.y}" r="${u * 3.6}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${u}" class="dot" style="stroke-width:${u * .3}"/><text x="${letters[i].x}" y="${letters[i].y + f * .36}" font-size="${f}" text-anchor="middle">${esc(q.l)}</text></g>`; }).join('')}
+    </svg><p class="nums">${two ? `<span><b class="cutn">Outside the piece:</b> cut size, ${big(bbox(G.cut))}</span><span><b>Inside the dashed line:</b> sewn size, ${big(sb)}</span>` : g.thin ? 'This piece is too narrow somewhere to sew with this seam allowance. The numbers are cut sizes.' : `Cut size ${big(bbox(G.cut))}. There is no seam allowance, so it is also the sewn size.`}</p>${panel}
     <div class="tools">${s.mirror.includes('x') ? '' : '<button data-act="flip" data-id="x">Flip left–right</button>'}${s.mirror.includes('y') ? '' : '<button data-act="flip" data-id="y">Flip top–bottom</button>'}<button data-act="dupshape">Duplicate piece</button><button data-act="delshape">Delete piece</button></div>
     <p class="hint">Add another piece:</p>${add}</section>`;
 }
@@ -131,7 +133,7 @@ const redrawBoard = () => {
   if (ptr) {                                      // keep the canvas itself while a finger is on it, or the browser drops the touch
     const n = document.createElement('div'); n.innerHTML = board(curDesign());
     const a = $('#canvas'), c = n.querySelector('#canvas'); a.setAttribute('viewBox', c.getAttribute('viewBox')); a.innerHTML = c.innerHTML;
-  } else b.outerHTML = board(curDesign());
+  } else { b.outerHTML = board(curDesign()); miniMount(); }
 };
 const cpoint = e => { const c = $('#canvas'), m = c.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return {x: p.x, y: p.y}; };
 const snapTo = (v, g = UI.snap) => r2(Math.round(v / g) * g);

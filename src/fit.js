@@ -23,25 +23,33 @@ function shapeSides(s) {
     z.pts.slice(0, -1).forEach(p => { const q = ring.at(-1); if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > .002) ring.push(p); });
     return {key: key + '.' + n, name: edgeName(s, z.k) + (n ? ` mirrored${n > 1 ? ' ' + n : ''}` : ''), from};
   });
-  const src = [], P = !s.add && s.sa ? offset(ring, -s.sa, src) : ring, n = ring.length;
-  if (P === ring) ring.forEach((_, i) => src.push([i]));
-  const first = i => src.findIndex(t => t.includes(i)), last = i => src.findLastIndex(t => t.includes(i)), m = P.length;
-  S.forEach((z, i) => {
-    const a = z.from, b = i + 1 < S.length ? S[i + 1].from : n;
-    if (a >= b) { z.pts = [P[first(a % n)]]; return; }
-    const i0 = last(a), i1 = first(b % n), len = (i1 - i0 + m) % m; z.pts = Array.from({length: (len > m * .9 && b - a < n * .5 ? 0 : len) + 1}, (_, k) => P[(i0 + k) % m]);   // an edge can vanish inside the allowance
-  });
+  const n = ring.length, line = (d, to) => {      // the same edges on the line d outside the drawn one
+    const src = [], P = d ? offset(ring, d, src) : ring; if (!d) ring.forEach((_, i) => src.push([i]));
+    const first = i => src.findIndex(t => t.includes(i)), last = i => src.findLastIndex(t => t.includes(i)), m = P.length;
+    S.forEach((z, i) => {
+      const a = z.from, b = i + 1 < S.length ? S[i + 1].from : n;
+      if (a >= b) { z[to] = [P[first(a % n)]]; return; }
+      const i0 = last(a), i1 = first(b % n), len = (i1 - i0 + m) % m; z[to] = Array.from({length: (len > m * .9 && b - a < n * .5 ? 0 : len) + 1}, (_, k) => P[(i0 + k) % m]);   // an edge can vanish inside the allowance
+    });
+    return P;
+  };
+  const P = line(s.add ? 0 : -s.sa, 'pts'), cut = line(s.add ? s.sa : 0, 'cut');
   const bad = !n || crosses(ring) || Math.abs(area(ring)) < .5;
-  return {sides: S, cut: s.add && s.sa ? offset(ring, s.sa) : ring, bad, thin: !bad && (crosses(P) || Math.abs(area(P)) < .5 || area(P) * area(ring) < 0)};
+  return {sides: S, cut, bad, thin: !bad && (crosses(P) || Math.abs(area(P)) < .5 || area(P) * area(ring) < 0)};
 }
 const ringOf = sides => sides.flatMap(z => z.pts.slice(0, -1));
+/* the same piece when turned over? */
+function evenShape(R) {
+  const B = bbox(R), far = p => Math.min(...R.map((a, i) => { const b = R[(i + 1) % R.length], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]); }));
+  return [p => [2 * B.x + B.w - p[0], p[1]], p => [p[0], 2 * B.y + B.h - p[1]]].some(f => R.every(p => far(f(p)) < .1));
+}
 const SETS = d => [...(d.type === 'free' ? [] : [['main', d.type === 'tote' && !d.p.lined ? 'Bag' : 'Outer'], ...(d.type === 'pouch' || d.p.lined ? [['lining', 'Lining']] : [])]), ...(d.type === 'free' || d.shapes.length ? [['own', 'Own pieces']] : [])];
 /* what is being fitted: {P: pieces, S: seams, ...extras drawn on top} */
 function fitModel(d, set) {
   const P = [], S = [], M = {P, S, set, own: set === 'own'};
   if (M.own) {
     for (const s of d.shapes) {
-      const g = shapeSides(s), sym = !!s.mirror || !shapePiece(s).drawn;
+      const g = shapeSides(s), sym = !!s.mirror || !shapePiece(s).drawn || evenShape(ringOf(g.sides));
       for (let i = 0; i < Math.min(s.qty, 12); i++) {
         const mir = s.pair && i % 2 === 1, sides = g.sides.map(z => ({...z, pts: z.pts.map(p => mir ? [-p[0], p[1]] : p)}));
         P.push({id: `${s.id}/${i}`, shape: s.id, copy: i, name: s.name + (s.qty > 1 ? ' ' + (i + 1) : ''), fab: s.fab, sides, sym, bad: g.bad || g.thin, thin: g.thin, sa: s.sa, cut: g.cut.map(p => mir ? [-p[0], p[1]] : p)});
@@ -102,7 +110,7 @@ function inOrder(M, L) {
 }
 /* corners that already lie on each other because of the seams so far */
 function corners(M) {
-  const up = new Map(), find = k => { while (up.has(k)) k = up.get(k); return k; };
+  const up = new Map(), extra = [], find = k => { while (up.has(k)) k = up.get(k); return k; };
   const end = (e, last) => { const n = M.P[e.pi].sides.length, fwd = e.dir > 0; let i = fwd === last ? (e.si + 1) % n : e.si; while (i !== e.si && M.P[e.pi].sides[i].len < .05) i = (i + 1) % n; return e.pi + '.' + i; };
   for (const m of M.S) {
     if (!m.a.length || (!m.b.length && !m.f)) continue;
@@ -111,8 +119,10 @@ function corners(M) {
     const cut = E => { const T = chainLen(M, E) || 1; let c = 0; return [[0, end(E[0], false)], ...E.flatMap((e, i) => { c += M.P[e.pi].sides[e.si].len; return [[c / T, end(e, true)], ...(E[i + 1] ? [[c / T, end(E[i + 1], false)]] : [])]; })]; };
     const A = cut(m.a), B = cut(m.b); for (const Z of [A, B]) Z.forEach(([t, x], i) => { if (i && Z[i - 1][0] === t) near(Z[i - 1][1], x); });
     for (const [t, x] of A) for (const [u, y] of B) if (Math.abs(t - u) < .01) near(x, y);
+    for (const [X, Y] of [[A, B], [B, A]]) X.forEach(([t, x], i) => { if (t > .01 && t < .99 && X[i - 1][0] !== t && !Y.some(([u]) => Math.abs(t - u) < .01)) extra.push(x); });   // a corner that lies halfway an edge
   }
   const touch = (e, f) => find(end(e, true)) === find(end(f, false));        // does edge f start where edge e ends?
+  Object.assign(touch, {find, end, extra});
   // how well two chains lie on each other: joined corners that meet, and runs that follow on
   touch.score = (a, b) => {
     const cut = E => { const T = chainLen(M, E) || 1; let c = 0; return E.flatMap((e, i) => { const t = c / T; c += M.P[e.pi].sides[e.si].len; return [[t, find(end(e, false))], [c / T, find(end(e, true))]]; }); };

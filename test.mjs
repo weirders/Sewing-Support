@@ -1,7 +1,7 @@
 // node test.mjs : checks the design maths, the search and the links between starter pages
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 const c = vm.createContext({assert, console, Math});
-for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model', 'fit']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
+for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model', 'fit', 'auto']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
 vm.runInContext(`
 const D = {type: 'tote', p: {}, main: {cloth: 'canvas'}, lining: {cloth: 'cotton'}, extra: []};
 const bag = build(D).P[0];
@@ -91,4 +91,23 @@ for (const [r, sa] of [[0, 1], [.5, 1], [1, 1], [4, 1], [.3, 2], [2, .5]]) for (
 assert.ok(fitModel({...TD, type: 'free', p: {}, shapes: [box('thin', 30, 1.5, 1, {add: false})]}, 'own').P[0].thin);
 for (const s of [half, trap, arch, el, disc('o', 10), setMirror(trap, 'xy')]) { const g = shapeSides(s), K = sideKeys(s); near(Math.abs(area(ringOf(g.sides))), A(s), .5, 'edges go all round'); for (const z of g.sides) assert.ok(K.has(z.key), z.key); }
 assert.deepEqual(normSeams([null, {a: 'x', b: [[1, 2]]}, {a: [['nope/0/A-B.0', 1]], b: [['ell/0/A-B.0', 1]]}], ell({}).shapes), []);
+/* automatic seams: which edges belong together */
+{
+  const poly = (id, P, qty = 1, x = {}) => ({...fromPoints(P.map(([x, y]) => ({x, y, r: 0})), '', {}, 1, {id, name: id, qty}), ...x}), auto = (shapes, seams = []) => { const d = {...TD, type: 'free', p: {sa: 1}, shapes, seams}; d.seams = autoSeams(d, !seams.length); assert.deepEqual(normSeams(d.seams, shapes), d.seams); return d; };
+  const list = d => { const M = fitModel(d, 'own'), k = L => L.map(e => M.P[e.pi].id.replace('/', '') + ':' + M.P[e.pi].sides[e.si].key.slice(0, -2)).sort().join('+'); return M.S.map(m => [k(m.a), k(m.b)].sort().join(' = ')).sort(); }, is = (d, L, m) => assert.deepEqual(list(d), L.map(x => x.split(' = ').map(s => s.split('+').sort().join('+')).sort().join(' = ')).sort(), m), count = (shapes, n, m) => { const d = auto(shapes); assert.equal(d.seams.length, n, m); assert.deepEqual(badOf(d), [], m); return d; };
+  const body = poly('body', [[0, 0], [0, 5], [5, 5], [5, 10], [3, 10], [3, 20], [5, 20], [5, 25], [0, 25], [0, 30], [26, 30], [26, 25], [25, 25], [25, 20], [31, 20], [31, 10], [25, 10], [25, 5], [26, 5], [26, 0]], 1, {sa: 1, add: false}), B = k => 'body0:' + k;
+  const want = ['C-D = B-C+D-E', 'G-H = F-G+H-I', 'M-N = L-M+N-O', 'Q-R = P-Q+R-S'].map(x => x.replace(/[A-Z]-[A-Z]/g, B)).concat([B('J-K') + ' = zip0:A-B', B('T-A') + ' = zip0:C-D', B('E-F') + ' = ' + B('A-B') + '+' + B('I-J') + '+zip0:D-A', B('O-P') + ' = ' + B('K-L') + '+' + B('S-T') + '+zip0:B-C']);
+  const bag = auto([body, box('zip', 24, 2)]); is(bag, want, 'wrapped bag'); assert.deepEqual(badOf(bag), []); close(bag, 'own');
+  is(auto([body, box('zip', 26, 2)]), want, 'a zip that is a little too long is still placed'); assert.equal(badOf(auto([body, box('zip', 26, 2)])).length, 2);
+  const e = k => ['body/0/' + k + '.0', 1]; is(auto([body, box('zip', 24, 2)], [{a: [e('B-C')], b: [e('C-D'), e('D-E')], g: false, f: false}]), want, 'a wrongly grouped seam is made again');
+  const mine = [{a: [['front/0/A-B.0', 1]], b: [['front/1/A-B.0', 1]], g: false, f: false}]; assert.deepEqual(auto([box('front', 30, 20, 2)], mine).seams[0], mine[0], 'seams that fit stay');
+  is(auto([box('front', 30, 20, 2)]), ['front0:B-C = front1:B-C', 'front0:C-D = front1:C-D', 'front0:D-A = front1:D-A'], 'the top stays open');
+  count([box('front', 30, 20), box('back', 30, 20)], 3); count([box('front', 30, 20, 2), box('zip', 30, 3)], 5); count([box('front', 30, 20, 2), box('strip', 70, 8)], 2); count([box('front', 30, 20, 2), box('strip', 70, 4), box('zip', 30, 4)], 3);
+  count([box('face', 30, 20, 2), box('side', 10, 20, 2), box('lid', 30, 10, 2)], 6, 'box'); count([box('face', 30, 20, 2), box('side', 10, 20, 2), box('base', 30, 10)], 5); count([box('wall', 44, 18), disc('base', 14)], 2, 'drum');
+  count([poly('front', [[0, 0], [40, 0], [40, 25], [35, 25], [35, 30], [5, 30], [5, 25], [0, 25]], 2)], 7, 'boxed corners'); count([poly('one', [[0, 0], [40, 0], [40, 25], [35, 25], [35, 35], [40, 35], [40, 60], [0, 60], [0, 35], [5, 35], [5, 25], [0, 25]])], 4);
+  count([poly('net', [[10, 0], [20, 0], [20, 10], [30, 10], [30, 20], [20, 20], [20, 40], [10, 40], [10, 20], [0, 20], [0, 10], [10, 10]])], 3, 'cube');
+  count([poly('top', [[0, 0], [10, 0], [15, 10], [20, 0], [30, 0], [30, 40], [0, 40]], 2)], 3, 'a neckline stays open'); count([box('cloth', 40, 30)], 0); count([box('front', 40, 40, 2), box('handle', 60, 5, 2), box('pocket', 18, 16)], 3); count([], 0);
+}
+/* cut and sewn length of every edge */
+{ const z = shapeSides(box('b', 30, 20, 1, {add: false})).sides[0], y = shapeSides(box('b', 30, 20)).sides[0]; near(plen(z.cut), 30); near(plen(z.pts), 28); near(plen(y.cut), 32); near(plen(y.pts), 30); }
 console.log('all good');`, c);
