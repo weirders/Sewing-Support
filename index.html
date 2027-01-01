@@ -77,6 +77,7 @@ dialog{border:0;border-radius:13px;background:var(--bg);color:inherit;padding:22
 .selbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.selbar p{flex-basis:100%;margin:0}.inl{display:flex;gap:8px;align-items:center}
 .num label,.num .pname{grid-column:1/2!important}.lk{grid-column:2/-1;min-height:30px;padding:2px 8px;font-size:13.5px;justify-self:end}.lk.on{background:var(--mat);border-color:var(--mat);color:#fff}.pname{border-color:#0000;padding:3px 6px;margin-left:-6px;font-size:15px}.pname:hover{border-color:var(--line)}.own .wide{grid-column:1/-1}.lks{max-height:34vh;overflow:auto}.lks h3{font-size:15px;margin:10px 0 0}
 .flat{width:100%;max-height:min(66vh,620px);display:block;background:#0002;border-radius:8px}.flat .under{fill:none;stroke:#0009}.flat .pn{font-weight:600;pointer-events:none}.flat .tag{pointer-events:none}.flat .tag circle{stroke:#1b1d1f;stroke-width:.1}.flat .tag text{fill:#1b1d1f;font-weight:700}.flat .hit:hover{stroke:#ffffff40}.flat .hit{outline:none}.flat .hit:focus-visible{stroke:#ffffff73}
+.flat .cutl{stroke:#fff}.sizes h3{margin-top:20px}.szrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 0;border-top:1px solid #ffffff38}.szrow span{flex:1 1 260px}.szrow b{display:block}.szrow input{width:76px;background:#0000;color:#fff;border-color:#ffffff6b}
 #fit{scroll-margin-top:12px}#fit3d canvas{width:100%;height:min(62vh,540px,100vw);display:block;background:#0002;border-radius:8px;touch-action:none;cursor:grab}#fit3d canvas:active{cursor:grabbing}.fit :focus-visible{outline-color:#fff}
 .fit .tools .seg{margin:0}.two-s{flex:1 1 100%;margin:0;flex-wrap:nowrap}.two-s button{flex:1;text-align:left;justify-content:flex-start;font-weight:400!important}.two-s b{display:block}.seams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:12px}.seams>*{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;padding:6px 10px;line-height:1.3}.seams i{width:26px;height:26px;border-radius:26px;color:#1b1d1f;font-style:normal;font-weight:700;display:grid;place-items:center;flex:none;font-size:14px}.seams small{display:block;color:#d8e8e4}.seams [aria-pressed=true]{outline:2px solid #fff}
 .key{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}.key i{width:16px;height:16px;border-radius:4px;margin-left:10px}.key i:first-child{margin-left:0}.size{margin:10px 0}.size span{display:block;font-size:17px}.size b{font-size:24px;font-stretch:88%}.size small{color:#d8e8e4}
@@ -709,7 +710,7 @@ Choose **Link** next to a slider and tick the others that should follow. This wo
 - **Keep the difference:** 2 cm more here is 2 cm more there.
 - **Make them equal:** always the same size.
 
-You draw the finished size, and the [[Seam allowance]] is added around it. Switch that off if you drew the cutting line.`],
+You draw the finished size, and the [[Seam allowance]] is added around it. If you drew the cutting line, set **I drew the** to cutting line. New pieces in the design then follow that choice.`],
 ['testfit', 'Test fit in 3D', 'Project', ['passen', 'proefpassen', '3d', 'test fit', 'seams', 'naden'], `Every design has a **Test fit** part. It sews the flat pieces together on screen, so you can see before cutting whether they fit.
 
 ## Zip pouch and tote
@@ -730,7 +731,7 @@ Do you need a front and a back? Set the count of the piece to 2.
 - **Only fits turned over:** cut that piece mirrored, or its wrong side ends up outside.
 - **Problem spots** colours cloth that is pulled tight red, and cloth with too much room blue.
 
-Lengths are measured on the stitching line, not on the cut edge. See [[Seam allowance]].
+Lengths are measured on the stitching line, not on the cut edge. Under **Sizes used** you see both sizes of every piece. Did you draw the line you cut along? Then choose **I drew the cutting line** there, and the [[Seam allowance]] is taken off inside your drawing instead of added around it.
 
 The 3D shape is an approximation. It shows whether edges match and the overall shape, not exact folds or how the cloth drapes.`],
 ];
@@ -797,17 +798,34 @@ function flatten(s) {
   return {poly: seen, edges, sides, v: F.v};
 }
 const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
-function offset(P, d, src) {                      // d > 0 grows the outline, mitred corners; src collects which corner each new point came from
+function offset(P, d, src = []) {                 // d > 0 grows the outline, mitred corners; src collects which corners each new point came from
   const sg = Math.sign(area(P)) || 1, n = P.length, out = [];
   P.forEach((p, i) => {
     const a = P[(i + n - 1) % n], b = P[(i + 1) % n];
     const n1 = normal({x: a[0], y: a[1]}, {x: p[0], y: p[1]}), n2 = normal({x: p[0], y: p[1]}, {x: b[0], y: b[1]});
     const x1 = n1.x * sg * d, y1 = n1.y * sg * d, x2 = n2.x * sg * d, y2 = n2.y * sg * d, dot = n1.x * n2.x + n1.y * n2.y;
     const outer = (n1.x * n2.y - n1.y * n2.x) * sg * d > 0;   // only outward points are cut off blunt
-    if (dot < (outer ? -.75 : -.995)) { out.push([p[0] + x1, p[1] + y1], [p[0] + x2, p[1] + y2]); src?.push(i, i); }
-    else src?.push(i), out.push([p[0] + (x1 + x2) / (1 + dot), p[1] + (y1 + y2) / (1 + dot)]);
+    if (dot < (outer ? -.75 : -.995)) { out.push([p[0] + x1, p[1] + y1], [p[0] + x2, p[1] + y2]); src.push([i], [i]); }
+    else src.push([i]), out.push([p[0] + (x1 + x2) / (1 + dot), p[1] + (y1 + y2) / (1 + dot)]);
   });
-  return out;
+  return untangle(out, src, sg);
+}
+/* A rounding or short edge smaller than the offset turns inside out and leaves a little loop. Cut such loops off where the lines meet. */
+function untangle(P, src, sg) {
+  const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const loop = () => {
+    const n = P.length;
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+      if (!i && j === n - 1) continue;
+      const a = P[i], b = P[i + 1], c = P[j], d = P[(j + 1) % n], u = side(c, d, a), v = side(c, d, b);
+      if (side(a, b, c) * side(a, b, d) >= -1e-9 || u * v >= -1e-9) continue;
+      const t = u / (u - v), X = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], A = area([X, ...P.slice(i + 1, j + 1)]) * sg, B = area([X, ...P.slice(j + 1), ...P.slice(0, i + 1)]) * sg;
+      if (A < 0 && B > 0) { src.splice(i + 1, j - i, src.slice(i + 1, j + 1).flat()); P.splice(i + 1, j - i, X); return true; }
+      if (B < 0 && A > 0) { const t2 = [...src.slice(j + 1), ...src.slice(0, i + 1)].flat(), k = src.slice(i + 1, j + 1), q = P.slice(i + 1, j + 1); src.splice(0, src.length, t2, ...k); P.splice(0, P.length, X, ...q); return true; }
+    }
+  };
+  for (let k = 0; k < 60 && loop(); k++);
+  return P;
 }
 function crosses(P) {
   const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), n = P.length;
@@ -821,12 +839,13 @@ function crosses(P) {
 const bbox = P => { const X = P.map(p => p[0]), Y = P.map(p => p[1]); return {x: Math.min(...X), y: Math.min(...Y), w: Math.max(...X) - Math.min(...X), h: Math.max(...Y) - Math.min(...Y)}; };
 function shapeGeom(s) {                           // in the shape's own coordinates
   const f = flatten(s), cut = s.add && s.sa ? offset(f.poly, s.sa) : f.poly, seam = !s.sa ? null : s.add ? f.poly : offset(f.poly, -s.sa);
-  return {...f, cut, seam, bad: crosses(f.poly) || Math.abs(area(f.poly)) < .5};
+  const thin = !!seam && !s.add && (crosses(seam) || area(seam) * area(f.poly) <= 0);
+  return {...f, cut, seam, thin, bad: crosses(f.poly) || Math.abs(area(f.poly)) < .5};
 }
 function shapePiece(s) {                          // ready for the cut list, layout and print
   const g = shapeGeom(s), b = bbox(g.cut), mv = P => P && P.map(p => [r2(p[0] - b.x), r2(p[1] - b.y)]);
   const n = g.poly.length, rect = n === 4 && g.poly.every((p, i) => { const q = g.poly[(i + 1) % 4]; return Math.abs(p[0] - q[0]) < .01 || Math.abs(p[1] - q[1]) < .01; });
-  return {name: s.name, fab: s.fab, qty: s.qty, pair: s.pair, w: r1(b.w), h: r1(b.h), sa: s.sa, poly: mv(g.cut), seam: mv(g.seam), drawn: !rect, bad: g.bad};
+  return {name: s.name, fab: s.fab, qty: s.qty, pair: s.pair, w: r1(b.w), h: r1(b.h), sa: s.sa, poly: mv(g.cut), seam: mv(g.seam), drawn: !rect, bad: g.bad, thin: g.thin};
 }
 /* Build a shape from plain numbers. Equal coordinates become one shared parameter. */
 function fromPoints(pts, mirror, curves = {}, o = 1, extra = {}) {
@@ -982,6 +1001,7 @@ function build(d) {
   }
   for (const s of d.shapes || []) {
     const q = shapePiece(s); P.push(q);
+    if (q.thin && !q.bad) warn.push(`“${s.name}” is too narrow somewhere for a seam allowance of ${s.sa} cm.`);
     if (q.bad) warn.push(`The outline of “${s.name}” crosses itself or is empty. Move a point or a slider back.`);
   }
   return {p, P, bulk, warn};
@@ -1084,13 +1104,15 @@ function shapeSides(s) {
     return {key: key + '.' + n, name: edgeName(s, z.k) + (n ? ` mirrored${n > 1 ? ' ' + n : ''}` : ''), from};
   });
   const src = [], P = !s.add && s.sa ? offset(ring, -s.sa, src) : ring, n = ring.length;
-  if (P === ring) ring.forEach((_, i) => src.push(i));
+  if (P === ring) ring.forEach((_, i) => src.push([i]));
+  const first = i => src.findIndex(t => t.includes(i)), last = i => src.findLastIndex(t => t.includes(i)), m = P.length;
   S.forEach((z, i) => {
     const a = z.from, b = i + 1 < S.length ? S[i + 1].from : n;
-    if (a >= b) { z.pts = [P[src.indexOf(a % n)]]; return; }
-    const i0 = src.lastIndexOf(a), i1 = src.indexOf(b % n); z.pts = b % n ? P.slice(i0, i1 + 1) : [...P.slice(i0), P[i1]];
+    if (a >= b) { z.pts = [P[first(a % n)]]; return; }
+    const i0 = last(a), i1 = first(b % n), len = (i1 - i0 + m) % m; z.pts = Array.from({length: (len > m * .9 && b - a < n * .5 ? 0 : len) + 1}, (_, k) => P[(i0 + k) % m]);   // an edge can vanish inside the allowance
   });
-  return {sides: S, bad: !n || crosses(ring) || crosses(P) || Math.abs(area(P)) < .5 || area(P) * area(ring) < 0};
+  const bad = !n || crosses(ring) || Math.abs(area(ring)) < .5;
+  return {sides: S, cut: s.add && s.sa ? offset(ring, s.sa) : ring, bad, thin: !bad && (crosses(P) || Math.abs(area(P)) < .5 || area(P) * area(ring) < 0)};
 }
 const ringOf = sides => sides.flatMap(z => z.pts.slice(0, -1));
 const SETS = d => [...(d.type === 'free' ? [] : [['main', d.type === 'tote' && !d.p.lined ? 'Bag' : 'Outer'], ...(d.type === 'pouch' || d.p.lined ? [['lining', 'Lining']] : [])]), ...(d.type === 'free' || d.shapes.length ? [['own', 'Own pieces']] : [])];
@@ -1102,7 +1124,7 @@ function fitModel(d, set) {
       const g = shapeSides(s), sym = !!s.mirror || !shapePiece(s).drawn;
       for (let i = 0; i < Math.min(s.qty, 12); i++) {
         const mir = s.pair && i % 2 === 1, sides = g.sides.map(z => ({...z, pts: z.pts.map(p => mir ? [-p[0], p[1]] : p)}));
-        P.push({id: `${s.id}/${i}`, shape: s.id, copy: i, name: s.name + (s.qty > 1 ? ' ' + (i + 1) : ''), fab: s.fab, sides, sym, bad: g.bad});
+        P.push({id: `${s.id}/${i}`, shape: s.id, copy: i, name: s.name + (s.qty > 1 ? ' ' + (i + 1) : ''), fab: s.fab, sides, sym, bad: g.bad || g.thin, thin: g.thin, sa: s.sa, cut: g.cut.map(p => mir ? [-p[0], p[1]] : p)});
       }
     }
     const at = new Map(); P.forEach((p, pi) => p.sides.forEach((z, si) => at.set(`${p.id}/${z.key}`, [pi, si])));
@@ -1110,7 +1132,7 @@ function fitModel(d, set) {
   } else {
     const {P: B, p} = build(d), q = B.find(q => q.fab === set && q.qty === 2 && !q.strip), L = seamline(q), c = q.c > 0;
     const N = c ? ['top', 'right side', 'right corner, upper', 'right corner, lower', 'bottom', 'left corner, lower', 'left corner, upper', 'left side'] : ['top', 'right side', 'bottom', 'left side'];
-    for (const n of ['Front', 'Back']) P.push({id: n, name: n, fab: set, sym: true, sides: L.map((a, i) => ({key: N[i], name: N[i], pts: [a, L[(i + 1) % L.length]]}))});
+    for (const n of ['Front', 'Back']) P.push({id: n, name: n, fab: set, sym: true, sa: q.sa, cut: outline(q), sides: L.map((a, i) => ({key: N[i], name: N[i], pts: [a, L[(i + 1) % L.length]]}))});
     const add = (name, a, b, x = {}) => S.push({a: [a], b: [b], name, i: S.length, ...x}), e = (pi, k, dir = 1) => ({pi, si: N.indexOf(k), dir});
     if (d.type === 'pouch') add('Zip', e(0, 'top'), e(1, 'top'), {zip: set === 'main'});
     add('Left side seam', e(0, 'left side'), e(1, 'left side')); add('Right side seam', e(0, 'right side'), e(1, 'right side')); add('Bottom seam', e(0, 'bottom'), e(1, 'bottom'));
@@ -1206,7 +1228,9 @@ function seamInfo(M, m) {
 function fitChecks(M) {
   const out = [], add = (level, text, x = {}) => out.push({level, text, ...x}), par = parity(M), used = new Set();
   M.S.forEach(m => elts(m).forEach(([e]) => used.add(e.pi + '.' + e.si)));
-  for (const p of M.P) if (p.bad && !p.copy) add('bad', `The outline of “${p.name}” crosses itself or is empty, so it cannot be fitted.`);
+  for (const p of M.P) if (p.thin && !p.copy) add('bad', `“${p.name}” is too narrow somewhere for a seam allowance of ${cm(p.sa)}, so it cannot be fitted.`);
+  for (const p of M.P) if (M.own && !p.sa && !p.copy && !p.bad) add('note', `“${p.name}” has seam allowance 0, so it is sewn exactly on the line you drew.`);
+  for (const p of M.P) if (p.bad && !p.thin && !p.copy) add('bad', `The outline of “${p.name}” crosses itself or is empty, so it cannot be fitted.`);
   for (const m of M.S) {
     const q = seamInfo(M, m), A = sideName(M, m.a), B = sideName(M, m.b), [L, K] = q.a >= q.b ? [A, B] : [B, A], hi = Math.max(q.a, q.b), lo = Math.min(q.a, q.b), at = {seam: m.i};
     if (q.bad === 'none') add('bad', `${m.name}: one of its edges has no length now.`, at);
@@ -2036,6 +2060,7 @@ function shapeControls(d) {
 const stopDraw = () => { UI.draw = null; UI.sel = null; UI.hot = null; UI.view = null; };
 const editShape = (fn, msg) => { const d = curDesign(), s = curShape(d), had = d.links.length, sm = d.seams.length; let ok = true; change(d, d => { const i = d.shapes.findIndex(z => z.id === s.id), n = fn(s, d); if (n === null) ok = false; else if (n) d.shapes[i] = n; }, true); const lost = [curDesign().links.length < had && 'links', curDesign().seams.length < sm && 'seams'].filter(Boolean).join(' and '); if (!ok) toast('That does not work for this shape.'); else if (msg || lost) toast((msg || '') + (lost ? ` Some ${lost} of this piece were removed.` : ''), () => A.undo()); };
 const freeName = (d, n) => { let x = n, i = 2; while (d.shapes.some(s => s.name === x)) x = `${n} ${i++}`; return x; };
+const lastKind = d => d.shapes.length ? {sa: d.shapes.at(-1).sa, add: d.shapes.at(-1).add} : {};   // a new piece is drawn the same way as the one before
 const addShape = s => { change(curDesign(), d => { d.shapes.push(s); UI.shape = s.id; }, true); userEdit(); };
 const newPar = (s, k, v, name) => { let i = 0; while (s.par['q' + i]) i++; s.par['q' + i] = {k, v: r2(v), name}; return 'q' + i; };
 const letter = s => { let i = 0; while (s.pts.some(p => p.l === LET(i))) i++; return LET(i); };
@@ -2045,12 +2070,12 @@ Object.assign(A, {
   dback: () => { UI.draw.pts.pop(); UI.draw.hover = null; redrawBoard(); },
   dmirror: b => { const D = UI.draw; D.mirror = UI.lastMirror = b.dataset.id; if (D.pts.length) toast('Started again with the new mirror setting.'); D.pts = []; redrawBoard(); },
   dfinish: () => {
-    const d = curDesign(), s = finishDrawing(UI.draw, {id: uid(), name: freeName(d, 'Piece'), sa: d.p.sa ?? 1});
+    const d = curDesign(), s = finishDrawing(UI.draw, {id: uid(), name: freeName(d, 'Piece'), sa: d.p.sa ?? 1, ...lastKind(d)});
     if (!s) return toast(UI.draw.mirror ? 'Draw a line that stays away from the fold in at least one place.' : 'A shape needs at least three points.');
     stopDraw(); addShape(s); toast('Every size is now a slider.');
   },
   dquick: b => {
-    const d = curDesign(), k = b.dataset.id, keep = {id: uid(), name: freeName(d, {rect: 'Rectangle', circle: 'Circle', round: 'Rounded piece'}[k]), sa: d.p.sa ?? 1};
+    const d = curDesign(), k = b.dataset.id, keep = {id: uid(), name: freeName(d, {rect: 'Rectangle', circle: 'Circle', round: 'Rounded piece'}[k]), sa: d.p.sa ?? 1, ...lastKind(d)};
     stopDraw();
     let s = k === 'rect' ? fromPoints([{x: 0, y: 0}, {x: 30, y: 0}, {x: 30, y: 20}, {x: 0, y: 20}], '', {}, 1, keep) : k === 'round' ? fromPoints([{x: 15, y: 10, r: 4}], 'xy', {}, 1, keep) : fromPoints([{x: 10, y: 10, r: 10}], 'xy', {}, 1, keep);
     if (k !== 'rect') s.o = -1;
@@ -2179,7 +2204,7 @@ const Fit = {c: null, gl: null, run: 0, yaw: -.55, pitch: .38, zoom: 1, res: nul
 const fitState = d => { if (UI.fitFor !== d.id) { UI.fitFor = d.id; UI.fit = F0(); Fit.stop?.(); } const S = SETS(d).map(s => s[0]); if (!S.includes(UI.fit.set)) UI.fit = {...F0(), set: S[0]}; return UI.fit; };
 /* pieces side by side, for the flat view and for the start of the animation */
 function fitFlat(M) {
-  const B = M.P.map(p => bbox(ringOf(p.sides))), gap = Math.max(3, Math.max(0, ...B.map(b => Math.max(b.w, b.h))) * .14), W = Math.max(...B.map(b => b.w), Math.sqrt(B.reduce((t, b) => t + (b.w + gap) * (b.h + gap), 0) * 1.9)), at = [];
+  const B = M.P.map(p => bbox(p.cut)), gap = Math.max(3, Math.max(0, ...B.map(b => Math.max(b.w, b.h))) * .14), W = Math.max(...B.map(b => b.w), Math.sqrt(B.reduce((t, b) => t + (b.w + gap) * (b.h + gap), 0) * 1.9)), at = [];
   let x = 0, y = 0, row = 0, right = 0;
   B.forEach(b => { if (x && x + b.w > W + .01) { x = 0; y += row + gap; row = 0; } at.push([x - b.x, y - b.y]); x += b.w + gap; row = Math.max(row, b.h); right = Math.max(right, x - gap); });
   return {at, w: right, h: y + row, gap};
@@ -2196,7 +2221,7 @@ function flatSVG(d, M) {
       const say = `${p.name}, edge ${z.name}, ${cm(z.len)}${m ? ', ' + m.name : ''}${k ? ', chosen' : ''}`;
       return `<path d="${D}" class="under" style="stroke-width:${u * (m || k ? 1.5 : .9)}"/><path d="${D}" fill="none" stroke="${k ? '#fff' : m ? seamCol(m.i) : '#ffffff8c'}" style="stroke-width:${u * (k || sel ? 1.5 : m ? .9 : .4)}${m || k ? '' : `;stroke-dasharray:${u} ${u * .7}`}"/>${M.own ? `<path d="${D}" class="hit" data-fe="${pi}.${si}" tabindex="0" role="button" aria-label="${esc(say)}" style="stroke-width:${u * 5}"><title>${esc(say)}</title></path>` : ''}`;
     }).join('');
-    return `<g transform="translate(${L.at[pi].join(' ')})"><path d="${pathD(R)}Z" fill="${d[p.fab].color}"/><text x="${cx}" y="${cy + u}" font-size="${Math.min(u * 3, b.w / Math.max(5, p.name.length) * 1.5)}" text-anchor="middle" fill="${on}" class="pn">${esc(p.name)}</text>${edges}${marks.join('')}</g>`;
+    return `<g transform="translate(${L.at[pi].join(' ')})"><path d="${pathD(p.cut)}Z" fill="${d[p.fab].color}" class="cutl" style="stroke-width:${u * .25}"/><text x="${cx}" y="${cy + u}" font-size="${Math.min(u * 3, b.w / Math.max(5, p.name.length) * 1.5)}" text-anchor="middle" fill="${on}" class="pn">${esc(p.name)}</text>${edges}${marks.join('')}</g>`;
   }).join('')}</svg>`;
 }
 function seamBar(M) {                             // what is being chosen now
@@ -2224,7 +2249,14 @@ function fitInner(d) {
   const stage = U.on ? `<div id="fit3d"></div><div class="tools"><button data-act="fback">Back to flat pieces</button><button data-act="fzoom" data-id="1.2" aria-label="Zoom in">+</button><button data-act="fzoom" data-id=".83" aria-label="Zoom out">−</button><div class="seg" role="group" aria-label="Colours"><button data-act="fspots" data-id="" aria-pressed="${!U.spots}">Fabric</button><button data-act="fspots" data-id="1" aria-pressed="${U.spots}">Problem spots</button></div></div>
       <p class="key" ${U.spots ? '' : 'hidden'}><i style="background:#e0202e"></i>Pulled tight <i style="background:#2b62f0"></i>Too much cloth <i style="background:#cfcfca"></i>Fine</p><div class="size" id="fsize" role="status">${sizeHTML()}</div>`
     : `${flatSVG(d, M)}${M.own ? seamBar(M) : '<p class="hint">Edges with the same number are sewn together.</p>'}<div class="tools"><button class="pri" data-act="fgo" ${M.S.length ? '' : 'disabled'}>Sew together in 3D</button></div>`;
-  return `${head}${stage}<div id="fitchecks">${checksHTML(M)}</div>${U.on ? '' : list}`;
+  return `${head}${stage}<div id="fitchecks">${checksHTML(M)}</div>${U.on ? '' : list}${sizesHTML(d, M)}`;
+}
+/* which size is cut and which is sewn, with the setting that decides it */
+function sizesHTML(d, M) {
+  return `<div class="sizes"><h3>Sizes used</h3><p class="hint">Solid outline: where you cut. Coloured and dashed edges: where you sew. All lengths here are on the sewing line.</p>${M.P.filter(p => !p.copy && (M.own || p.id === 'Front')).map(p => {
+    const s = M.own && d.shapes.find(s => s.id === p.shape), c = bbox(p.cut), q = bbox(ringOf(p.sides)), z = b => `${r1(b.w)} × ${r1(b.h)} cm`;
+    return `<div class="szrow" ${s ? `data-shape="${esc(s.id)}"` : ''}><span><b>${esc(s ? s.name : 'Front and back')}</b> Cut ${z(c)}, ${p.thin ? 'too narrow to sew' : `sewn ${z(q)}`}</span>${s ? `<label class="inl">I drew the<select data-s="add"><option value="1">finished size</option><option value="0" ${s.add ? '' : 'selected'}>cutting line</option></select></label><label class="inl">Seam allowance<input type="number" data-s="sa" min="0" max="10" step="any" value="${s.sa}"> cm</label>` : ''}</div>`;
+  }).join('')}</div>`;
 }
 const fitSection = d => `<section class="board fit" id="fit" aria-label="Test fit">${fitInner(d)}</section>`;
 const fitDraw = focus => { const b = $('#fit'), d = curDesign(); if (!b || !d) return; b.innerHTML = fitInner(d); fitMount(); if (focus) $(focus, b)?.focus({preventScroll: true}); };
@@ -2232,7 +2264,7 @@ let fitT;
 function fitChanged(d) {                          // a slider moved: the checks follow at once, the 3D shape a moment later
   if (!$('#fit')) return; const U = fitState(d);
   if (!U.on) return fitDraw();
-  Fit.res = null; $('#fitchecks').innerHTML = checksHTML(fitModel(d, U.set)); $('#fsize').innerHTML = sizeHTML();
+  Fit.res = null; const M = fitModel(d, U.set); $('#fitchecks').innerHTML = checksHTML(M); $('#fit .sizes').outerHTML = sizesHTML(d, M); $('#fsize').innerHTML = sizeHTML();
   Fit.stop?.(); clearTimeout(fitT); fitT = setTimeout(() => { if (UI.fit.on && curDesign()?.id === d.id) fitStart(d, false); }, 160);
 }
 function fitMount() {                             // the canvas itself survives redraws of the page

@@ -73,6 +73,15 @@ const ell = x => sewn([{...fromPoints([{x: 0, y: 0}, {x: 20, y: 0}, {x: 20, y: 1
 assert.ok(badOf(ell({})).some(t => /turned over/.test(t))); assert.deepEqual(badOf(ell({pair: true})), []);
 /* drawn as cutting line: seams are measured on the stitching line */
 near(shapeSides(box('b', 30, 20, 1, {add: false})).sides[0].pts.at(-1)[0] - shapeSides(box('b', 30, 20, 1, {add: false})).sides[0].pts[0][0], 28);
+/* cutting line: the stitching line lies exactly the allowance inside it, also with roundings and edges smaller than the allowance */
+const R4 = (r, sa, add) => fromPoints([[0, 0], [30, 0], [30, 20], [0, 20]].map(([x, y]) => ({x, y, r})), '', {}, 1, {id: 'r', name: 'r', sa, add});
+for (const [r, sa] of [[0, 1], [.5, 1], [1, 1], [4, 1], [.3, 2], [2, .5]]) for (const add of [false, true]) {
+  const s = R4(r, sa, add), q = build({...TD, type: 'free', p: {sa: 1}, shapes: [s]}).P[0], M = fitModel({...TD, type: 'free', p: {sa: 1}, shapes: [s]}, 'own').P[0], fitB = bbox(ringOf(M.sides)), print = bbox(q.seam), k = add ? 0 : 2 * sa;
+  near(q.w, 30 + (add ? 2 * sa : 0)); near(print.w, 30 - k); near(print.h, 20 - k); near(fitB.w, 30 - k); near(fitB.h, 20 - k); assert.ok(!M.bad && !crosses(q.seam));
+  const rr = add ? r : Math.max(0, r - sa); near(M.sides.reduce((t, z) => t + plen(z.pts), 0), 2 * (30 - k + 20 - k) - 8 * rr + 2 * Math.PI * rr, .1, 'stitching line length');
+}
+{ const P = [[.4, 0], [29.6, 0], [30, .4], [30, 20], [0, 20], [0, .4]], s = {...fromPoints(P.map(([x, y]) => ({x, y, r: 0})), '', {}, 1, {id: 'c', name: 'c', sa: 1, add: false})}, M = fitModel({...TD, type: 'free', p: {}, shapes: [s]}, 'own').P[0], b = bbox(ringOf(M.sides)); near(b.w, 28); near(b.h, 18); near(M.sides[0].len, 28, .05, 'small cut corners'); assert.ok(M.sides[1].len < .05 && !M.bad); }
+assert.ok(fitModel({...TD, type: 'free', p: {}, shapes: [box('thin', 30, 1.5, 1, {add: false})]}, 'own').P[0].thin);
 for (const s of [half, trap, arch, el, disc('o', 10), setMirror(trap, 'xy')]) { const g = shapeSides(s), K = sideKeys(s); near(Math.abs(area(ringOf(g.sides))), A(s), .5, 'edges go all round'); for (const z of g.sides) assert.ok(K.has(z.key), z.key); }
 assert.deepEqual(normSeams([null, {a: 'x', b: [[1, 2]]}, {a: [['nope/0/A-B.0', 1]], b: [['ell/0/A-B.0', 1]]}], ell({}).shapes), []);
 console.log('all good');`, c);

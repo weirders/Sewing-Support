@@ -62,6 +62,7 @@ function shapeControls(d) {
 const stopDraw = () => { UI.draw = null; UI.sel = null; UI.hot = null; UI.view = null; };
 const editShape = (fn, msg) => { const d = curDesign(), s = curShape(d), had = d.links.length, sm = d.seams.length; let ok = true; change(d, d => { const i = d.shapes.findIndex(z => z.id === s.id), n = fn(s, d); if (n === null) ok = false; else if (n) d.shapes[i] = n; }, true); const lost = [curDesign().links.length < had && 'links', curDesign().seams.length < sm && 'seams'].filter(Boolean).join(' and '); if (!ok) toast('That does not work for this shape.'); else if (msg || lost) toast((msg || '') + (lost ? ` Some ${lost} of this piece were removed.` : ''), () => A.undo()); };
 const freeName = (d, n) => { let x = n, i = 2; while (d.shapes.some(s => s.name === x)) x = `${n} ${i++}`; return x; };
+const lastKind = d => d.shapes.length ? {sa: d.shapes.at(-1).sa, add: d.shapes.at(-1).add} : {};   // a new piece is drawn the same way as the one before
 const addShape = s => { change(curDesign(), d => { d.shapes.push(s); UI.shape = s.id; }, true); userEdit(); };
 const newPar = (s, k, v, name) => { let i = 0; while (s.par['q' + i]) i++; s.par['q' + i] = {k, v: r2(v), name}; return 'q' + i; };
 const letter = s => { let i = 0; while (s.pts.some(p => p.l === LET(i))) i++; return LET(i); };
@@ -71,12 +72,12 @@ Object.assign(A, {
   dback: () => { UI.draw.pts.pop(); UI.draw.hover = null; redrawBoard(); },
   dmirror: b => { const D = UI.draw; D.mirror = UI.lastMirror = b.dataset.id; if (D.pts.length) toast('Started again with the new mirror setting.'); D.pts = []; redrawBoard(); },
   dfinish: () => {
-    const d = curDesign(), s = finishDrawing(UI.draw, {id: uid(), name: freeName(d, 'Piece'), sa: d.p.sa ?? 1});
+    const d = curDesign(), s = finishDrawing(UI.draw, {id: uid(), name: freeName(d, 'Piece'), sa: d.p.sa ?? 1, ...lastKind(d)});
     if (!s) return toast(UI.draw.mirror ? 'Draw a line that stays away from the fold in at least one place.' : 'A shape needs at least three points.');
     stopDraw(); addShape(s); toast('Every size is now a slider.');
   },
   dquick: b => {
-    const d = curDesign(), k = b.dataset.id, keep = {id: uid(), name: freeName(d, {rect: 'Rectangle', circle: 'Circle', round: 'Rounded piece'}[k]), sa: d.p.sa ?? 1};
+    const d = curDesign(), k = b.dataset.id, keep = {id: uid(), name: freeName(d, {rect: 'Rectangle', circle: 'Circle', round: 'Rounded piece'}[k]), sa: d.p.sa ?? 1, ...lastKind(d)};
     stopDraw();
     let s = k === 'rect' ? fromPoints([{x: 0, y: 0}, {x: 30, y: 0}, {x: 30, y: 20}, {x: 0, y: 20}], '', {}, 1, keep) : k === 'round' ? fromPoints([{x: 15, y: 10, r: 4}], 'xy', {}, 1, keep) : fromPoints([{x: 10, y: 10, r: 10}], 'xy', {}, 1, keep);
     if (k !== 'rect') s.o = -1;

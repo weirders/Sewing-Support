@@ -6,7 +6,7 @@ const Fit = {c: null, gl: null, run: 0, yaw: -.55, pitch: .38, zoom: 1, res: nul
 const fitState = d => { if (UI.fitFor !== d.id) { UI.fitFor = d.id; UI.fit = F0(); Fit.stop?.(); } const S = SETS(d).map(s => s[0]); if (!S.includes(UI.fit.set)) UI.fit = {...F0(), set: S[0]}; return UI.fit; };
 /* pieces side by side, for the flat view and for the start of the animation */
 function fitFlat(M) {
-  const B = M.P.map(p => bbox(ringOf(p.sides))), gap = Math.max(3, Math.max(0, ...B.map(b => Math.max(b.w, b.h))) * .14), W = Math.max(...B.map(b => b.w), Math.sqrt(B.reduce((t, b) => t + (b.w + gap) * (b.h + gap), 0) * 1.9)), at = [];
+  const B = M.P.map(p => bbox(p.cut)), gap = Math.max(3, Math.max(0, ...B.map(b => Math.max(b.w, b.h))) * .14), W = Math.max(...B.map(b => b.w), Math.sqrt(B.reduce((t, b) => t + (b.w + gap) * (b.h + gap), 0) * 1.9)), at = [];
   let x = 0, y = 0, row = 0, right = 0;
   B.forEach(b => { if (x && x + b.w > W + .01) { x = 0; y += row + gap; row = 0; } at.push([x - b.x, y - b.y]); x += b.w + gap; row = Math.max(row, b.h); right = Math.max(right, x - gap); });
   return {at, w: right, h: y + row, gap};
@@ -23,7 +23,7 @@ function flatSVG(d, M) {
       const say = `${p.name}, edge ${z.name}, ${cm(z.len)}${m ? ', ' + m.name : ''}${k ? ', chosen' : ''}`;
       return `<path d="${D}" class="under" style="stroke-width:${u * (m || k ? 1.5 : .9)}"/><path d="${D}" fill="none" stroke="${k ? '#fff' : m ? seamCol(m.i) : '#ffffff8c'}" style="stroke-width:${u * (k || sel ? 1.5 : m ? .9 : .4)}${m || k ? '' : `;stroke-dasharray:${u} ${u * .7}`}"/>${M.own ? `<path d="${D}" class="hit" data-fe="${pi}.${si}" tabindex="0" role="button" aria-label="${esc(say)}" style="stroke-width:${u * 5}"><title>${esc(say)}</title></path>` : ''}`;
     }).join('');
-    return `<g transform="translate(${L.at[pi].join(' ')})"><path d="${pathD(R)}Z" fill="${d[p.fab].color}"/><text x="${cx}" y="${cy + u}" font-size="${Math.min(u * 3, b.w / Math.max(5, p.name.length) * 1.5)}" text-anchor="middle" fill="${on}" class="pn">${esc(p.name)}</text>${edges}${marks.join('')}</g>`;
+    return `<g transform="translate(${L.at[pi].join(' ')})"><path d="${pathD(p.cut)}Z" fill="${d[p.fab].color}" class="cutl" style="stroke-width:${u * .25}"/><text x="${cx}" y="${cy + u}" font-size="${Math.min(u * 3, b.w / Math.max(5, p.name.length) * 1.5)}" text-anchor="middle" fill="${on}" class="pn">${esc(p.name)}</text>${edges}${marks.join('')}</g>`;
   }).join('')}</svg>`;
 }
 function seamBar(M) {                             // what is being chosen now
@@ -51,7 +51,14 @@ function fitInner(d) {
   const stage = U.on ? `<div id="fit3d"></div><div class="tools"><button data-act="fback">Back to flat pieces</button><button data-act="fzoom" data-id="1.2" aria-label="Zoom in">+</button><button data-act="fzoom" data-id=".83" aria-label="Zoom out">−</button><div class="seg" role="group" aria-label="Colours"><button data-act="fspots" data-id="" aria-pressed="${!U.spots}">Fabric</button><button data-act="fspots" data-id="1" aria-pressed="${U.spots}">Problem spots</button></div></div>
       <p class="key" ${U.spots ? '' : 'hidden'}><i style="background:#e0202e"></i>Pulled tight <i style="background:#2b62f0"></i>Too much cloth <i style="background:#cfcfca"></i>Fine</p><div class="size" id="fsize" role="status">${sizeHTML()}</div>`
     : `${flatSVG(d, M)}${M.own ? seamBar(M) : '<p class="hint">Edges with the same number are sewn together.</p>'}<div class="tools"><button class="pri" data-act="fgo" ${M.S.length ? '' : 'disabled'}>Sew together in 3D</button></div>`;
-  return `${head}${stage}<div id="fitchecks">${checksHTML(M)}</div>${U.on ? '' : list}`;
+  return `${head}${stage}<div id="fitchecks">${checksHTML(M)}</div>${U.on ? '' : list}${sizesHTML(d, M)}`;
+}
+/* which size is cut and which is sewn, with the setting that decides it */
+function sizesHTML(d, M) {
+  return `<div class="sizes"><h3>Sizes used</h3><p class="hint">Solid outline: where you cut. Coloured and dashed edges: where you sew. All lengths here are on the sewing line.</p>${M.P.filter(p => !p.copy && (M.own || p.id === 'Front')).map(p => {
+    const s = M.own && d.shapes.find(s => s.id === p.shape), c = bbox(p.cut), q = bbox(ringOf(p.sides)), z = b => `${r1(b.w)} × ${r1(b.h)} cm`;
+    return `<div class="szrow" ${s ? `data-shape="${esc(s.id)}"` : ''}><span><b>${esc(s ? s.name : 'Front and back')}</b> Cut ${z(c)}, ${p.thin ? 'too narrow to sew' : `sewn ${z(q)}`}</span>${s ? `<label class="inl">I drew the<select data-s="add"><option value="1">finished size</option><option value="0" ${s.add ? '' : 'selected'}>cutting line</option></select></label><label class="inl">Seam allowance<input type="number" data-s="sa" min="0" max="10" step="any" value="${s.sa}"> cm</label>` : ''}</div>`;
+  }).join('')}</div>`;
 }
 const fitSection = d => `<section class="board fit" id="fit" aria-label="Test fit">${fitInner(d)}</section>`;
 const fitDraw = focus => { const b = $('#fit'), d = curDesign(); if (!b || !d) return; b.innerHTML = fitInner(d); fitMount(); if (focus) $(focus, b)?.focus({preventScroll: true}); };
@@ -59,7 +66,7 @@ let fitT;
 function fitChanged(d) {                          // a slider moved: the checks follow at once, the 3D shape a moment later
   if (!$('#fit')) return; const U = fitState(d);
   if (!U.on) return fitDraw();
-  Fit.res = null; $('#fitchecks').innerHTML = checksHTML(fitModel(d, U.set)); $('#fsize').innerHTML = sizeHTML();
+  Fit.res = null; const M = fitModel(d, U.set); $('#fitchecks').innerHTML = checksHTML(M); $('#fit .sizes').outerHTML = sizesHTML(d, M); $('#fsize').innerHTML = sizeHTML();
   Fit.stop?.(); clearTimeout(fitT); fitT = setTimeout(() => { if (UI.fit.on && curDesign()?.id === d.id) fitStart(d, false); }, 160);
 }
 function fitMount() {                             // the canvas itself survives redraws of the page
