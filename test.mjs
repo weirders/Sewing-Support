@@ -1,7 +1,7 @@
 // node test.mjs : checks the design maths, the search and the links between starter pages
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 const c = vm.createContext({assert, console, Math});
-for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model', 'fit', 'auto']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
+for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model', 'fit', 'auto', 'pdf']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
 vm.runInContext(`
 const D = {type: 'tote', p: {}, main: {cloth: 'canvas'}, lining: {cloth: 'cotton'}, extra: []};
 const bag = build(D).P[0];
@@ -110,4 +110,27 @@ assert.deepEqual(normSeams([null, {a: 'x', b: [[1, 2]]}, {a: [['nope/0/A-B.0', 1
 }
 /* cut and sewn length of every edge */
 { const z = shapeSides(box('b', 30, 20, 1, {add: false})).sides[0], y = shapeSides(box('b', 30, 20)).sides[0]; near(plen(z.cut), 30); near(plen(z.pts), 28); near(plen(y.cut), 32); near(plen(y.pts), 30); }
+/* patterns from a PDF */
+{ const ext = (V, c) => { const b = bbox(flatten(outlineShape({V, circle: c}, {id: 'p', name: 'P'})).poly); return [b.w, b.h]; }, size = (q, w, h, e = .02) => { const [a, b] = ext(q.V, q.circle); near(a, w, e, 'width'); near(b, h, e, 'height'); };
+  const sq = (x, y, w, h, o = {}) => ({pts: [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], dash: false, style: '', layer: '', ...o});
+  const arc = (cx, cy, r, a, b) => Array.from({length: 17}, (_, i) => { const g = (a + (b - a) * i / 16) * Math.PI / 180; return [cx + r * Math.cos(g), cy + r * Math.sin(g)]; });
+  const U = [[0, 0], [17, 0], [17, 21], ...arc(5, 16, 5, 90, 180)], f = fitOutline(U); size(f, 17, 21); assert.equal(f.V.length, 4); near(f.V.find(p => p.r).r, 5, .05);
+  assert.ok(fitOutline([0, 90, 180, 270].flatMap(g => arc(9, 9, 6, g, g + 90).slice(1))).circle > 5.9); size({V: f.V, circle: 6}, 12, 12);
+  /* a scan: 60 dots per cm, one dashed side with a mark, two sheets */
+  const ppc = 60, W = 1260, H = 900, scan = dashAt => { const G = new Uint8Array(W * H).fill(250), dot = (x, y) => { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) G[(y + b) * W + x + a] = 10; };
+    for (let x = 120; x <= 900; x++) { dot(x, 120); dot(x, 720); } for (let y = 120; y <= 720; y++) { if (dashAt !== 120 || y % 10 > 2) dot(120, y); if (dashAt !== 900 || y % 10 > 2) dot(900, y); } return G; };
+  const sheet = (d, n) => { const G = scan(d), L = traceScan(G, W, H, ppc); assert.equal(L.length, 1); const V = shrink(fitOutline(L[0].pts, 1 / ppc).V, L[0].lw / 2); V.forEach((p, i) => p.dash = dashed(G, W, H, ppc, p, V[(i + 1) % V.length])); size({V}, 13, 10, .05); assert.equal(V.filter(p => p.dash).length, 1); return {V, pages: [n], marks: [{s: 'A', x: d === 900 ? 14 : 3, y: 7}]}; };
+  const J = autoJoin([sheet(900, 2), sheet(120, 3)]); assert.equal(J.length, 1); assert.equal(J[0].V.length, 4); size(J[0], 26, 10, .08);
+  const turned = {V: spin(f.V.map((p, i) => ({...p, dash: edgeLen(f.V, i) > 20.9 && p.x > 16})), Math.PI / 2), pages: [3], marks: []}, whole = autoJoin([{V: f.V.map(p => ({...p, dash: p.x > 16 && edgeLen(f.V, f.V.indexOf(p)) > 20.9})), pages: [2], marks: []}, turned]); assert.equal(whole.length, 1); size(whole[0], 34, 21);
+  /* drawn over six pages with a frame, loose lines */
+  const art = [[[3, 3], [40, 3]], [[40, 3], [40, 45]], [[40, 45], [3, 45]], [[3, 45], [3, 3]]].map(pts => ({pts, dash: false, style: '', layer: ''})), box = {x: 1, y: 1, w: 18, h: 26};
+  const P = Array.from({length: 6}, (_, i) => ({w: 21, h: 29.7, segs: [sq(1, 1, 18, 26), ...art.map(s => ({...s, pts: s.pts.map(p => [p[0] + 1 - (i % 3) * 18, p[1] + 1 - (i / 3 | 0) * 26])})).flatMap(s => clipLine(s, box))]})), T = findTiles([{w: 21, h: 29.7, segs: []}, ...P]); assert.equal([T.from, T.n, T.cols, T.down].join(), '1,6,3,false');
+  const all = P.flatMap((p, i) => p.segs.slice(1).map(s => ({...s, pts: s.pts.map(q => { const o = tileAt(T, i); return [q[0] - 1 + o.x, q[1] - 1 + o.y]; })}))), g = sheetLoops(chain(all, .12), 54, 52); assert.equal(g.length, 1); size(fitOutline(g[0].sizes[0].pts), 37, 42);
+  const two = sheetLoops([sq(2, 2, 20, 30), sq(3, 3, 18, 28), sq(30, 2, 10, 10), sq(30, 2, 11, 12), sq(30, 2, 12, 14)], 60, 60); assert.equal(two.map(g => g.sizes.length + ':' + g.sa).sort().join(), '1:1,3:0'); assert.equal(sheetLoops([sq(0, 0, 20, 29), sq(2, 2, 8, 8), sq(12, 2, 6, 20)], 21, 29.7).length, 2);
+  size({V: f.V}, 17, 21); { const s = outlineShape({V: f.V, fold: f.V.findIndex((p, i) => p.x > 16 && edgeLen(f.V, i) > 20.9)}, {id: 'p', name: 'P'}), b = bbox(flatten(s).poly); assert.equal(s.mirror, 'x'); near(b.w, 34); near(b.h, 21); }
+  const w = readWords([{s: 'A - Beach Bag (1/10)', h: .7}, {s: '- Exterior fabric 1x', h: .3}, {s: '- Lining fabric 2x', h: .3}]); assert.equal([w.name, w.main, w.lining, w.fold].join(), 'A – Beach Bag,1,2,false'); assert.equal(readWords([{s: 'knip 2x aan de stofvouw', h: .3}]).fold, true);
+  assert.equal(shortNames(['A Beach Bag', 'B – Beach Bag', '| Beach Bag']).join(), 'Piece A,Piece B,Piece I');
+  const s1 = seamWords('pieces include a seam allowance of 1 cm or 3/8 inch'), s2 = seamWords('Exclusief naadtoeslag van 1,5 cm'); assert.equal([s1.sa, s1.included, s2.sa, s2.included].join(), '1,true,1.5,false');
+  const C = cutList(['Cut 2 rectangles 37 x 42 cm from lining', '1x zak 8 1/2" x 7"', 'Finished size 30 x 40 cm'].map(s => ({s}))); assert.equal(C.map(c => [c.n, c.w, c.h, c.lining].join(' ')).join('; '), '2 37 42 true; 1 21.59 17.78 false');
+}
 console.log('all good');`, c);
