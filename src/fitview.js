@@ -14,19 +14,19 @@ function fitFlat(M) {
 }
 const inSeams = (M, pi, si) => M.S.filter(m => elts(m).some(([e]) => e.pi === pi && e.si === si));
 function flatSVG(d, M) {
-  const U = UI.fit, L = fitFlat(M), pad = L.gap * .7, w = L.w + pad * 2, h = L.h + pad * 2, u = Math.max(w, h * 1.5) / 100, f = u * fine();
+  const U = UI.fit, L = fitFlat(M), pad = L.gap * .7 + Math.max(L.w, L.h) * .02, w = L.w + pad * 2, h = L.h + pad * 2, u = Math.max(w, h * 1.5) / 100, f = u * fine();
   const pick = (pi, si) => ['a', 'b'].find(k => U[k].some(e => e.pi === pi && e.si === si));
   return `<svg class="flat" viewBox="${-pad} ${-pad} ${w} ${h}" role="group" aria-label="Flat pieces and their seams">${M.P.map((p, pi) => {
-    const R = ringOf(p.sides), b = bbox(R), on = contrast(d[p.fab].color), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    const R = ringOf(p.sides), b = bbox(R), on = contrast(d[p.fab].color), cx = b.x + b.w / 2;
     const marks = [], taken = [], edges = p.sides.map((z, si) => {
       if (z.len < .05) return ''; const Z = inSeams(M, pi, si), m = Z.find(m => m.i === U.sel) || Z[0], k = pick(pi, si), D = pathD(z.pts), sel = m && U.sel === m.i && M.own, tags = k ? [k === 'a' ? '1st' : '2nd'] : Z.map(m => m.i + 1);
       tags.forEach((tag, j) => { const c = f * (k ? .95 : .7), [a, b] = along(z.pts, Math.max(.05, Math.min(.95, .5 + (j - (tags.length - 1) / 2) * c * 2.1 / z.len))); taken.push([a - c, b - c, 2 * c, 2 * c]); marks.push(`<g transform="translate(${a} ${b})" class="tag"><circle r="${c}" fill="${k ? '#fff' : seamCol(tag - 1)}"/><text y="${f * .33}" font-size="${f * (k ? .8 : .95)}" text-anchor="middle">${tag}</text></g>`); });
       const say = `${p.name}, edge ${z.name}, ${cm(z.len)}${Z.map(m => ', ' + m.name).join('')}${k ? ', chosen' : ''}`;
       return `<path d="${D}" class="under" style="stroke-width:${u * (m || k ? 1.5 : .9)}"/><path d="${D}" fill="none" stroke="${k ? '#fff' : m ? seamCol(m.i) : '#ffffff8c'}" style="stroke-width:${u * (k || sel ? 1.5 : m ? .9 : .4)}${m || k ? '' : `;stroke-dasharray:${u} ${u * .7}`}"/>${k ? '' : Z.filter(x => x !== m).map((x, j, L) => `<path d="${D}" fill="none" stroke="${seamCol(x.i)}" style="stroke-width:${u * .9};stroke-dasharray:${u * 1.6} ${u * 1.6 * (L.length + .2)};stroke-dashoffset:${-u * 1.7 * j}"/>`).join('')}${M.own ? `<path d="${D}" class="hit" data-fe="${pi}.${si}" tabindex="0" role="button" aria-label="${esc(say)}" style="stroke-width:${u * 5}"><title>${esc(say)}</title></path>` : ''}`;
     }).join('');
-    const fs = Math.min(f * 1.15, b.w / Math.max(5, p.name.length) * 1.5), nw = p.name.length * fs * .6, slim = Math.min(b.w, b.h) < f * 6, ny = slim ? bbox(p.cut).y - fs * .9 : cy; if (!slim) taken.push([cx - nw / 2, cy - fs * .6, nw, fs * 1.2]);
+    const fs = Math.min(f * 1.15, b.w / Math.max(5, p.name.length) * 1.5), slim = Math.min(b.w, b.h) < f * 6, o = nameOn(R, p.name, f * 1.15), inn = !slim || o.text !== p.name || o.size > f * .6, side = slim && inn && o.text !== p.name && Math.abs(o.x - cx) < .01 ? b.h > b.w * 2 ? 1 : b.w > b.h * 2 ? 2 : 0 : 0, nx = side === 2 ? b.x + b.w * .27 : inn ? o.x : cx, ny = side === 1 ? b.y + b.h * .27 : inn ? o.y : bbox(p.cut).y - fs * .9, tiny = slim && inn && o.size < f * .9 && o.text !== p.name, ns = tiny ? f : inn ? o.size : fs, text = inn ? o.text : p.name; if (inn) taken.push([nx - text.length * ns * .3, ny - ns * .6, text.length * ns * .6, ns * 1.2]);
     const nums = numbersSVG(edgeNumbers(p.sides.filter(z => z.len >= .05).map(z => ({pts: z.pts, text: String(r1(z.len))})), p.sgn, f, taken, R, u * .8), f);
-    return `<g style="--on:${on}" transform="translate(${L.at[pi].join(' ')})"><path d="${pathD(p.cut)}Z" fill="${d[p.fab].color}" class="cutl" style="stroke-width:${u * .25}"/><text x="${cx}" y="${ny + fs * .36}" font-size="${fs}" text-anchor="middle" fill="${slim ? '#fff' : on}" class="pn">${esc(p.name)}</text>${edges}${marks.join('')}${nums}</g>`;
+    return `<g style="--on:${on}" transform="translate(${L.at[pi].join(' ')})"><path d="${pathD(p.cut)}Z" fill="${d[p.fab].color}" class="cutl" style="stroke-width:${u * .25}"/>${edges}<text x="${nx}" y="${ny + ns * .36}" font-size="${ns}" text-anchor="middle" fill="${inn ? on : '#fff'}" class="pn"${tiny ? ` style="paint-order:stroke;stroke:${d[p.fab].color};stroke-width:${u * .9}"` : ''}>${esc(text)}</text>${marks.join('')}${nums}</g>`;
   }).join('')}</svg>`;
 }
 /* the chosen edges divided over both sides so that the lengths match, or null when that is not needed or not possible */

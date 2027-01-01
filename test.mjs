@@ -147,4 +147,7 @@ assert.deepEqual(normSeams([null, {a: 'x', b: [[1, 2]]}, {a: [['nope/0/A-B.0', 1
   const s1 = seamWords('pieces include a seam allowance of 1 cm or 3/8 inch'), s2 = seamWords('Exclusief naadtoeslag van 1,5 cm'); assert.equal([s1.sa, s1.included, s2.sa, s2.included].join(), '1,true,1.5,false');
   const C = cutList(['Cut 2 rectangles 37 x 42 cm from lining', '1x zak 8 1/2" x 7"', 'Finished size 30 x 40 cm'].map(s => ({s}))); assert.equal(C.map(c => [c.n, c.w, c.h, c.lining].join(' ')).join('; '), '2 37 42 true; 1 21.59 17.78 false');
 }
+/* names on pieces */
+{ const U = [[0, 0], [6, 0], [6, 20], [40, 20], [40, 0], [46, 0], [46, 26.5], [0, 26.5]], s = labelSpot(U); assert.ok(inside(U, s.x, s.y) && s.r > 2.5); assert.equal(nameOn([[0, 0], [3, 0], [3, 40], [0, 40]], 'Piece H lining 2', 4).text, 'H'); assert.equal(nameOn([[0, 0], [30, 0], [30, 20], [0, 20]], 'Piece A', 3).text, 'Piece A');
+  const q = outlineShape({V: [[0, 0], [9, 0], [9, 5], [0, 5]].map(([x, y]) => ({x, y}))}, {id: 'p', name: 'P', note: 'A, cut 2'}); assert.equal(setMirror(q, 'x').note, 'A, cut 2'); }
 console.log('all good');`, c);

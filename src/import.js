@@ -27,12 +27,14 @@ const Ocr = {
 function lettersCanvas(S, boxes, turnBy, zoom) {
   const x0 = Math.min(...boxes.map(b => b.x)) - 12, y0 = Math.min(...boxes.map(b => b.y)) - 12, w = Math.max(...boxes.map(b => b.x + b.w)) + 12 - x0, h = Math.max(...boxes.map(b => b.y + b.h)) + 12 - y0, c = document.createElement('canvas'), o = document.createElement('canvas');
   c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h); im.data.fill(255);
-  for (const b of boxes) for (let y = Math.max(0, b.y - 1); y < Math.min(S.H, b.y + b.h + 1); y++) for (let x = Math.max(0, b.x - 1); x < Math.min(S.W, b.x + b.w + 1); x++) { const v = S.G[y * S.W + x], k = ((y - y0) * w + x - x0) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = v > 170 ? 255 : v; }
+  for (const b of boxes) for (let y = Math.max(0, b.y - 5); y < Math.min(S.H, b.y + b.h + 5); y++) for (let x = Math.max(0, b.x - 5); x < Math.min(S.W, b.x + b.w + 5); x++) { const v = S.G[y * S.W + x], k = ((y - y0) * w + x - x0) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = v > 170 ? 255 : v; }
   g.putImageData(im, 0, 0);
   const q = turnBy % 180 ? [h, w] : [w, h]; o.width = q[0] * zoom; o.height = q[1] * zoom; const t = o.getContext('2d'); t.fillStyle = '#fff'; t.fillRect(0, 0, o.width, o.height); t.imageSmoothingQuality = 'high';
   t.translate(o.width / 2, o.height / 2); t.rotate(turnBy * Math.PI / 180); t.scale(zoom, zoom); t.drawImage(c, -w / 2, -h / 2); return o;
 }
-const ocrLines = (d, k) => (d.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines)).filter(l => l.confidence > 35).map(l => { const W = l.words.filter(w => w.confidence > 30); return {s: W.map(w => w.text).join(' '), h: Math.max(0, ...W.map(w => w.bbox.y1 - w.bbox.y0)) / k}; }).filter(l => l.s);
+/* the label as printed, small, to compare with what was read */
+const labelPic = (S, B, t) => { const c = lettersCanvas(S, B, t, 1); return c.width * c.height < 4e5 ? c.toDataURL() : ''; };
+const ocrLines = (d, k) => (d.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines)).filter(l => l.confidence > 35).map(l => { const W = l.words.filter(w => w.confidence > 30 || /^\p{L}{4,}$/u.test(w.text)); return {s: W.map(w => w.text).join(' ').replace(/\b([Ee])xten?or\b/g, '$1xterior'), h: Math.max(0, ...W.map(w => w.bbox.y1 - w.bbox.y0)) / k}; }).filter(l => l.s);
 async function readScanWords(S, pieces) {
   const B = letters(S.G, S.W, S.H, S.ppc), c = b => [(b.x + b.w / 2) / S.ppc, (b.y + b.h / 2) / S.ppc];
   for (const p of pieces) {
@@ -42,10 +44,11 @@ async function readScanWords(S, pieces) {
     const isMark = b => marks.some(m => b.x >= m.x && b.y >= m.y && b.x + b.w <= m.x + m.w && b.y + b.h <= m.y + m.h), rest = mine.filter(b => !isMark(b));
     let side = 0;
     if (rest.length > 5) {
+      p.pic = labelPic(S, rest, rest.filter(b => b.h > b.w).length * 2 > rest.length ? 0 : 90);
       let across = 0, down = 0; for (const a of rest) { let m = 1e9, v = 0; for (const b of rest) if (a !== b) { const dx = Math.abs(a.x + a.w / 2 - b.x - b.w / 2), dy = Math.abs(a.y + a.h / 2 - b.y - b.h / 2), d = dx + dy; if (d < m) { m = d; v = dx > dy ? 1 : -1; } } if (v > 0) across++; else down++; }
       const tries = down > across ? [90, 270, 0, 180] : [0, 90, 270, 180]; side = tries[0]; let best = null;
-      for (const t of tries) { const d = await Ocr.read(lettersCanvas(S, rest, t, 2), 6); if (!best || d.confidence > best.d.confidence) best = {d, t}; if (d.confidence > 70) break; }
-      side = best.t; p.texts = ocrLines(best.d, S.ppc * 2);
+      for (const t of tries) { const d = await Ocr.read(lettersCanvas(S, rest, t, 2), 6), v = (d.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines.flatMap(l => l.words))).reduce((n, w) => n + (w.confidence > 60 ? w.confidence * w.text.replace(/[^\p{L}\d]/gu, '').length : 0), 0); if (!best || v > best.v) best = {d, t, v}; if (d.confidence > 85) break; }
+      side = best.t; p.pic = labelPic(S, rest, side); p.texts = ocrLines(best.d, S.ppc * 2);
     }
     for (const m of marks) {
       let best = {c: 0, s: ''}; const box = mine.filter(b => b.x >= m.x && b.y >= m.y && b.x + b.w <= m.x + m.w && b.y + b.h <= m.y + m.h);
@@ -134,7 +137,7 @@ async function analyse(I, say) {
       mine = traceScan(G.G, G.W, G.H, G.ppc).map(l => { const f = fitOutline(l.pts, nz); if (!f) return null; if (f.circle) f.circle -= l.lw / 2; else { f.V = shrink(f.V, l.lw / 2); f.raw = bbox(f.V.map(v => [v.x, v.y])); f.V.forEach((p, i) => p.dash = !p.d && dashed(G.G, G.W, G.H, G.ppc, p, f.V[(i + 1) % f.V.length])); f.V = onGrid(f.V); } return {...toPiece(f, where), sizes: [f], raw: f.raw, scan: true}; }).filter(Boolean);
       if (S.lines.length) { for (const l of S.lines) { const p = mine.find(p => !p.circle && inside(p.V.map(v => [v.x, v.y]), l.x, l.y)); if (p) p.texts.push(l); else loose.push(l); } }
       else if (I.words && (mine.length || (S.img > .3 && (I.noted = (I.noted || 0) + 1) <= 3))) {
-        try { if (mine.length) await readScanWords(G, mine); else { const B = letters(G.G, G.W, G.H, G.ppc); if (B.length > 20) loose.push(...ocrLines(await Ocr.read(lettersCanvas(G, B, 0, 2), 3), G.ppc * 2)); } } catch (e) { I.words = false; I.noWords = true; }
+        try { if (mine.length) await readScanWords(G, mine); else { const B = letters(G.G, G.W, G.H, G.ppc); if (B.length > 20) loose.push(...ocrLines(await Ocr.read(lettersCanvas(G, B, 0, 2), 3), G.ppc * 2)); } } catch (e) { console.error(e); I.words = false; I.noWords = true; }
       }
     } else loose.push(...S.lines);
     all.push(...mine);
@@ -157,10 +160,11 @@ async function analyse(I, say) {
   I.pieces = [...joined, ...loners].filter(real).sort((a, b) => a.pages[0] - b.pages[0]).map(newCard);
   const text = [...loose, ...keep.flatMap(p => p.texts)].map(l => l.s).join('\n'), sw = seamWords(text); I.found = sw; I.sa = sw?.sa ?? 1; I.line = sw?.included === false ? 'sew' : 'cut';
   const listed = cutList(loose); for (const c of listed) I.pieces.push({id: uid() + I.pieces.length, V: [[0, 0], [c.w, 0], [c.w, c.h], [0, c.h]].map(([x, y]) => ({x, y, d: 0, dash: false})), pages: [], name: c.name, main: c.lining ? 0 : c.n, lining: c.lining ? c.n : 0, use: c.sure && !joined.length && !loners.length, written: true, k1: true});
-  const N = shortNames(I.pieces.map(p => p.name)); I.pieces.forEach((p, i) => { p.name = N[i] || `Piece ${i + 1}`; });
+  const N = shortNames(I.pieces.map(p => p.name)); I.pieces.forEach((p, i) => { p.name = N[i] || `Piece ${i + 1}`; }); const L = I.pieces.filter(p => shortLabel(p.name) && !p.written);
+  if (N.filter(Boolean).length > 2 && L.length > 2 && L.length === I.pieces.length) I.pieces.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));      // A, B, C, as in the PDF
 }
 function newCard(p) {
-  const W = (p.from || [p]).map(q => q.words || readWords(q.texts)), c = {...p, id: uid() + Math.random().toString(36).slice(2, 5), name: W.find(w => w.name)?.name || '', main: Math.max(...W.map(w => w.main)), lining: Math.max(...W.map(w => w.lining)), pair: W.some(w => w.pair), use: true, size: 0};
+  const W = (p.from || [p]).map(q => q.words || readWords(q.texts)), c = {...p, id: uid() + Math.random().toString(36).slice(2, 5), name: W.find(w => w.name)?.name || '', main: Math.max(...W.map(w => w.main)), lining: Math.max(...W.map(w => w.lining)), pic: (p.from || [p]).find(q => q.pic)?.pic || '', pair: W.some(w => w.pair), use: true, size: 0, note: W.map((w, i) => (p.from || [p])[i].texts.map(l => l.s.trim().replace(/^[-–•*]\s*/, '')).filter(t => /[a-z0-9]/i.test(t)).join(' · ')).filter(Boolean).join(' · ').slice(0, 300)};
   if (!c.main && !c.lining) c.main = 1;
   if (p.scan || p.from?.some(q => q.scan)) roundOff(c);
   if (W.some(w => w.fold) && !c.circle) {          // the straight edge nearest to the word "fold"
@@ -205,9 +209,9 @@ function impCard(p, i) {
   const len = on >= 0 ? r1(edgeLen(p.V, on) * pieceK(p)) : 0;
   return `<article class="impc${p.use ? '' : ' offc'}" data-ip="${i}"><header><label class="chk"><input type="checkbox" data-if="use" ${p.use ? 'checked' : ''}><b>Use this piece</b></label><small>${p.written ? 'size from the text' : 'page ' + p.pages.join(' + ')}</small></header>
     <svg viewBox="${b.x - M} ${b.y - M} ${b.w + M * 2} ${b.h + M * 2}" role="img" aria-label="${esc(p.name)}"><path d="${pathD(g.poly)}Z" class="impf" style="stroke-width:${u}"/>${s.mirror && !p.circle ? `<path d="M0 ${b.y}V${b.y + b.h}" class="fold" style="stroke-width:${u};stroke-dasharray:${u * 3} ${u * 2}"/>` : ''}
-      ${pick ? g.edges.map(e => { const k = e.k === 'b' ? n - 1 : +e.k; return `<path d="${pathD(e.pts)}" class="ed${k === on ? ' on' : ''}" style="stroke-width:${u * 2.4};${k === on ? '' : 'opacity:0'}"/><path d="${pathD(e.pts)}" class="hit" data-ie="${k}" style="stroke-width:${u * 9}"/>`; }).join('') : ''}</svg>
+      ${pick ? g.edges.map(e => { const k = e.k === 'b' ? n - 1 : +e.k; return `<path d="${pathD(e.pts)}" class="ed${k === on ? ' on' : ''}" style="stroke-width:${u * 2.4};${k === on ? '' : 'opacity:0'}"/><path d="${pathD(e.pts)}" class="hit" data-ie="${k}" style="stroke-width:${u * 9}"/>`; }).join('') : ''}${p.name ? (o => `<text x="${o.x}" y="${o.y + o.size * .36}" font-size="${o.size}" text-anchor="middle" class="onpc">${esc(o.text)}</text>`)(nameOn(g.poly, p.name, u * 11)) : ''}</svg>
     ${on >= 0 ? `<div class="selbar"><b>Edge, ${len} cm</b>${p.V[on].d || !foldable(p.V, on) ? '' : '<button data-act="ifold">Cut on the fold here</button>'}${p.V[on].d ? '' : '<button data-act="ijoin">Tape to another edge</button>'}</div>` : ''}
-    <p class="impsz">${r1(b.w)} × ${r1(b.h)} cm${s.mirror && !p.circle ? ', unfolded' : ''}</p><label class="f">Name<input data-if="name" value="${esc(p.name)}" maxlength="40"></label>
+    <p class="impsz">${r1(b.w)} × ${r1(b.h)} cm${s.mirror && !p.circle ? ', unfolded' : ''}</p><label class="f">Name<input data-if="name" value="${esc(p.name)}" maxlength="40"></label>${p.pic ? `<p class="note">Label in the PDF:</p><img class="lblpic" src="${p.pic}" alt="${esc(p.note)}">` : p.note ? `<p class="note">In the PDF: ${esc(p.note)}</p>` : ''}
     <div class="row"><label class="f">Main fabric<input type="number" data-if="main" min="0" max="40" value="${p.main}"></label><label class="f">Lining<input type="number" data-if="lining" min="0" max="40" value="${p.lining}"></label></div>
     <div class="tools">${p.fold != null ? '<button data-act="iunfold">Not on the fold</button>' : ''}${p.from ? '<button data-act="iapart">Take sheets apart</button>' : ''}</div></article>`;
 }
@@ -218,7 +222,7 @@ function impDraw() {
   if (t) msg.push(t.ok ? `The test square is ${r1(t.want)} cm, as it should be.` : `The test square should be ${r1(t.want)} cm but measures ${r1(t.is)} cm, so all sizes were corrected.`); else if (I.pieces.some(p => !p.written)) msg.push('No test square was found. Compare one size with the pattern before you cut.');
   if (I.tiles) msg.push(`Pages ${I.tiles.from + 1} to ${I.tiles.from + I.tiles.n} were put together as one big sheet, ${I.tiles.cols} across.`);
   if (joins) msg.push(`${joins} ${joins > 1 ? 'pieces were' : 'piece was'} spread over several sheets and taped together.`);
-  if (I.noWords) msg.push('The names on the scanned pages could not be read, so fill those in yourself.');
+  if (I.noWords) msg.push('The names on the scanned pages could not be read. Fill them in from the picture of each label, or tap “Read again” below.');
   if (I.total > I.pages.length) msg.push(`Only the first ${I.pages.length} of ${I.total} pages were read.`);
   const opt = (v, c, n) => `<option value="${v}" ${v === c ? 'selected' : ''}>${n}</option>`;
   dialog(`<h2>${I.pieces.length ? 'Check the pieces' : 'No pieces found'}</h2>${msg.map(m => `<p>${esc(m)}</p>`).join('')}
@@ -235,7 +239,7 @@ function impSave() {
   const I = IMP, use = I.pieces.filter(p => p.use && (p.main || p.lining)); if (!use.length) return toast('Every chosen piece has a count of 0.');
   const S = [], pairs = [], names = new Set((I.target ? getDesign(I.target)?.shapes || [] : []).map(s => s.name)), free = n => { let x = n.slice(0, 40), i = 2; while (names.has(x)) x = `${n.slice(0, 36)} ${i++}`; names.add(x); return x; };
   for (const p of use) {
-    const keep = {sa: p.sa || I.sa, add: !p.sa && I.line === 'sew', pair: p.pair}, mk = (fab, qty, name) => { const s = impShape(p, {...keep, id: uid() + S.length, fab, qty, name: free(name)}); S.push(s); return s; };
+    const keep = {sa: p.sa || I.sa, add: !p.sa && I.line === 'sew', pair: p.pair, note: p.note}, mk = (fab, qty, name) => { const s = impShape(p, {...keep, id: uid() + S.length, fab, qty, name: free(name)}); S.push(s); return s; };
     const a = p.main && mk('main', p.main, p.name), b = p.lining && mk('lining', p.lining, a ? `${p.name.slice(0, 32)} lining` : p.name); if (a && b) pairs.push([a, b]);
   }
   const put = d => { d.shapes.push(...S); for (const [a, b] of pairs) for (const id in a.par) if (b.par[id]) setLink(d, [`q:${a.id}.${id}`, `q:${b.id}.${id}`], 'same', `q:${a.id}.${id}`); };
