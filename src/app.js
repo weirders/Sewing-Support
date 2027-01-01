@@ -224,9 +224,9 @@ function normDesign(d) {
   const T = TYPES[d.type] ? d.type : 'free', def = TYPES[T].def, p = {};
   for (const k in def) { const f = TYPES[T].f.find(f => f[0] === k), v = d.p?.[k]; p[k] = typeof def[k] === 'boolean' ? (v === undefined ? def[k] : !!v) : isFinite(+v) && v !== undefined && v !== null && v !== '' ? Math.min(f?.[3] ?? 99, Math.max(f?.[2] ?? 0, +v)) : def[k]; }
   const c = (x, k, w, col) => ({cloth: CLOTH.some(c => c.id === x?.cloth) ? x.cloth : k, width: Math.min(400, Math.max(20, +x?.width || w)), color: /^#[0-9a-f]{6}$/i.test(x?.color) ? x.color : col});
-  const shapes = normShapes(d);
-  return {...d, type: T, name: cleanTitle(String(d.name || 'Design')) || 'Design', p, main: c(d.main, 'canvas', 140, '#c9572f'), lining: c(d.lining, 'cotton', 110, '#f2c230'),
-    shapes, extra: [], links: normLinks(d.links, T, p, shapes), seams: normSeams(d.seams, shapes),
+  const shapes = normShapes(d), seams = normSeams(d.seams, shapes);
+  return {...d, auto: typeof d.auto === 'boolean' ? d.auto : !seams.length, type: T, name: cleanTitle(String(d.name || 'Design')) || 'Design', p, main: c(d.main, 'canvas', 140, '#c9572f'), lining: c(d.lining, 'cotton', 110, '#f2c230'),
+    shapes, extra: [], links: normLinks(d.links, T, p, shapes), seams,
     notes: String(d.notes || ''), versions: Array.isArray(d.versions) ? d.versions : [], done: Array.isArray(d.done) ? d.done.map(String) : []};
 }
 function newDesign(type, name) {
@@ -297,6 +297,7 @@ const versionsHTML = d => d.versions.length ? `<ul class="vers">${d.versions.map
 function designView(id) {
   const d = getDesign(id);
   if (!d) return designsView();
+  autoApply(d);
   const back = linksTo(d), en = UI.editing === d.id;
   return `<div class="studio"><div class="head"><input id="dname" class="title" value="${esc(d.name)}" aria-label="Design name" maxlength="90"><div class="acts"><button class="pri" data-act="sew">Start sewing</button><button data-act="fitgo">Test fit</button><button data-act="undo" ${UI.undo[d.id]?.length ? '' : 'disabled'}>Undo</button><button data-act="print">Print pattern</button><button data-act="copyd">Duplicate</button><button data-act="deld">Delete</button></div></div>
     <div class="work"><form class="ctl" id="ctl" aria-label="Sizes and fabric">${controls(d)}</form><div class="out"><div id="top2">${d.type === 'free' ? board(d) : ''}<div id="pics">${pictures(d)}</div>${d.type === 'free' ? '' : board(d)}${fitSection(d)}</div>
@@ -311,7 +312,7 @@ function designsView() {
   return `<div class="gal"><h1>Designs</h1><div class="newd"><span>Start a new one:</span>${Object.entries(TYPES).map(([k, t]) => `<button data-act="newd" data-id="${k}">${t.name}</button>`).join('')}</div>
     <div class="cards">${D.map(d => { const n = steps(d), k = n.filter(s => d.done.includes(s.t)).length; return `<a href="#design-${esc(d.id)}">${finished(d) || matSVG(d, 'main')?.svg || ''}<b>${esc(d.name)}</b><small>${TYPES[d.type].name}${k ? `, ${k} of ${n.length} steps done` : ''}</small></a>`; }).join('') || '<p class="muted">No designs yet.</p>'}</div></div>`;
 }
-const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, shapes: d.shapes, links: d.links, seams: d.seams || []}));
+const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, shapes: d.shapes, links: d.links, seams: d.seams || [], auto: d.auto}));
 function change(d, fn, redraw) {
   const u = UI.undo[d.id] ??= [], now = Date.now();
   if (redraw || now - (UI.lastChange || 0) > 700) { u.push(snap(d)); if (u.length > 50) u.shift(); }
@@ -433,7 +434,7 @@ function render() {
   if (!same && innerWidth < 800 && (r.v === 'page' || r.v === 'job' || r.v === 'stitch')) $('#app main')?.scrollIntoView();
   shown = location.hash;
   if (UI.focus) { const e = $(UI.focus); UI.focus = null; if (e) { e.focus(); e.select?.(); if (e.id === 'body') e.setSelectionRange(e.value.length, e.value.length); } }
-  grow(); badge(); fitMount();
+  grow(); badge(); fitMount(); miniMount();
 }
 const grow = () => $$('textarea.wikitext').forEach(t => { const y = scrollY; t.style.height = 'auto'; t.style.height = Math.max(260, t.scrollHeight + 4) + 'px'; scrollTo(0, y); });
 const curPage = () => { const r = route(); return getPage(r.v === 'page' ? r.id : 'start'); }, curDesign = () => getDesign(route().id);
@@ -463,7 +464,7 @@ const A = {
   copyd: () => { flush(); const d = curDesign(), n = {...JSON.parse(JSON.stringify(d)), id: uid(), name: freeTitle(d.name + ' copy'), done: [], created: Date.now()}; saveDesign(n); go('design-' + n.id); toast('This is the copy. The original is unchanged.'); },
   deld: () => { flush(); const d = curDesign(); Store.del('design:' + d.id); go('designs'); toast(`Deleted “${d.name}”.`, () => { Store.set('design:' + d.id, d); go('design-' + d.id); }); },
   savever: () => { const d = curDesign(); d.versions.push({at: Date.now(), label: $('#vname').value.trim() || `Version ${d.versions.length + 1}`, snap: snap(d)}); saveDesign(d); userEdit(); $('#vname').value = ''; $('#vers').innerHTML = versionsHTML(d); toast('Version saved.'); },
-  restore: b => { const d = curDesign(), v = d.versions[b.dataset.id]; change(d, d => Object.assign(d, {shapes: [], links: [], seams: [], extra: []}, JSON.parse(JSON.stringify(v.snap))), true); toast(`Back to “${v.label}”.`, () => A.undo()); },
+  restore: b => { const d = curDesign(), v = d.versions[b.dataset.id]; change(d, d => Object.assign(d, {shapes: [], links: [], seams: [], extra: [], auto: undefined}, JSON.parse(JSON.stringify(v.snap))), true); toast(`Back to “${v.label}”.`, () => A.undo()); },
   delver: b => { const d = curDesign(), i = +b.dataset.id, v = d.versions.splice(i, 1)[0]; saveDesign(d); $('#vers').innerHTML = versionsHTML(d); toast('Version deleted.', () => { d.versions.splice(i, 0, v); saveDesign(d); render(); }); },
   sew: () => { flush(); UI.editing = null; sewAlong(curDesign()); },
   print: () => printDialog(curDesign()),

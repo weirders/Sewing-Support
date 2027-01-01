@@ -221,3 +221,33 @@ function setLink(d, refs, mode, lead) {
   const L = {mode, m: [lead, ...refs.filter(r => r !== lead)], base: Object.fromEntries(refs.map(m => [m, getParam(d, m)]))};
   d.links.push(L); if (mode === 'same') { setParam(d, lead, getParam(d, lead)); rebase(d); }
 }
+
+/* ---------- sizes along the edges ---------- */
+const boxHits = (R, x, y, w, h) => R.some((a, i) => { const b = R[(i + 1) % R.length]; let lo = 0, hi = 1; for (const [p, d, m, q] of [[a[0], b[0] - a[0], x, x + w], [a[1], b[1] - a[1], y, y + h]]) { if (Math.abs(d) < 1e-9) { if (p < m || p > q) return false; continue; } const t = [(m - p) / d, (q - p) / d].sort((u, v) => u - v); lo = Math.max(lo, t[0]); hi = Math.min(hi, t[1]); } return lo < hi; });
+/* Put a number beside each edge without covering another one. L: [{pts, text, out}], sg: winding of the outline, f: letter height,
+   taken: boxes [x, y, w, h] that are already in use. Returns [{x, y, text, out}] with x, y the middle of the number. */
+function edgeNumbers(L, sg, f, taken, R, gap = 0) {
+  const mid = (P, t) => { let r = plen(P) * t; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (r <= l || i === P.length - 1) { const u = l ? Math.min(1, r / l) : 0; return {x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, nx: (b[1] - a[1]) / (l || 1) * sg, ny: (a[0] - b[0]) / (l || 1) * sg}; } r -= l; } };
+  return L.map((e, i) => ({...e, i, len: plen(e.pts)})).sort((a, b) => a.len - b.len).map(e => {
+    const w = e.text.length * f * .56, h = f * .8; let best = null;
+    search: for (const far of [0, .7, 1.5, 2.4]) for (const flip of gap && far < 1 ? [1, -1] : [1]) for (const t of [.5, .35, .65, .2, .8]) {
+      const m = mid(e.pts, t), k = (e.out ? 1 : -1) * flip, off = gap + f * (.45 + far) + Math.abs(m.nx) * w / 2 + Math.abs(m.ny) * h / 2, x = m.x + m.nx * k * off, y = m.y + m.ny * k * off, B = [x - w / 2, y - h / 2, w, h];
+      const cost = taken.reduce((c, q) => c + Math.max(0, Math.min(B[0] + w, q[0] + q[2]) - Math.max(B[0], q[0])) * Math.max(0, Math.min(B[1] + h, q[1] + q[3]) - Math.max(B[1], q[1])), 0) / (w * h) + (boxHits(R, ...B) ? .5 : 0) + far * .12 + (flip < 0 ? .1 : 0);
+      if (!best || cost < best.cost - 1e-6) best = {cost, x, y, B, flip}; if (cost < .001 + far * .12) break search;
+    }
+    taken.push(best.B); return {x: best.x, y: best.y, text: e.text, out: e.out, flip: best.flip < 0, i: e.i};
+  });
+}
+/* a letter just outside each corner, clear of the boxes in taken; ring: outline to stay outside of */
+function cornerLetters(Q, sg, f, far, taken, ring) {
+  return Q.map(({p, a, b}) => {
+    const n1 = normal({x: a[0], y: a[1]}, p), n2 = normal(p, {x: b[0], y: b[1]}); let x = (n1.x + n2.x) * sg, y = (n1.y + n2.y) * sg, best = null; if (Math.hypot(x, y) < .1) { x = n1.x * sg; y = n1.y * sg; }
+    for (const more of [0, .5]) for (const t of [0, .6, -.6, 1.1, -1.1]) {
+      const g = Math.atan2(y, x) + t, d = far + f * (1.05 + more), c = {x: p.x + Math.cos(g) * d, y: p.y + Math.sin(g) * d}, B = [c.x - f * .4, c.y - f * .4, f * .8, f * .8];
+      const cost = taken.reduce((s, q) => s + Math.max(0, Math.min(B[0] + B[2], q[0] + q[2]) - Math.max(B[0], q[0])) * Math.max(0, Math.min(B[1] + B[3], q[1] + q[3]) - Math.max(B[1], q[1])), 0) / (f * f) + (boxHits(ring, ...B) ? .4 : 0) + Math.abs(t) * .02 + more * .05;
+      if (!best || cost < best.cost) best = {...c, cost, B};
+    }
+    taken.push(best.B); return best;
+  });
+}
+const numbersSVG = (N, f) => N.map(n => `<text x="${r2(n.x)}" y="${r2(n.y + f * .36)}" font-size="${r2(f)}" text-anchor="middle" class="len${n.out ? ' cutn' : n.flip ? ' off' : ''}">${n.text}</text>`).join('');
