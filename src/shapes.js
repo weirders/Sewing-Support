@@ -113,7 +113,7 @@ function shapePiece(s) {                          // ready for the cut list, lay
 function fromPoints(pts, mirror, curves = {}, o = 1, extra = {}) {
   const off = ax => mirror.includes(ax) ? 0 : Math.min(...pts.map(p => p[ax]));
   const ox = off('x'), oy = off('y'), par = {}; let n = 0;
-  const S = {id: extra.id, name: extra.name || 'Piece', fab: extra.fab || 'main', qty: extra.qty || 1, pair: !!extra.pair, sa: extra.sa ?? 1, add: extra.add ?? true, mirror, o, pts: [], curves: {}, par};
+  const S = {id: extra.id, name: extra.name || 'Piece', fab: extra.fab || 'main', qty: extra.qty || 1, pair: !!extra.pair, sa: extra.sa ?? 1, add: extra.add ?? true, mirror, o, pts: [], curves: {}, par}; if (extra.note) S.note = extra.note;
   const P = pts.map((p, i) => ({x: p.x - ox, y: p.y - oy, r: p.r || 0, l: p.l || LET(i)}));
   const make = (k, v, name) => { const id = 'q' + n++; par[id] = {k, v: r2(v), name}; return id; };
   const ids = {x: [], y: []};
@@ -128,7 +128,7 @@ function fromPoints(pts, mirror, curves = {}, o = 1, extra = {}) {
   return S;
 }
 const edgeName = (s, k) => k === 'a' ? (s.mirror ? `across ${s.pts[0].l}` : s.pts[0].l) : k === 'b' ? (s.mirror ? `across ${s.pts.at(-1).l}` : `${s.pts.at(-1).l}–${s.pts[0].l}`) : `${s.pts[+k].l}–${s.pts[+k + 1]?.l}`;
-const keepOf = s => ({id: s.id, name: s.name, fab: s.fab, qty: s.qty, pair: s.pair, sa: s.sa, add: s.add});
+const keepOf = s => ({id: s.id, name: s.name, fab: s.fab, qty: s.qty, pair: s.pair, sa: s.sa, add: s.add, note: s.note});
 /* one side of a closed outline, as an open path that starts and ends at the fold */
 function halfPath(F, ax) {
   const ot = ax === 'x' ? 'y' : 'x', n = F.v.length, B = bbox(F.v.map(p => [p.x, p.y])), c = ax === 'x' ? B.x + B.w / 2 : B.y + B.h / 2;
@@ -251,3 +251,19 @@ function cornerLetters(Q, sg, f, far, taken, ring) {
   });
 }
 const numbersSVG = (N, f) => N.map(n => `<text x="${r2(n.x)}" y="${r2(n.y + f * .36)}" font-size="${r2(f)}" text-anchor="middle" class="len${n.out ? ' cutn' : n.flip ? ' off' : ''}">${n.text}</text>`).join('');
+
+/* ---------- names on the pieces ---------- */
+const shortLabel = n => n.match(/^Piece (\S{1,3})(?: lining)?(?: \d+)?$/)?.[1] || '';     // "Piece C lining 2" -> "C", for narrow strips
+/* the roomiest place inside an outline, so that a name does not land in a hollow. Returns {x, y, r}; r = distance to the edge */
+function labelSpot(P) {
+  const b = bbox(P), edge = (x, y) => { let m = 1e9, c = false; P.forEach((a, i) => { const q = P[(i + 1) % P.length], dx = q[0] - a[0], dy = q[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)) : 0; m = Math.min(m, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)); if ((a[1] > y) !== (q[1] > y) && x < dx * (y - a[1]) / dy + a[0]) c = !c; }); return c ? m : -m; };
+  const mx = b.x + b.w / 2, my = b.y + b.h / 2; let best = {x: mx, y: my, r: edge(mx, my)}; const wide = Math.min(b.w, b.h) / 2, good = best.r;
+  if (good > wide * .8) return best;
+  for (let i = 1; i < 16; i++) for (let j = 1; j < 16; j++) { const x = b.x + b.w * i / 16, y = b.y + b.h * j / 16, r = edge(x, y), s = r - Math.hypot(x - mx, y - my) * .02; if (s > (best.s ?? best.r * .999)) best = {x, y, r, s}; }
+  return best;
+}
+/* name in the middle of a piece: whole when it fits, else its short label */
+function nameOn(P, name, size) {
+  const s = labelSpot(P), b = bbox(P), fit = (t, max) => Math.min(max, 2 * s.r * .8, Math.max(2 * s.r, s.r > Math.min(b.w, b.h) * .4 ? b.w : 0) * .86 / (t.length * .6)), a = fit(name, size), k = shortLabel(name);
+  return a < size * .6 && k ? {...s, text: k, size: fit(k, size * 1.3)} : {...s, text: name, size: a};
+}
