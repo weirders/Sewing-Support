@@ -347,4 +347,27 @@ Choose **Link** next to a slider and tick the others that should follow. This wo
 - **Make them equal:** always the same size.
 
 You draw the finished size, and the [[Seam allowance]] is added around it. Switch that off if you drew the cutting line.`],
+['testfit', 'Test fit in 3D', 'Project', ['passen', 'proefpassen', '3d', 'test fit', 'seams', 'naden'], `Every design has a **Test fit** part. It sews the flat pieces together on screen, so you can see before cutting whether they fit.
+
+## Zip pouch and tote
+The seams are already filled in. Choose **Sew together in 3D**, drag the shape to turn it, and move a size slider to see what changes. Outer and lining are fitted separately.
+
+## Your own pieces
+1. Draw the pieces first. Help: [[Drawing your own pieces]]
+2. Tap an edge, then the edge it is sewn to, and choose **Make this seam**.
+3. One side can have several edges. For a strip round a bag, tap the long edge of the strip and then the three edges it follows.
+4. **Use the whole outline** is for a round base. **Fold this edge in half** is for one piece of cloth folded double.
+
+Do you need a front and a back? Set the count of the piece to 2.
+
+## What the checks mean
+- **Longer than:** the two edges of a seam do not match. Change a size, or mark the seam as gathered if you want gathers.
+- **Ease in:** the difference is small enough to spread out while you pin.
+- **Twists the shape:** the ends are the wrong way round. Tap the seam and choose **Swap the ends**.
+- **Only fits turned over:** cut that piece mirrored, or its wrong side ends up outside.
+- **Problem spots** colours cloth that is pulled tight red, and cloth with too much room blue.
+
+Lengths are measured on the stitching line, not on the cut edge. See [[Seam allowance]].
+
+The 3D shape is an approximation. It shows whether edges match and the overall shape, not exact folds or how the cloth drapes.`],
 ];

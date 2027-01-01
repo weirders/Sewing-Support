@@ -4,6 +4,7 @@ A sewing wiki, stitch chooser and small design studio for the Singer Heavy Duty 
 
 - **Wiki**: type `[[` to search existing pages, typos allowed, and link to one. Links to missing pages show in red and create the page when tapped.
 - **Stitches**: pick a job and a fabric, and compare the stitches that work, with the dial settings.
+- **Test fit**: join flat pieces along their seams and close them into a 3D shape in the browser. It checks edge lengths, twisted or missing seams, and shows where cloth is tight or too full.
 - **Designs**: resize a zip pouch or tote, or draw your own pieces. Every size in a drawing becomes a slider, shapes can be mirrored, and sliders can be linked so they size together. Gives a cut list, fabric layout, steps, saved versions and a real-size A4 pattern.
 
 Data is kept per browser. Use **Backup** to save a file, or to move your work to another device.

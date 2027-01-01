@@ -43,30 +43,32 @@ function flatten(s) {
     const h = r / Math.sin(th / 2), mx = u.x / lu + w.x / lw, my = u.y / lu + w.y / lw, ml = Math.hypot(mx, my), C = {x: p.x + mx / ml * h, y: p.y + my / ml * h};
     let a0 = Math.atan2(A.y - C.y, A.x - C.x), a1 = Math.atan2(B.y - C.y, B.x - C.x), da = a1 - a0;
     if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
-    const m = Math.max(2, Math.ceil(Math.abs(da) / (Math.PI / 60)));
+    const m = 2 * Math.max(1, Math.ceil(Math.abs(da) / (Math.PI / 30)));   // even, so the arc can be split in the middle
     cut[i] = {A, B, arc: Array.from({length: m + 1}, (_, j) => [C.x + r * Math.cos(a0 + da * j / m), C.y + r * Math.sin(a0 + da * j / m)])};
   });
-  const poly = [], edges = [];
+  const poly = [], edges = [], sides = [], half = c => c ? c.arc.length >> 1 : 0;
   F.v.forEach((p, i) => {
     const b = F.v[(i + 1) % n], from = cut[i] ? cut[i].B : p, to = cut[(i + 1) % n] ? cut[(i + 1) % n].A : b;
     if (cut[i]) poly.push(...cut[i].arc); else poly.push([p.x, p.y]);
     const run = bend(from, to, F.e[i].c * F.o);
     poly.push(...run.slice(0, -1));
     edges.push({k: F.e[i].k, m: !!(p.m || b.m) && !/[ab]/.test(F.e[i].k), pts: [[from.x, from.y], ...run]});
+    const c0 = cut[i], c1 = cut[(i + 1) % n];      // the same edge with half of each rounded corner: together these go all the way round
+    sides.push({k: F.e[i].k, pts: [...(c0 ? c0.arc.slice(half(c0), -1) : []), [from.x, from.y], ...run, ...(c1 ? c1.arc.slice(1, half(c1) + 1) : [])]});
   });
   const seen = poly.filter((p, i) => { const q = poly[(i + 1) % poly.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > .002; });
-  return {poly: seen, edges, v: F.v};
+  return {poly: seen, edges, sides, v: F.v};
 }
 const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
-function offset(P, d) {                           // d > 0 grows the outline, mitred corners
+function offset(P, d, src) {                      // d > 0 grows the outline, mitred corners; src collects which corner each new point came from
   const sg = Math.sign(area(P)) || 1, n = P.length, out = [];
   P.forEach((p, i) => {
     const a = P[(i + n - 1) % n], b = P[(i + 1) % n];
     const n1 = normal({x: a[0], y: a[1]}, {x: p[0], y: p[1]}), n2 = normal({x: p[0], y: p[1]}, {x: b[0], y: b[1]});
     const x1 = n1.x * sg * d, y1 = n1.y * sg * d, x2 = n2.x * sg * d, y2 = n2.y * sg * d, dot = n1.x * n2.x + n1.y * n2.y;
     const outer = (n1.x * n2.y - n1.y * n2.x) * sg * d > 0;   // only outward points are cut off blunt
-    if (dot < (outer ? -.75 : -.995)) out.push([p[0] + x1, p[1] + y1], [p[0] + x2, p[1] + y2]);
-    else out.push([p[0] + (x1 + x2) / (1 + dot), p[1] + (y1 + y2) / (1 + dot)]);
+    if (dot < (outer ? -.75 : -.995)) { out.push([p[0] + x1, p[1] + y1], [p[0] + x2, p[1] + y2]); src?.push(i, i); }
+    else src?.push(i), out.push([p[0] + (x1 + x2) / (1 + dot), p[1] + (y1 + y2) / (1 + dot)]);
   });
   return out;
 }
