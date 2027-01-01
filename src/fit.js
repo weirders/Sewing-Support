@@ -160,6 +160,9 @@ function makeSeam(M, A, B) {
   const ra = lay(ga, 1), rb = lay(gb, -1), perms = L => L.length < 2 || L.length > 4 ? [L] : L.flatMap((x, i) => perms([...L.slice(0, i), ...L.slice(i + 1)]).map(p => [x, ...p]));
   let a = ra.flat(), b = rb.flat(), top = touch.score(a, b);
   for (const p of perms(ra)) for (const q of perms(rb)) { const x = p.flat(), y = q.flat(), n = touch.score(x, y); if (n > top + 1e-6) { top = n; a = x; b = y; } }
+  // over an earlier seam the corners that already lie together decide which end goes to which, not inside and outside
+  const held = new Set(M.S.flatMap(m => elts(m).map(([e]) => e.pi + '.' + e.si)));
+  if ([...a, ...b].some(e => held.has(e.pi + '.' + e.si))) { const back = [...b].reverse().map(e => ({...e, dir: -e.dir})); if (touch.score(a, back) > touch.score(a, b) + 1e-6) b = back; }
   // all the way round: start where the corners of both sides meet best
   const whole = (E, gs) => gs.length === 1 && E.length > 1 && E.length === M.P[E[0].pi].sides.filter((z, i) => z.len >= .05 || E.some(e => e.si === i)).length;
   const best = (E, F) => { const at = L => { const T = chainLen(M, L) || 1; let c = 0; return L.map(e => (c += M.P[e.pi].sides[e.si].len) / T); }, f = at(F); return E.map((_, i) => [...E.slice(i), ...E.slice(0, i)]).map(R => { const r = at(R); return [f.reduce((t, x) => t + Math.min(...r.map(y => Math.abs(x - y))), 0) + r.reduce((t, x) => t + Math.min(...f.map(y => Math.abs(x - y))), 0), R]; }).reduce((m, x) => x[0] < m[0] - 1e-6 ? x : m)[1]; };
