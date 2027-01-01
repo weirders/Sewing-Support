@@ -346,7 +346,7 @@ Choose **Link** next to a slider and tick the others that should follow. This wo
 - **Keep the difference:** 2 cm more here is 2 cm more there.
 - **Make them equal:** always the same size.
 
-You draw the finished size, and the [[Seam allowance]] is added around it. Switch that off if you drew the cutting line.`],
+You draw the finished size, and the [[Seam allowance]] is added around it. If you drew the cutting line, set **I drew the** to cutting line. New pieces in the design then follow that choice.`],
 ['testfit', 'Test fit in 3D', 'Project', ['passen', 'proefpassen', '3d', 'test fit', 'seams', 'naden'], `Every design has a **Test fit** part. It sews the flat pieces together on screen, so you can see before cutting whether they fit.
 
 ## Zip pouch and tote
@@ -367,7 +367,7 @@ Do you need a front and a back? Set the count of the piece to 2.
 - **Only fits turned over:** cut that piece mirrored, or its wrong side ends up outside.
 - **Problem spots** colours cloth that is pulled tight red, and cloth with too much room blue.
 
-Lengths are measured on the stitching line, not on the cut edge. See [[Seam allowance]].
+Lengths are measured on the stitching line, not on the cut edge. Under **Sizes used** you see both sizes of every piece. Did you draw the line you cut along? Then choose **I drew the cutting line** there, and the [[Seam allowance]] is taken off inside your drawing instead of added around it.
 
 The 3D shape is an approximation. It shows whether edges match and the overall shape, not exact folds or how the cloth drapes.`],
 ];

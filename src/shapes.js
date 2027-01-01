@@ -60,17 +60,34 @@ function flatten(s) {
   return {poly: seen, edges, sides, v: F.v};
 }
 const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
-function offset(P, d, src) {                      // d > 0 grows the outline, mitred corners; src collects which corner each new point came from
+function offset(P, d, src = []) {                 // d > 0 grows the outline, mitred corners; src collects which corners each new point came from
   const sg = Math.sign(area(P)) || 1, n = P.length, out = [];
   P.forEach((p, i) => {
     const a = P[(i + n - 1) % n], b = P[(i + 1) % n];
     const n1 = normal({x: a[0], y: a[1]}, {x: p[0], y: p[1]}), n2 = normal({x: p[0], y: p[1]}, {x: b[0], y: b[1]});
     const x1 = n1.x * sg * d, y1 = n1.y * sg * d, x2 = n2.x * sg * d, y2 = n2.y * sg * d, dot = n1.x * n2.x + n1.y * n2.y;
     const outer = (n1.x * n2.y - n1.y * n2.x) * sg * d > 0;   // only outward points are cut off blunt
-    if (dot < (outer ? -.75 : -.995)) { out.push([p[0] + x1, p[1] + y1], [p[0] + x2, p[1] + y2]); src?.push(i, i); }
-    else src?.push(i), out.push([p[0] + (x1 + x2) / (1 + dot), p[1] + (y1 + y2) / (1 + dot)]);
+    if (dot < (outer ? -.75 : -.995)) { out.push([p[0] + x1, p[1] + y1], [p[0] + x2, p[1] + y2]); src.push([i], [i]); }
+    else src.push([i]), out.push([p[0] + (x1 + x2) / (1 + dot), p[1] + (y1 + y2) / (1 + dot)]);
   });
-  return out;
+  return untangle(out, src, sg);
+}
+/* A rounding or short edge smaller than the offset turns inside out and leaves a little loop. Cut such loops off where the lines meet. */
+function untangle(P, src, sg) {
+  const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const loop = () => {
+    const n = P.length;
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+      if (!i && j === n - 1) continue;
+      const a = P[i], b = P[i + 1], c = P[j], d = P[(j + 1) % n], u = side(c, d, a), v = side(c, d, b);
+      if (side(a, b, c) * side(a, b, d) >= -1e-9 || u * v >= -1e-9) continue;
+      const t = u / (u - v), X = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], A = area([X, ...P.slice(i + 1, j + 1)]) * sg, B = area([X, ...P.slice(j + 1), ...P.slice(0, i + 1)]) * sg;
+      if (A < 0 && B > 0) { src.splice(i + 1, j - i, src.slice(i + 1, j + 1).flat()); P.splice(i + 1, j - i, X); return true; }
+      if (B < 0 && A > 0) { const t2 = [...src.slice(j + 1), ...src.slice(0, i + 1)].flat(), k = src.slice(i + 1, j + 1), q = P.slice(i + 1, j + 1); src.splice(0, src.length, t2, ...k); P.splice(0, P.length, X, ...q); return true; }
+    }
+  };
+  for (let k = 0; k < 60 && loop(); k++);
+  return P;
 }
 function crosses(P) {
   const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), n = P.length;
@@ -84,12 +101,13 @@ function crosses(P) {
 const bbox = P => { const X = P.map(p => p[0]), Y = P.map(p => p[1]); return {x: Math.min(...X), y: Math.min(...Y), w: Math.max(...X) - Math.min(...X), h: Math.max(...Y) - Math.min(...Y)}; };
 function shapeGeom(s) {                           // in the shape's own coordinates
   const f = flatten(s), cut = s.add && s.sa ? offset(f.poly, s.sa) : f.poly, seam = !s.sa ? null : s.add ? f.poly : offset(f.poly, -s.sa);
-  return {...f, cut, seam, bad: crosses(f.poly) || Math.abs(area(f.poly)) < .5};
+  const thin = !!seam && !s.add && (crosses(seam) || area(seam) * area(f.poly) <= 0);
+  return {...f, cut, seam, thin, bad: crosses(f.poly) || Math.abs(area(f.poly)) < .5};
 }
 function shapePiece(s) {                          // ready for the cut list, layout and print
   const g = shapeGeom(s), b = bbox(g.cut), mv = P => P && P.map(p => [r2(p[0] - b.x), r2(p[1] - b.y)]);
   const n = g.poly.length, rect = n === 4 && g.poly.every((p, i) => { const q = g.poly[(i + 1) % 4]; return Math.abs(p[0] - q[0]) < .01 || Math.abs(p[1] - q[1]) < .01; });
-  return {name: s.name, fab: s.fab, qty: s.qty, pair: s.pair, w: r1(b.w), h: r1(b.h), sa: s.sa, poly: mv(g.cut), seam: mv(g.seam), drawn: !rect, bad: g.bad};
+  return {name: s.name, fab: s.fab, qty: s.qty, pair: s.pair, w: r1(b.w), h: r1(b.h), sa: s.sa, poly: mv(g.cut), seam: mv(g.seam), drawn: !rect, bad: g.bad, thin: g.thin};
 }
 /* Build a shape from plain numbers. Equal coordinates become one shared parameter. */
 function fromPoints(pts, mirror, curves = {}, o = 1, extra = {}) {

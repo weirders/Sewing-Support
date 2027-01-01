@@ -24,13 +24,15 @@ function shapeSides(s) {
     return {key: key + '.' + n, name: edgeName(s, z.k) + (n ? ` mirrored${n > 1 ? ' ' + n : ''}` : ''), from};
   });
   const src = [], P = !s.add && s.sa ? offset(ring, -s.sa, src) : ring, n = ring.length;
-  if (P === ring) ring.forEach((_, i) => src.push(i));
+  if (P === ring) ring.forEach((_, i) => src.push([i]));
+  const first = i => src.findIndex(t => t.includes(i)), last = i => src.findLastIndex(t => t.includes(i)), m = P.length;
   S.forEach((z, i) => {
     const a = z.from, b = i + 1 < S.length ? S[i + 1].from : n;
-    if (a >= b) { z.pts = [P[src.indexOf(a % n)]]; return; }
-    const i0 = src.lastIndexOf(a), i1 = src.indexOf(b % n); z.pts = b % n ? P.slice(i0, i1 + 1) : [...P.slice(i0), P[i1]];
+    if (a >= b) { z.pts = [P[first(a % n)]]; return; }
+    const i0 = last(a), i1 = first(b % n), len = (i1 - i0 + m) % m; z.pts = Array.from({length: (len > m * .9 && b - a < n * .5 ? 0 : len) + 1}, (_, k) => P[(i0 + k) % m]);   // an edge can vanish inside the allowance
   });
-  return {sides: S, bad: !n || crosses(ring) || crosses(P) || Math.abs(area(P)) < .5 || area(P) * area(ring) < 0};
+  const bad = !n || crosses(ring) || Math.abs(area(ring)) < .5;
+  return {sides: S, cut: s.add && s.sa ? offset(ring, s.sa) : ring, bad, thin: !bad && (crosses(P) || Math.abs(area(P)) < .5 || area(P) * area(ring) < 0)};
 }
 const ringOf = sides => sides.flatMap(z => z.pts.slice(0, -1));
 const SETS = d => [...(d.type === 'free' ? [] : [['main', d.type === 'tote' && !d.p.lined ? 'Bag' : 'Outer'], ...(d.type === 'pouch' || d.p.lined ? [['lining', 'Lining']] : [])]), ...(d.type === 'free' || d.shapes.length ? [['own', 'Own pieces']] : [])];
@@ -42,7 +44,7 @@ function fitModel(d, set) {
       const g = shapeSides(s), sym = !!s.mirror || !shapePiece(s).drawn;
       for (let i = 0; i < Math.min(s.qty, 12); i++) {
         const mir = s.pair && i % 2 === 1, sides = g.sides.map(z => ({...z, pts: z.pts.map(p => mir ? [-p[0], p[1]] : p)}));
-        P.push({id: `${s.id}/${i}`, shape: s.id, copy: i, name: s.name + (s.qty > 1 ? ' ' + (i + 1) : ''), fab: s.fab, sides, sym, bad: g.bad});
+        P.push({id: `${s.id}/${i}`, shape: s.id, copy: i, name: s.name + (s.qty > 1 ? ' ' + (i + 1) : ''), fab: s.fab, sides, sym, bad: g.bad || g.thin, thin: g.thin, sa: s.sa, cut: g.cut.map(p => mir ? [-p[0], p[1]] : p)});
       }
     }
     const at = new Map(); P.forEach((p, pi) => p.sides.forEach((z, si) => at.set(`${p.id}/${z.key}`, [pi, si])));
@@ -50,7 +52,7 @@ function fitModel(d, set) {
   } else {
     const {P: B, p} = build(d), q = B.find(q => q.fab === set && q.qty === 2 && !q.strip), L = seamline(q), c = q.c > 0;
     const N = c ? ['top', 'right side', 'right corner, upper', 'right corner, lower', 'bottom', 'left corner, lower', 'left corner, upper', 'left side'] : ['top', 'right side', 'bottom', 'left side'];
-    for (const n of ['Front', 'Back']) P.push({id: n, name: n, fab: set, sym: true, sides: L.map((a, i) => ({key: N[i], name: N[i], pts: [a, L[(i + 1) % L.length]]}))});
+    for (const n of ['Front', 'Back']) P.push({id: n, name: n, fab: set, sym: true, sa: q.sa, cut: outline(q), sides: L.map((a, i) => ({key: N[i], name: N[i], pts: [a, L[(i + 1) % L.length]]}))});
     const add = (name, a, b, x = {}) => S.push({a: [a], b: [b], name, i: S.length, ...x}), e = (pi, k, dir = 1) => ({pi, si: N.indexOf(k), dir});
     if (d.type === 'pouch') add('Zip', e(0, 'top'), e(1, 'top'), {zip: set === 'main'});
     add('Left side seam', e(0, 'left side'), e(1, 'left side')); add('Right side seam', e(0, 'right side'), e(1, 'right side')); add('Bottom seam', e(0, 'bottom'), e(1, 'bottom'));
@@ -146,7 +148,9 @@ function seamInfo(M, m) {
 function fitChecks(M) {
   const out = [], add = (level, text, x = {}) => out.push({level, text, ...x}), par = parity(M), used = new Set();
   M.S.forEach(m => elts(m).forEach(([e]) => used.add(e.pi + '.' + e.si)));
-  for (const p of M.P) if (p.bad && !p.copy) add('bad', `The outline of “${p.name}” crosses itself or is empty, so it cannot be fitted.`);
+  for (const p of M.P) if (p.thin && !p.copy) add('bad', `“${p.name}” is too narrow somewhere for a seam allowance of ${cm(p.sa)}, so it cannot be fitted.`);
+  for (const p of M.P) if (M.own && !p.sa && !p.copy && !p.bad) add('note', `“${p.name}” has seam allowance 0, so it is sewn exactly on the line you drew.`);
+  for (const p of M.P) if (p.bad && !p.thin && !p.copy) add('bad', `The outline of “${p.name}” crosses itself or is empty, so it cannot be fitted.`);
   for (const m of M.S) {
     const q = seamInfo(M, m), A = sideName(M, m.a), B = sideName(M, m.b), [L, K] = q.a >= q.b ? [A, B] : [B, A], hi = Math.max(q.a, q.b), lo = Math.min(q.a, q.b), at = {seam: m.i};
     if (q.bad === 'none') add('bad', `${m.name}: one of its edges has no length now.`, at);

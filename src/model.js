@@ -39,6 +39,7 @@ function build(d) {
   }
   for (const s of d.shapes || []) {
     const q = shapePiece(s); P.push(q);
+    if (q.thin && !q.bad) warn.push(`“${s.name}” is too narrow somewhere for a seam allowance of ${s.sa} cm.`);
     if (q.bad) warn.push(`The outline of “${s.name}” crosses itself or is empty. Move a point or a slider back.`);
   }
   return {p, P, bulk, warn};
