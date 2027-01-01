@@ -112,11 +112,15 @@ function findSeams(d, keep = []) {
     for (const e of L) { const o = L.filter(f => f !== e && M.P[f.pi].fab === M.P[e.pi].fab && same(len(e), len(f))); if (o.length !== 1 || L.filter(f => f !== o[0] && same(len(o[0]), len(f))).length !== 1 || par.find(e.pi)[0] === par.find(o[0].pi)[0]) continue; if (sew([e], o)) { settle(); go = true; break; } }
   }
   const ref = L => L.map(e => [`${M.P[e.pi].id}/${M.P[e.pi].sides[e.si].key}`, e.dir]);
-  return M.S.map(m => keep[m.i] || {a: ref(m.a), b: ref(m.b), g: false, f: false});
+  // the order you would sew them in: zip first, and the cut-out corners of a front and back after their sides
+  const twin = new Set([...inPair].map(q => q.pi)), rank = m => { const [a, b] = [m.a, m.b], z = [a, b].some(L => L.length === 1 && P[L[0].pi].zip && len(L[0]) > .45 * P[L[0].pi].len - Math.min(P[L[0].pi].B.w, P[L[0].pi].B.h)); return z ? 0 : a.length === 1 && b.length === 1 && a[0].pi === b[0].pi && twin.has(a[0].pi) && P[a[0].pi].face.get(a[0].si) !== P[b[0].pi].face.get(b[0].si) && Math.abs(Math.max(...[a[0], b[0]].map(e => P[e.pi].ang.get(e.si))) / DEG - 270) < 12 ? 2 : 1; };
+  return [...M.S.slice(0, keep.length), ...M.S.slice(keep.length).map(m => [rank(m), m]).sort((x, y) => x[0] - y[0]).map(x => x[1])].map(m => keep[m.i] || {a: ref(m.a), b: ref(m.b), g: false, f: false});
 }
 /* seams of a design after matching. fresh: make all of them again; otherwise seams that fit stay, and only open or wrong ones change */
 function autoSeams(d, fresh) {
   const M = fitModel(d, 'own'), twist = parity(M).twist, old = d.seams || [], bad = m => !m.g && !m.f && (seamInfo(M, m).bad === 'bad' || seamInfo(M, m).bad === 'none' || twist.includes(m));
   const keep = fresh ? [] : old.filter((_, i) => !bad(M.S[i])), out = findSeams(d, keep), used = new Set(out.flatMap(m => [...m.a, ...m.b].map(e => e[0])));
-  return [...out, ...old.filter((m, i) => bad(M.S[i]) && ![...m.a, ...m.b].some(e => used.has(e[0])))];  // no better idea: leave it, the checks say what is wrong
+  const all = [...out, ...old.filter((m, i) => bad(M.S[i]) && ![...m.a, ...m.b].some(e => used.has(e[0])))];  // no better idea: leave it, the checks say what is wrong
+  if (!d.ordered) return all;
+  const at = new Map(old.map((m, i) => [seamId(m), i])), pos = m => at.get(seamId(m)) ?? 1e6; return all.sort((a, b) => pos(a) - pos(b));   // the person chose an order: keep it
 }

@@ -357,7 +357,9 @@ The seams are already filled in. Choose **Sew together in 3D**, drag the shape t
 2. Seams are made automatically where it is clear which edges belong together: cut-out corners, a front and a back, a strip or zip, a round or square base, and ends that fold shut. Edges must have the same sewn length.
 3. To make a seam yourself, tap an edge, then the edge it is sewn to, and choose **Make this seam**. After that the seams of this design stay as you leave them. **Make seams automatically** fills in what is still open.
 4. Your first tap is one side of the seam, every later tap joins the other side. For a strip round a bag, tap the long edge of the strip and then the three edges it follows.
-5. **Use the whole outline** is for a round base. **Fold this edge in half** is for one piece of cloth folded double.
+5. An edge can be in more than one seam, for example when you stitch a tab or a strip over a seam that is already there. Tap its number and choose **Sew another seam on** that edge.
+6. Under **Sewing order** you drag the seams into the order you sew them. That order is also used in the steps.
+7. **Use the whole outline** is for a round base. **Fold this edge in half** is for one piece of cloth folded double.
 
 Do you need a front and a back? Set the count of the piece to 2.
 

@@ -108,6 +108,20 @@ assert.deepEqual(normSeams([null, {a: 'x', b: [[1, 2]]}, {a: [['nope/0/A-B.0', 1
   count([poly('net', [[10, 0], [20, 0], [20, 10], [30, 10], [30, 20], [20, 20], [20, 40], [10, 40], [10, 20], [0, 20], [0, 10], [10, 10]])], 3, 'cube');
   count([poly('top', [[0, 0], [10, 0], [15, 10], [20, 0], [30, 0], [30, 40], [0, 40]], 2)], 3, 'a neckline stays open'); count([box('cloth', 40, 30)], 0); count([box('front', 40, 40, 2), box('handle', 60, 5, 2), box('pocket', 18, 16)], 3); count([], 0);
 }
+/* an edge in several seams: a layer sewn over a seam that is already there */
+{
+  const front = box('front', 30, 20, 2), L = [[['front/0/B-C'], ['front/1/B-C']], [['front/0/C-D'], ['front/1/C-D']], [['front/0/D-A'], ['front/1/D-A']]], tab = box('tab', 20, 6), flap = box('flap', 30, 12);
+  const d = sewn([front, tab, flap], [...L, [['front/0/B-C'], ['tab/0/D-A']], [['front/1/C-D', 'front/1/B-C'], ['flap/0/A-B', 'flap/0/B-C']]]), M = fitModel(d, 'own');
+  assert.deepEqual([...overSeams(M)].map(([m, on]) => [m.i, on.map(x => x.i)]), [[3, [0]], [4, [0, 1]]]);
+  const d3 = sewn([front, box('tab', 6, 20)], [...L, [['tab/0/D-A'], ['front/0/B-C']]]), r = close(d3, 'own'); assert.deepEqual(badOf(d3), []); assert.ok(!r.tight.length && !r.loose.length, 'three layers'); near(r.parts.length, 1);
+  const all3 = sewn([front, box('tab', 6, 20)], [...L, [['tab/0/D-A'], ['front/0/B-C']], [['front/1/B-C'], ['tab/0/D-A']]]); assert.deepEqual(badOf(all3), [], 'a layer on both sides is no twist'); close(all3, 'own');
+  close(sewn([front, box('strip', 70, 5)], [...L, [['strip/0/A-B'], ['front/0/B-C', 'front/0/C-D', 'front/0/D-A']]]), 'own');
+  assert.equal(normSeams([...d3.seams, {a: d3.seams[3].b, b: d3.seams[3].a}], d3.shapes).length, 4, 'the same seam twice is one seam');
+  const S = steps(d3); assert.equal(S.length, 6); assert.ok(/goes over/.test(S[4].x) && !/goes over/.test(S[3].x)); S.forEach(s => check(s.x));
+  // the order the person chose survives new automatic seams
+  const a = {...TD, type: 'free', p: {sa: 1}, shapes: [front, box('zip', 30, 3)], auto: true}; a.seams = autoSeams(a, true); assert.ok(a.seams.slice(0, 2).every(m => [...m.a, ...m.b].some(e => /^zip/.test(e[0]))), 'zip first');
+  const turned = [...a.seams].reverse(); assert.deepEqual(autoSeams({...a, seams: turned, ordered: true}, true).map(seamId), turned.map(seamId));
+}
 /* cut and sewn length of every edge */
 { const z = shapeSides(box('b', 30, 20, 1, {add: false})).sides[0], y = shapeSides(box('b', 30, 20)).sides[0]; near(plen(z.cut), 30); near(plen(z.pts), 28); near(plen(y.cut), 32); near(plen(y.pts), 30); }
 /* patterns from a PDF */
