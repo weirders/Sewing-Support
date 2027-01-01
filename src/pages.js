@@ -371,4 +371,21 @@ Do you need a front and a back? Set the count of the piece to 2.
 Lengths are measured on the stitching line, not on the cut edge. Under **Sizes used** you see both sizes of every piece. Did you draw the line you cut along? Then choose **I drew the cutting line** there, and the [[Seam allowance]] is taken off inside your drawing instead of added around it.
 
 The 3D shape is an approximation. It shows whether edges match and the overall shape, not exact folds or how the cloth drapes.`],
+['frompdf', 'Pattern from a PDF', 'Project', ['pdf', 'import', 'upload', 'inlezen', 'patroon pdf', 'scan'], `Have a pattern as a PDF? Open **Designs** and choose **From a PDF pattern**. In a design with drawn pieces, **From a PDF** adds the pieces to that design. The file stays on your device.
+
+## What the app does
+- It finds closed outlines, in drawn and in scanned patterns, at their real size.
+- It tapes sheets together: one big sheet over many pages, or parts with a dashed edge and the same letter.
+- It reads names, how many to cut, main fabric or lining, the fold, and the [[Seam allowance]]. Sizes that are only written down, like “cut 2, 37 × 42 cm”, become rectangles.
+- It uses the test square to check the scale.
+
+## Check before you save
+1. Untick what is not a piece.
+2. Compare one size with the pattern. If it is off, correct the width and all pieces follow.
+3. Is a part missing its other half? Tap the edge, choose **Tape to another edge**, and tap the edge it belongs to.
+4. Cut on the fold? Tap that edge and choose **Cut on the fold here**.
+5. Several sizes in one drawing? Pick the line under **Size**, or switch layers off under **How the pages are read**.
+
+## What it leaves out
+Darts, notches, pleats and the order of sewing are not taken over. Keep the PDF at hand. Seams for [[Test fit in 3D]] are only made where edges clearly match, so a bag with many parts needs you to tap the rest.`],
 ];

@@ -309,7 +309,7 @@ function designView(id) {
 }
 function designsView() {
   const D = designs().sort((a, b) => b.updated - a.updated);
-  return `<div class="gal"><h1>Designs</h1><div class="newd"><span>Start a new one:</span>${Object.entries(TYPES).map(([k, t]) => `<button data-act="newd" data-id="${k}">${t.name}</button>`).join('')}</div>
+  return `<div class="gal"><h1>Designs</h1><div class="newd"><span>Start a new one:</span>${Object.entries(TYPES).map(([k, t]) => `<button data-act="newd" data-id="${k}">${t.name}</button>`).join('')}<button data-act="pdf">From a PDF pattern</button></div>
     <div class="cards">${D.map(d => { const n = steps(d), k = n.filter(s => d.done.includes(s.t)).length; return `<a href="#design-${esc(d.id)}">${finished(d) || matSVG(d, 'main')?.svg || ''}<b>${esc(d.name)}</b><small>${TYPES[d.type].name}${k ? `, ${k} of ${n.length} steps done` : ''}</small></a>`; }).join('') || '<p class="muted">No designs yet.</p>'}</div></div>`;
 }
 const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, shapes: d.shapes, links: d.links, seams: d.seams || [], auto: d.auto}));
@@ -543,6 +543,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 
 //BOARD
 //FITVIEW
+//IMPORT
 (async () => {
   await Store.open();
   meta = {...meta, ...(Store.get('meta') || {})};

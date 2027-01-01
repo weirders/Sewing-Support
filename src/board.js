@@ -28,7 +28,7 @@ function board(d) {
       <label class="inl">Snap<select id="dsnap">${[[1, '1 cm'], [.5, '0.5 cm'], [.1, '1 mm']].map(([v, t]) => `<option value="${v}" ${v === UI.snap ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="inl">Board width<select id="dzoom">${[30, 60, 100, 160].map(v => `<option value="${v}" ${v === D.zoom ? 'selected' : ''}>${v} cm</option>`).join('')}</select></label></div></section>`;
   }
-  const add = `<div class="tools"><button class="pri" data-act="dstart">Draw a piece</button><button data-act="dquick" data-id="rect">Rectangle</button><button data-act="dquick" data-id="circle">Circle</button><button data-act="dquick" data-id="round">Rounded rectangle</button></div>`;
+  const add = `<div class="tools"><button class="pri" data-act="dstart">Draw a piece</button><button data-act="dquick" data-id="rect">Rectangle</button><button data-act="dquick" data-id="circle">Circle</button><button data-act="dquick" data-id="round">Rounded rectangle</button><button data-act="pdf" data-id="here">From a PDF</button></div>`;
   const s = curShape(d);
   if (!s) return `<section class="board"><h2>Draw your own pieces</h2><p>Draw a shape and every size in it becomes a slider.</p>${add}</section>`;
   const g = shapeGeom(s), V = UI.view || bbox(g.cut), pad = Math.max(V.w, V.h) * .13 + 2, x = V.x - pad, y = V.y - pad, w = V.w + pad * 2, h = V.h + pad * 2, u = Math.max(w, h * 1.4) / 100;
