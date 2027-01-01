@@ -1,7 +1,7 @@
 // node test.mjs : checks the design maths, the search and the links between starter pages
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 const c = vm.createContext({assert, console, Math});
-for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
+for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model', 'fit']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
 vm.runInContext(`
 const D = {type: 'tote', p: {}, main: {cloth: 'canvas'}, lining: {cloth: 'cotton'}, extra: []};
 const bag = build(D).P[0];
@@ -48,4 +48,31 @@ setParam(LD, W, 299); near(getParam(LD, 'p:w'), 70); near(getParam(LD, W), 61.76
 setLink(LD, [W, H], 'diff', W); assert.equal(LD.links.length, 1); const gap = getParam(LD, W) - getParam(LD, H); setParam(LD, H, 40); near(getParam(LD, W), 40 + gap); setLink(LD, [W, H], 'same', W); near(getParam(LD, H), getParam(LD, W));
 // a deep narrow notch keeps a clean cutting line, both ways round
 { const N = [[0, 0], [80, 0], [80, 20], [0, 20], [40, 10]]; for (const P of [N, [...N].reverse()]) if (crosses(offset(P, 1))) throw Error('notch'); }
+
+/* test fit */
+const TD = {main: {cloth: 'cotton'}, lining: {cloth: 'cotton'}, shapes: [], links: [], seams: []};
+const close = (d, set) => { const M = fitModel(d, set), G = fitMesh(M), X = fitPlace(G), s = clothSim(G, X, f => CLOTHFEEL[d[f].cloth]); assert.ok(G.ok, 'mesh'); while (!s.done) s.step(); const r = fitResult(G, s.x); assert.ok([...s.x].every(Number.isFinite)); near(r.gap, 0, .1, 'seams closed'); return r; };
+const badOf = (d, set = 'own') => fitChecks(fitModel(d, set)).filter(k => k.level === 'bad').map(k => k.text);
+for (const type of ['pouch', 'tote']) for (const p of [{}, {d: 0}, {w: 50, h: 12, d: 24}, {lined: false}]) { const d = {...TD, type, p: {...TYPES[type].def, ...p}}; for (const [set] of SETS(d)) assert.deepEqual(badOf(d, set), [], type); }
+{ const r = close({...TD, type: 'pouch', p: {...TYPES.pouch.def}}, 'main'); near(r.parts[0].h, 15, 1.5, 'pouch height'); near(r.parts[0].w, 27, 2, 'pouch width'); assert.ok(!r.tight.length && !r.loose.length); }
+{ const r = close({...TD, type: 'tote', main: {cloth: 'canvas'}, p: {...TYPES.tote.def}}, 'main'); assert.ok(!r.tight.length && !r.loose.length, 'stiff cloth, good fit'); }
+const box = (id, w, h, qty = 1, x = {}) => ({...fromPoints([{x: 0, y: 0}, {x: w, y: 0}, {x: w, y: h}, {x: 0, y: h}], '', {}, 1, {id, name: id, qty}), ...x}), disc = (id, D) => { const s = fromPoints([{x: D / 2, y: D / 2, r: 150}], 'xy', {}, 1, {id, name: id}); s.o = -1; return s; };
+/* seams as a person taps them: 'piece/copy/A-B', or 'piece/copy/*' for the whole outline */
+const sewn = (shapes, list) => { const d = {...TD, type: 'free', p: {sa: 1}, shapes, seams: []}; for (const [a, b, x] of list) { const M = fitModel(d, 'own'), f = L => L.flatMap(r => { const [n, c, k] = r.split('/'), pi = M.P.findIndex(p => p.id === n + '/' + c); return M.P[pi].sides.map((z, si) => ({pi, si, z})).filter(e => k === '*' || e.z.key === k + '.0').map(({pi, si}) => ({pi, si})); }), m = b ? makeSeam(M, f(a), f(b)) : {a: f(a).map(e => ({...e, dir: 1})), b: []}, r = L => L.map(e => [M.P[e.pi].id + '/' + M.P[e.pi].sides[e.si].key, e.dir]); d.seams.push({a: r(m.a), b: r(m.b), f: !b, g: false, ...x}); } const n = normSeams(JSON.parse(JSON.stringify(d.seams)), shapes); assert.equal(n.length, list.length, 'seams kept'); d.seams = n; return d; };
+const drum = (w, x) => sewn([box('wall', w, 18), disc('base', 14)], [[['wall/0/D-A'], ['wall/0/B-C']], [['wall/0/C-D'], ['base/0/*'], x]]);
+near(seamInfo(fitModel(drum(44), 'own'), fitModel(drum(44), 'own').S[1]).b, Math.PI * 14, .1, 'round base');
+{ const d = drum(44), r = close(d, 'own'); assert.deepEqual(badOf(d), []); near(r.parts[0].w, 14, .6); near(r.parts[0].h, 18.5, 1); assert.ok(!r.tight.length && !r.loose.length, 'a good fit shows no spots'); }
+{ const d = drum(50), r = close(d, 'own'); assert.ok(/6 cm longer than base/.test(badOf(d)[0]), badOf(d)[0]); assert.ok(r.loose.length + r.tight.length, 'a bad fit shows spots'); assert.deepEqual(badOf(drum(66, {g: true})), []); }
+/* six sides of a box, top and bottom sewn on all round in one go, whichever edge is tapped first */
+const six = [[['face/0/B-C'], ['side/0/D-A']], [['face/1/B-C'], ['side/0/B-C']], [['face/0/D-A'], ['side/1/D-A']], [['face/1/D-A'], ['side/1/B-C']], [['lid/0/*'], ['side/0/A-B', 'face/1/A-B', 'face/0/A-B', 'side/1/A-B']], [['face/0/C-D', 'side/1/C-D', 'face/1/C-D', 'side/0/C-D'], ['lid/1/*']]];
+{ const d = sewn([box('face', 30, 20, 2), box('side', 10, 20, 2), box('lid', 30, 10, 2)], six), r = close(d, 'own'); assert.deepEqual(badOf(d), []); near(r.parts[0].h, 22, 2); assert.ok(!r.tight.length && !r.loose.length, 'box corners meet'); d.seams[0].b = d.seams[0].b.map(([q, k]) => [q, -k]); assert.ok(badOf(d).some(t => /twists/.test(t))); }
+{ const d = sewn([box('front', 30, 20, 2), box('strip', 70, 8)], [[['strip/0/A-B'], ['front/0/B-C', 'front/0/D-A', 'front/0/C-D']], [['front/1/D-A', 'front/1/C-D', 'front/1/B-C'], ['strip/0/C-D']]]), r = close(d, 'own'); assert.deepEqual(badOf(d), []); assert.ok(!r.tight.length); d.seams[1] = {}; assert.equal(normSeams(d.seams, d.shapes).length, 1); }
+close(sewn([box('cloth', 40, 25)], [[['cloth/0/D-A'], ['cloth/0/B-C']], [['cloth/0/C-D'], null]]), 'own');
+/* an L shape cut twice the same way needs one turned over; cut mirrored it fits */
+const ell = x => sewn([{...fromPoints([{x: 0, y: 0}, {x: 20, y: 0}, {x: 20, y: 10}, {x: 10, y: 10}, {x: 10, y: 30}, {x: 0, y: 30}], '', {}, 1, {id: 'ell', name: 'ell', qty: 2}), ...x}], [[['ell/0/A-B', 'ell/0/B-C', 'ell/0/C-D', 'ell/0/D-E'], ['ell/1/A-B', 'ell/1/B-C', 'ell/1/C-D', 'ell/1/D-E']]]);
+assert.ok(badOf(ell({})).some(t => /turned over/.test(t))); assert.deepEqual(badOf(ell({pair: true})), []);
+/* drawn as cutting line: seams are measured on the stitching line */
+near(shapeSides(box('b', 30, 20, 1, {add: false})).sides[0].pts.at(-1)[0] - shapeSides(box('b', 30, 20, 1, {add: false})).sides[0].pts[0][0], 28);
+for (const s of [half, trap, arch, el, disc('o', 10), setMirror(trap, 'xy')]) { const g = shapeSides(s), K = sideKeys(s); near(Math.abs(area(ringOf(g.sides))), A(s), .5, 'edges go all round'); for (const z of g.sides) assert.ok(K.has(z.key), z.key); }
+assert.deepEqual(normSeams([null, {a: 'x', b: [[1, 2]]}, {a: [['nope/0/A-B.0', 1]], b: [['ell/0/A-B.0', 1]]}], ell({}).shapes), []);
 console.log('all good');`, c);

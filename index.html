@@ -76,6 +76,11 @@ dialog{border:0;border-radius:13px;background:var(--bg);color:inherit;padding:22
 .hit{fill:none;stroke:#0000;cursor:pointer;pointer-events:stroke}.ed{fill:none;stroke:#0000}.ed.on{stroke:#ff5a68}.fold{stroke:#fff;stroke-width:.3;stroke-dasharray:1.6 1;opacity:.9}.ink{fill:none;stroke:#fff;stroke-width:.45;stroke-linejoin:round}.pt{fill:#fff}.pt.first{fill:#ff5a68}.hov{fill:#ffffff90}.len{fill:var(--on,#fff);font-weight:600;pointer-events:none}
 .selbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.selbar p{flex-basis:100%;margin:0}.inl{display:flex;gap:8px;align-items:center}
 .num label,.num .pname{grid-column:1/2!important}.lk{grid-column:2/-1;min-height:30px;padding:2px 8px;font-size:13.5px;justify-self:end}.lk.on{background:var(--mat);border-color:var(--mat);color:#fff}.pname{border-color:#0000;padding:3px 6px;margin-left:-6px;font-size:15px}.pname:hover{border-color:var(--line)}.own .wide{grid-column:1/-1}.lks{max-height:34vh;overflow:auto}.lks h3{font-size:15px;margin:10px 0 0}
+.flat{width:100%;max-height:min(66vh,620px);display:block;background:#0002;border-radius:8px}.flat .under{fill:none;stroke:#0009}.flat .pn{font-weight:600;pointer-events:none}.flat .tag{pointer-events:none}.flat .tag circle{stroke:#1b1d1f;stroke-width:.1}.flat .tag text{fill:#1b1d1f;font-weight:700}.flat .hit:hover{stroke:#ffffff40}.flat .hit{outline:none}.flat .hit:focus-visible{stroke:#ffffff73}
+#fit{scroll-margin-top:12px}#fit3d canvas{width:100%;height:min(62vh,540px,100vw);display:block;background:#0002;border-radius:8px;touch-action:none;cursor:grab}#fit3d canvas:active{cursor:grabbing}.fit :focus-visible{outline-color:#fff}
+.fit .tools .seg{margin:0}.two-s{flex:1 1 100%;margin:0;flex-wrap:nowrap}.two-s button{flex:1;text-align:left;justify-content:flex-start;font-weight:400!important}.two-s b{display:block}.seams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:12px}.seams>*{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;padding:6px 10px;line-height:1.3}.seams i{width:26px;height:26px;border-radius:26px;color:#1b1d1f;font-style:normal;font-weight:700;display:grid;place-items:center;flex:none;font-size:14px}.seams small{display:block;color:#d8e8e4}.seams [aria-pressed=true]{outline:2px solid #fff}
+.key{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}.key i{width:16px;height:16px;border-radius:4px;margin-left:10px}.key i:first-child{margin-left:0}.size{margin:10px 0}.size span{display:block;font-size:17px}.size b{font-size:24px;font-stretch:88%}.size small{color:#d8e8e4}
+.fine{background:#ffffff1f;border-radius:8px;padding:10px 14px}.chk2{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}.chk2 li{border-radius:8px;padding:10px 14px;background:#ffffff14}.chk2 li.bad{background:#fff;color:#1b1d1f}.chk2 li.bad b{color:#c01f33}.chk2 li.bad button{color:#1b1d1f;border-color:#9aa3a0}.chk2 button{min-height:32px;padding:3px 10px;margin-left:6px}
 @media(max-width:1000px){.work{display:flex;flex-direction:column;gap:0}.out{display:contents}#top2{order:0}.ctl{order:1}.out>section{order:2}}
 @media(max-width:800px){.two{grid-template-columns:1fr;gap:18px}#plist{max-height:200px;overflow:auto;border-bottom:1px solid var(--line)}[data-v=stitches] .side{max-height:230px;overflow:auto;border-bottom:1px solid var(--line);flex-wrap:nowrap}#app main{scroll-margin-top:12px}.find{grid-template-columns:1fr auto}.dial{grid-template-columns:1fr}.sdetail{flex-direction:column}}
 @media(max-width:560px){.matwrap{grid-template-columns:1fr}.row{flex-wrap:wrap}#top{gap:4px 10px;padding-top:8px}#tabs{order:3;flex-basis:100%}#top b{flex:1}#tabs a{flex:1;text-align:center;padding:8px 4px}.steps .md{margin-left:0}table{font-size:14.5px}}
@@ -705,6 +710,29 @@ Choose **Link** next to a slider and tick the others that should follow. This wo
 - **Make them equal:** always the same size.
 
 You draw the finished size, and the [[Seam allowance]] is added around it. Switch that off if you drew the cutting line.`],
+['testfit', 'Test fit in 3D', 'Project', ['passen', 'proefpassen', '3d', 'test fit', 'seams', 'naden'], `Every design has a **Test fit** part. It sews the flat pieces together on screen, so you can see before cutting whether they fit.
+
+## Zip pouch and tote
+The seams are already filled in. Choose **Sew together in 3D**, drag the shape to turn it, and move a size slider to see what changes. Outer and lining are fitted separately.
+
+## Your own pieces
+1. Draw the pieces first. Help: [[Drawing your own pieces]]
+2. Tap an edge, then the edge it is sewn to, and choose **Make this seam**.
+3. One side can have several edges. For a strip round a bag, tap the long edge of the strip and then the three edges it follows.
+4. **Use the whole outline** is for a round base. **Fold this edge in half** is for one piece of cloth folded double.
+
+Do you need a front and a back? Set the count of the piece to 2.
+
+## What the checks mean
+- **Longer than:** the two edges of a seam do not match. Change a size, or mark the seam as gathered if you want gathers.
+- **Ease in:** the difference is small enough to spread out while you pin.
+- **Twists the shape:** the ends are the wrong way round. Tap the seam and choose **Swap the ends**.
+- **Only fits turned over:** cut that piece mirrored, or its wrong side ends up outside.
+- **Problem spots** colours cloth that is pulled tight red, and cloth with too much room blue.
+
+Lengths are measured on the stitching line, not on the cut edge. See [[Seam allowance]].
+
+The 3D shape is an approximation. It shows whether edges match and the overall shape, not exact folds or how the cloth drapes.`],
 ];
 
 /* Drawn pieces. A shape is a list of points whose x, y, rounding and edge curves each point to a named
@@ -752,30 +780,32 @@ function flatten(s) {
     const h = r / Math.sin(th / 2), mx = u.x / lu + w.x / lw, my = u.y / lu + w.y / lw, ml = Math.hypot(mx, my), C = {x: p.x + mx / ml * h, y: p.y + my / ml * h};
     let a0 = Math.atan2(A.y - C.y, A.x - C.x), a1 = Math.atan2(B.y - C.y, B.x - C.x), da = a1 - a0;
     if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
-    const m = Math.max(2, Math.ceil(Math.abs(da) / (Math.PI / 60)));
+    const m = 2 * Math.max(1, Math.ceil(Math.abs(da) / (Math.PI / 30)));   // even, so the arc can be split in the middle
     cut[i] = {A, B, arc: Array.from({length: m + 1}, (_, j) => [C.x + r * Math.cos(a0 + da * j / m), C.y + r * Math.sin(a0 + da * j / m)])};
   });
-  const poly = [], edges = [];
+  const poly = [], edges = [], sides = [], half = c => c ? c.arc.length >> 1 : 0;
   F.v.forEach((p, i) => {
     const b = F.v[(i + 1) % n], from = cut[i] ? cut[i].B : p, to = cut[(i + 1) % n] ? cut[(i + 1) % n].A : b;
     if (cut[i]) poly.push(...cut[i].arc); else poly.push([p.x, p.y]);
     const run = bend(from, to, F.e[i].c * F.o);
     poly.push(...run.slice(0, -1));
     edges.push({k: F.e[i].k, m: !!(p.m || b.m) && !/[ab]/.test(F.e[i].k), pts: [[from.x, from.y], ...run]});
+    const c0 = cut[i], c1 = cut[(i + 1) % n];      // the same edge with half of each rounded corner: together these go all the way round
+    sides.push({k: F.e[i].k, pts: [...(c0 ? c0.arc.slice(half(c0), -1) : []), [from.x, from.y], ...run, ...(c1 ? c1.arc.slice(1, half(c1) + 1) : [])]});
   });
   const seen = poly.filter((p, i) => { const q = poly[(i + 1) % poly.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > .002; });
-  return {poly: seen, edges, v: F.v};
+  return {poly: seen, edges, sides, v: F.v};
 }
 const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
-function offset(P, d) {                           // d > 0 grows the outline, mitred corners
+function offset(P, d, src) {                      // d > 0 grows the outline, mitred corners; src collects which corner each new point came from
   const sg = Math.sign(area(P)) || 1, n = P.length, out = [];
   P.forEach((p, i) => {
     const a = P[(i + n - 1) % n], b = P[(i + 1) % n];
     const n1 = normal({x: a[0], y: a[1]}, {x: p[0], y: p[1]}), n2 = normal({x: p[0], y: p[1]}, {x: b[0], y: b[1]});
     const x1 = n1.x * sg * d, y1 = n1.y * sg * d, x2 = n2.x * sg * d, y2 = n2.y * sg * d, dot = n1.x * n2.x + n1.y * n2.y;
     const outer = (n1.x * n2.y - n1.y * n2.x) * sg * d > 0;   // only outward points are cut off blunt
-    if (dot < (outer ? -.75 : -.995)) out.push([p[0] + x1, p[1] + y1], [p[0] + x2, p[1] + y2]);
-    else out.push([p[0] + (x1 + x2) / (1 + dot), p[1] + (y1 + y2) / (1 + dot)]);
+    if (dot < (outer ? -.75 : -.995)) { out.push([p[0] + x1, p[1] + y1], [p[0] + x2, p[1] + y2]); src?.push(i, i); }
+    else src?.push(i), out.push([p[0] + (x1 + x2) / (1 + dot), p[1] + (y1 + y2) / (1 + dot)]);
   });
   return out;
 }
@@ -1028,6 +1058,378 @@ function steps(d) {
 }
 const sa = p => p.sa;
 
+/* Test fit: pieces as outlines on the stitching line, seams between their edges, and a small cloth model that closes them in 3D.
+   A seam joins side a to side b. Each side is a chain of [edge, direction]; both chains run along the seam the same way.
+   Nothing here touches the page, so test.mjs can run all of it. */
+const plen = P => P.reduce((t, p, i) => i ? t + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0, 0);
+function along(P, t) {                            // point at a fraction of the length
+  let r = plen(P) * t;
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], s = Math.hypot(b[0] - a[0], b[1] - a[1]); if (r <= s || i === P.length - 1) { const u = s ? Math.min(1, r / s) : 0; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; } r -= s; }
+  return P[0];
+}
+/* ---------- pieces ---------- */
+const sideKey = (s, k) => { const l = s.pts.map(p => p.l), z = l.length - 1; return k === 'a' ? '~' + l[0] : k === 'b' ? (s.mirror ? l[z] + '~' : `${l[z]}-${l[0]}`) : `${l[+k]}-${l[+k + 1]}`; };
+/* every edge name a seam may point to, also while an edge has no length for a moment */
+function sideKeys(s) {
+  const out = new Set(), xy = s.mirror.length === 2, add = (k, n) => { for (let i = 0; i < n; i++) out.add(sideKey(s, k) + '.' + i); };
+  s.pts.forEach((_, i) => { if (i < s.pts.length - 1) add(String(i), xy ? 4 : s.mirror ? 2 : 1); });
+  if (s.mirror) add('a', xy ? 2 : 1); add('b', xy ? 2 : 1);
+  return out;
+}
+/* the outline of a drawn piece on the stitching line, cut up into its edges */
+function shapeSides(s) {
+  const cnt = {}, ring = [], S = flatten(s).sides.map(z => {
+    const key = sideKey(s, z.k), n = cnt[key] = (cnt[key] ?? -1) + 1, from = ring.length;
+    z.pts.slice(0, -1).forEach(p => { const q = ring.at(-1); if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > .002) ring.push(p); });
+    return {key: key + '.' + n, name: edgeName(s, z.k) + (n ? ` mirrored${n > 1 ? ' ' + n : ''}` : ''), from};
+  });
+  const src = [], P = !s.add && s.sa ? offset(ring, -s.sa, src) : ring, n = ring.length;
+  if (P === ring) ring.forEach((_, i) => src.push(i));
+  S.forEach((z, i) => {
+    const a = z.from, b = i + 1 < S.length ? S[i + 1].from : n;
+    if (a >= b) { z.pts = [P[src.indexOf(a % n)]]; return; }
+    const i0 = src.lastIndexOf(a), i1 = src.indexOf(b % n); z.pts = b % n ? P.slice(i0, i1 + 1) : [...P.slice(i0), P[i1]];
+  });
+  return {sides: S, bad: !n || crosses(ring) || crosses(P) || Math.abs(area(P)) < .5 || area(P) * area(ring) < 0};
+}
+const ringOf = sides => sides.flatMap(z => z.pts.slice(0, -1));
+const SETS = d => [...(d.type === 'free' ? [] : [['main', d.type === 'tote' && !d.p.lined ? 'Bag' : 'Outer'], ...(d.type === 'pouch' || d.p.lined ? [['lining', 'Lining']] : [])]), ...(d.type === 'free' || d.shapes.length ? [['own', 'Own pieces']] : [])];
+/* what is being fitted: {P: pieces, S: seams, ...extras drawn on top} */
+function fitModel(d, set) {
+  const P = [], S = [], M = {P, S, set, own: set === 'own'};
+  if (M.own) {
+    for (const s of d.shapes) {
+      const g = shapeSides(s), sym = !!s.mirror || !shapePiece(s).drawn;
+      for (let i = 0; i < Math.min(s.qty, 12); i++) {
+        const mir = s.pair && i % 2 === 1, sides = g.sides.map(z => ({...z, pts: z.pts.map(p => mir ? [-p[0], p[1]] : p)}));
+        P.push({id: `${s.id}/${i}`, shape: s.id, copy: i, name: s.name + (s.qty > 1 ? ' ' + (i + 1) : ''), fab: s.fab, sides, sym, bad: g.bad});
+      }
+    }
+    const at = new Map(); P.forEach((p, pi) => p.sides.forEach((z, si) => at.set(`${p.id}/${z.key}`, [pi, si])));
+    (d.seams || []).forEach((m, i) => { const f = L => L.map(([r, dir]) => at.has(r) && {pi: at.get(r)[0], si: at.get(r)[1], dir}).filter(Boolean); S.push({a: f(m.a), b: f(m.b), g: m.g, f: m.f, i, name: `Seam ${i + 1}`}); });
+  } else {
+    const {P: B, p} = build(d), q = B.find(q => q.fab === set && q.qty === 2 && !q.strip), L = seamline(q), c = q.c > 0;
+    const N = c ? ['top', 'right side', 'right corner, upper', 'right corner, lower', 'bottom', 'left corner, lower', 'left corner, upper', 'left side'] : ['top', 'right side', 'bottom', 'left side'];
+    for (const n of ['Front', 'Back']) P.push({id: n, name: n, fab: set, sym: true, sides: L.map((a, i) => ({key: N[i], name: N[i], pts: [a, L[(i + 1) % L.length]]}))});
+    const add = (name, a, b, x = {}) => S.push({a: [a], b: [b], name, i: S.length, ...x}), e = (pi, k, dir = 1) => ({pi, si: N.indexOf(k), dir});
+    if (d.type === 'pouch') add('Zip', e(0, 'top'), e(1, 'top'), {zip: set === 'main'});
+    add('Left side seam', e(0, 'left side'), e(1, 'left side')); add('Right side seam', e(0, 'right side'), e(1, 'right side')); add('Bottom seam', e(0, 'bottom'), e(1, 'bottom'));
+    if (c) for (const i of [0, 1]) for (const s of ['left', 'right']) add(`Boxed corner, ${P[i].name.toLowerCase()} ${s}`, e(i, `${s} corner, upper`), e(i, `${s} corner, lower`, -1));
+    M.open = d.type === 'tote' ? ['top'] : [];
+    const mid = q.w / 2, top = q.tsa;
+    if (d.type === 'tote' && set === 'main') M.handles = {at: Math.max(p.hw, p.w / 4), hl: p.hl, hw: p.hw, mid, top};
+    if (d.type === 'tote' && p.pocket && set === (p.lined ? 'lining' : 'main')) M.pocket = {x: mid - p.pw / 2, y: top + 8, w: p.pw, h: Math.min(p.ph, q.h - q.sa - top - 8.5), inside: p.lined};
+    if (d.type === 'pouch' && p.d) M.note = `The zip edge is ${r1(p.w + p.d)} cm long and the bottom is ${r1(p.w)} cm, because only the bottom corners are boxed. So the top is wider than the drawing of the finished pouch shows.`;
+    if (d.type === 'tote' && p.d) M.note = `The opening is ${r1(p.w + p.d)} cm wide when the bag lies flat and the bottom is ${r1(p.w)} cm, because only the bottom corners are boxed.`;
+    if (M.handles && p.hl < 2 * M.handles.at) M.warn = `The handles are ${r1(p.hl)} cm long, but their ends are ${r1(2 * M.handles.at)} cm apart. Make them longer.`;
+  }
+  P.forEach(p => { p.sgn = Math.sign(area(ringOf(p.sides))) || 1; p.sides.forEach(z => z.len = plen(z.pts)); p.area = Math.abs(area(ringOf(p.sides))); });
+  return M;
+}
+/* ---------- seams ---------- */
+const chainLen = (M, L) => L.reduce((t, e) => t + M.P[e.pi].sides[e.si].len, 0);
+const elts = m => [...m.a.map(e => [e, 1]), ...m.b.map(e => [e, -1])];
+/* Which pieces hang together, and which are turned over. In a shape with an inside and an outside,
+   turn x winding x direction is the same along one side of a seam and opposite on the other. */
+function parity(M) {
+  const up = M.P.map((_, i) => i), sg = M.P.map(() => 1), twist = [];
+  const find = i => { let s = 1; while (up[i] !== i) { s *= sg[i]; i = up[i]; } return [i, s]; };
+  for (const m of M.S) {
+    const E = elts(m); if (!E.length) continue;
+    const [e0, k0] = E[0], v0 = M.P[e0.pi].sgn * e0.dir * k0;
+    for (const [e, k] of E.slice(1)) {
+      const rel = v0 * M.P[e.pi].sgn * e.dir * k, [ra, sa] = find(e0.pi), [rb, sb] = find(e.pi);
+      if (ra === rb) { if (sa * sb !== rel) { twist.push(m); break; } } else { up[rb] = ra; sg[rb] = sa * sb * rel; }
+    }
+  }
+  return {find, twist};
+}
+/* put the edges of one piece in the order you meet them going round, starting after a gap */
+function inOrder(M, L) {
+  const out = [], seen = new Set();
+  for (const e of L) {
+    if (seen.has(e.pi)) continue; seen.add(e.pi);
+    const n = M.P[e.pi].sides.length, has = new Set(L.filter(x => x.pi === e.pi).map(x => x.si)), skip = i => M.P[e.pi].sides[i].len < .05 && !has.has(i);
+    const prev = i => { let j = (i + n - 1) % n; while (skip(j) && j !== i) j = (j + n - 1) % n; return j; };
+    let st = has.size === n ? e.si : [...has].find(i => !has.has(prev(i))) ?? e.si;
+    out.push(Array.from({length: n}, (_, i) => (st + i) % n).filter(i => has.has(i)).map(si => ({pi: e.pi, si})));
+  }
+  return out;                                     // one list per piece
+}
+/* corners that already lie on each other because of the seams so far */
+function corners(M) {
+  const up = new Map(), find = k => { while (up.has(k)) k = up.get(k); return k; };
+  const end = (e, last) => { const n = M.P[e.pi].sides.length, fwd = e.dir > 0; let i = fwd === last ? (e.si + 1) % n : e.si; while (i !== e.si && M.P[e.pi].sides[i].len < .05) i = (i + 1) % n; return e.pi + '.' + i; };
+  for (const m of M.S) {
+    if (!m.a.length || (!m.b.length && !m.f)) continue;
+    const near = (x, y) => { const p = find(x), q = find(y); if (p !== q) up.set(p, q); };
+    if (m.f) { near(end(m.a[0], false), end(m.a[0], true)); continue; }
+    const cut = E => { const T = chainLen(M, E) || 1; let c = 0; return [[0, end(E[0], false)], ...E.flatMap((e, i) => { c += M.P[e.pi].sides[e.si].len; return [[c / T, end(e, true)], ...(E[i + 1] ? [[c / T, end(E[i + 1], false)]] : [])]; })]; };
+    const A = cut(m.a), B = cut(m.b); for (const [t, x] of A) for (const [u, y] of B) if (Math.abs(t - u) < .01) near(x, y);
+  }
+  return (e, f) => find(end(e, true)) === find(end(f, false));        // does edge f start where edge e ends?
+}
+/* turn two taps into a seam: work out which end goes to which */
+function makeSeam(M, A, B) {
+  const par = parity(M), ga = inOrder(M, A), gb = inOrder(M, B), e0 = ga[0][0], v0 = M.P[e0.pi].sgn, known = new Map(), touch = corners(M);
+  const vec = (L, dir) => { const a = M.P[L[0].pi].sides, p = a[L[0].si].pts[0], q = a[L.at(-1).si].pts.at(-1), l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l < .05 ? [0, 0] : [(q[0] - p[0]) / l * dir, (q[1] - p[1]) / l * dir]; };
+  const lay = (gs, k) => {
+    const out = gs.map((L, gi) => {
+      const p = M.P[L[0].pi], [r, s] = par.find(L[0].pi); let turn = null, dir = null;
+      if (k === 1 && !gi) turn = 1;
+      else if (known.has(r)) turn = known.get(r) * s;
+      else if (p.shape === M.P[e0.pi].shape) turn = p.sgn === v0 ? -1 : 1;                    // two of the same piece lie face to face
+      else if (k === -1) { const u = vec(ga[0], 1), w = vec(L, 1), c = u[0] * w[0] + u[1] * w[1]; if (Math.abs(c) > .5) { dir = Math.sign(c); turn = dir * p.sgn * v0 * k; } }   // top to top, left to left
+      turn ??= 1; dir ??= turn * p.sgn * v0 * k; if (!known.has(r)) known.set(r, turn * s);
+      return (dir > 0 ? L : [...L].reverse()).map(e => ({...e, dir}));
+    });
+    // several pieces in a row: follow the corners that are already joined
+    const row = [], left = [...out];
+    let cur = left.find(g => !out.some(h => h !== g && touch(h.at(-1), g[0]))) || left[0];
+    while (cur) { row.push(cur); left.splice(left.indexOf(cur), 1); cur = left.find(g => touch(cur.at(-1), g[0])) || left[0]; }
+    return row.flat();
+  };
+  let a = lay(ga, 1), b = lay(gb, -1);
+  // all the way round: start where the corners of both sides meet best
+  const whole = (E, gs) => gs.length === 1 && E.length > 1 && E.length === M.P[E[0].pi].sides.filter((z, i) => z.len >= .05 || E.some(e => e.si === i)).length;
+  const best = (E, F) => { const at = L => { const T = chainLen(M, L) || 1; let c = 0; return L.map(e => (c += M.P[e.pi].sides[e.si].len) / T); }, f = at(F); return E.map((_, i) => [...E.slice(i), ...E.slice(0, i)]).map(R => { const r = at(R); return [f.reduce((t, x) => t + Math.min(...r.map(y => Math.abs(x - y))), 0) + r.reduce((t, x) => t + Math.min(...f.map(y => Math.abs(x - y))), 0), R]; }).reduce((m, x) => x[0] < m[0] - 1e-6 ? x : m)[1]; };
+  if (whole(a, ga)) a = best(a, b); else if (whole(b, gb)) b = best(b, a);
+  return {a, b};
+}
+const sideName = (M, L) => { const by = new Map(); L.forEach(e => by.set(e.pi, [...(by.get(e.pi) || []), e.si])); return [...by].map(([pi, s]) => { const p = M.P[pi]; return `${p.name} ${s.length > 1 && s.length === p.sides.filter(z => z.len > .05).length ? 'all round' : s.map(i => p.sides[i].name).join(' and ')}`; }).join(' + '); };
+const cm = v => `${r1(v)} cm`;
+function seamInfo(M, m) {
+  let a = chainLen(M, m.a), b = chainLen(M, m.b); if (m.f) a = b = a / 2;
+  const diff = Math.abs(a - b), long = Math.max(a, b), bad = Math.min(a, b) < .05 ? 'none' : m.g || diff <= .25 ? '' : diff <= long * .02 ? 'ease' : 'bad';
+  return {a, b, diff, bad};
+}
+function fitChecks(M) {
+  const out = [], add = (level, text, x = {}) => out.push({level, text, ...x}), par = parity(M), used = new Set();
+  M.S.forEach(m => elts(m).forEach(([e]) => used.add(e.pi + '.' + e.si)));
+  for (const p of M.P) if (p.bad && !p.copy) add('bad', `The outline of “${p.name}” crosses itself or is empty, so it cannot be fitted.`);
+  for (const m of M.S) {
+    const q = seamInfo(M, m), A = sideName(M, m.a), B = sideName(M, m.b), [L, K] = q.a >= q.b ? [A, B] : [B, A], hi = Math.max(q.a, q.b), lo = Math.min(q.a, q.b), at = {seam: m.i};
+    if (q.bad === 'none') add('bad', `${m.name}: one of its edges has no length now.`, at);
+    else if (q.bad === 'bad') add('bad', `${m.name}: ${L} is ${cm(q.diff)} longer than ${K} (${cm(hi)} and ${cm(lo)}). Change a size, or mark the seam as gathered.`, at);
+    else if (q.bad === 'ease') add('note', `${m.name}: ${L} is ${cm(q.diff)} longer than ${K}. That is little enough to ease in while you sew.`, at);
+    else if (m.g && q.diff > .25) add('note', `${m.name}: ${cm(hi)} is gathered into ${cm(lo)}.`, at);
+  }
+  for (const m of par.twist) add('bad', `${m.name} twists the shape, so it has no clear inside and outside. Try “Swap the ends”.`, {seam: m.i});
+  // pieces that only fit with their wrong side out
+  const comp = new Map(); M.P.forEach((p, i) => { const [r, s] = par.find(i); comp.set(r, [...(comp.get(r) || []), {p, s}]); });
+  for (const C of comp.values()) { const F = C.filter(x => !x.p.sym), plus = F.filter(x => x.s > 0), minus = F.filter(x => x.s < 0); if (plus.length && minus.length) (plus.length < minus.length ? plus : minus).forEach(({p}) => add('bad', `“${p.name}” only fits turned over, with its wrong side outside. Cut it mirrored: choose “Cut half of them mirrored”, or flip the piece.`)); }
+  if (M.warn) add('bad', M.warn);
+  const sewn = new Set(M.S.flatMap(m => elts(m).map(([e]) => e.pi))), loose = M.P.filter((p, i) => !sewn.has(i) && !p.bad);
+  if (loose.length && M.own) add('open', `Not sewn to anything yet: ${loose.map(p => p.name).join(', ')}.`);
+  const open = M.P.flatMap((p, pi) => sewn.has(pi) ? [p.sides.map((z, si) => ({z, si})).filter(({z, si}) => z.len > .05 && !used.has(pi + '.' + si))].filter(L => L.length).map(L => `${p.name} ${L.length === p.sides.length ? 'all round' : L.map(x => x.z.name).join(' and ')} (${cm(L.reduce((t, x) => t + x.z.len, 0))})`) : []);
+  if (open.length) add('open', `Edges that stay open: ${open.join(', ')}. ${M.own ? 'Right for an opening, otherwise a seam is missing.' : 'This is the bag opening.'}`);
+  if (M.note) add('note', M.note);
+  return out;
+}
+/* ---------- mesh ---------- */
+function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+function delaunay(P) {
+  const n = P.length, B = bbox(P), m = Math.max(B.w, B.h) * 50 + 10, Q = [...P.map((p, i) => [p[0] + Math.sin(i * 12.9898) * 1e-5, p[1] + Math.sin(i * 78.233) * 1e-5]), [B.x - m, B.y - m], [B.x + m, B.y - m], [B.x, B.y + m]];
+  const ring = t => { const [a, b, c] = t.map(i => Q[i]), ox = a[0], oy = a[1], bx = b[0] - ox, by = b[1] - oy, cx = c[0] - ox, cy = c[1] - oy, d = 2 * (bx * cy - by * cx) || 1e-12, u = bx * bx + by * by, v = cx * cx + cy * cy, x = (cy * u - by * v) / d, y = (bx * v - cx * u) / d; return {t, x: x + ox, y: y + oy, r: x * x + y * y}; };
+  let T = [ring([n, n + 1, n + 2])];
+  for (let i = 0; i < n; i++) {
+    const [x, y] = Q[i], keep = [], rim = new Map();
+    for (const c of T) {
+      if ((x - c.x) ** 2 + (y - c.y) ** 2 >= c.r) { keep.push(c); continue; }
+      for (let k = 0; k < 3; k++) { const a = c.t[k], b = c.t[(k + 1) % 3], id = a < b ? a * 65536 + b : b * 65536 + a; rim.has(id) ? rim.delete(id) : rim.set(id, [a, b]); }
+    }
+    for (const e of rim.values()) keep.push(ring([...e, i])); T = keep;
+  }
+  return T.map(c => c.t).filter(t => t.every(i => i < n));
+}
+/* matching places along both sides of a seam, as fractions [a, b]; every corner of either side gets one */
+function seamStops(M, m, H) {
+  if (m.f) { const n = 2 * Math.max(1, Math.round(chainLen(M, m.a) / H / 2)); return Array.from({length: n + 1}, (_, i) => [i / n, 1 - i / n]); }
+  const La = chainLen(M, m.a), Lb = chainLen(M, m.b), L = Math.max(La, Lb), br = (E, T) => { let c = 0; return E.slice(0, -1).map(e => (c += M.P[e.pi].sides[e.si].len) / T); };
+  const A = br(m.a, La), B = br(m.b, Lb), K = [[0, 0]], near = .4 * H / L;
+  while (A.length || B.length) {
+    const a = A[0] ?? 9, b = B[0] ?? 9;
+    if (Math.abs(a - b) < near) { K.push([a, b]); A.shift(); B.shift(); } else if (a < b) { K.push([a, a]); A.shift(); } else { K.push([b, b]); B.shift(); }
+  }
+  K.push([1, 1]);
+  return K.flatMap((q, i) => { if (!i) return [q]; const p = K[i - 1], n = Math.max(1, Math.round(Math.max((q[0] - p[0]) * La, (q[1] - p[1]) * Lb) / H)); return Array.from({length: n}, (_, j) => [p[0] + (q[0] - p[0]) * (j + 1) / n, p[1] + (q[1] - p[1]) * (j + 1) / n]); });
+}
+function fitMesh(M, goal = 850) {
+  const on = new Set(), S = M.S.filter(m => seamInfo(M, m).bad !== 'none' && elts(m).every(([e]) => !M.P[e.pi].bad));
+  S.forEach(m => elts(m).forEach(([e]) => on.add(e.pi)));
+  const use = [...on].sort((a, b) => a - b); if (!use.length) return null;
+  let H = Math.max(.35, Math.sqrt(use.reduce((t, i) => t + M.P[i].area, 0) * 1.16 / goal));
+  for (let tries = 0; ; tries++, H *= .65) { const R = meshAt(M, S, use, H); if (R.ok || tries === 3) return R; }
+}
+function meshAt(M, S, use, H) {
+  const stops = new Map(), fr = new Map(); let ok = true;            // edge -> fractions along it, in its own direction
+  for (const m of S) {
+    const K = seamStops(M, m, H); stops.set(m, K);
+    const put = (E, c) => { const T = chainLen(M, E); let at = 0; for (const e of E) { const l = M.P[e.pi].sides[e.si].len / T, a = at; at += l; if (l < 1e-9) continue; const f = []; K.forEach((q, k) => { const t = (q[c] - a) / l; if (t > -1e-6 && t < 1 + 1e-6) f.push([e.dir > 0 ? t : 1 - t, k]); }); f.sort((x, y) => x[0] - y[0]); fr.set(e.pi + '.' + e.si, f); } };
+    put(m.a, 0); if (!m.f) put(m.b, 1);
+  }
+  const fx = [], fy = [], piece = [], tris = [], cons = [], stitch = [], info = [], border = [];
+  const ids = new Map();                          // edge -> [[vertex, stop]]
+  for (const pi of use) {
+    const p = M.P[pi], base = fx.length, P = [], loops = [];
+    p.sides.forEach((z, si) => {
+      if (z.len < .05 && !fr.has(pi + '.' + si)) { loops.push(null); return; }
+      const n = Math.max(1, Math.round(z.len / H)), f = fr.get(pi + '.' + si) || Array.from({length: n + 1}, (_, i) => [i / n, null]);
+      loops.push(f.map(([t, k], i) => { if (i < f.length - 1) P.push(along(z.pts, t)); return [base + P.length - (i < f.length - 1 ? 1 : 0), k]; }));
+    });
+    const nb = P.length; loops.forEach((l, si) => { if (!l) return; l.at(-1)[0] = base + (l.at(-1)[0] - base) % nb; ids.set(pi + '.' + si, l); for (let i = 1; i < l.length; i++) border.push([l[i - 1][0], l[i][0], l[i][1] !== null ? 1 : 0]); });
+    const ring = P.slice(), B = bbox(ring); let row = 0;
+    for (let y = B.y + H * .5; y < B.y + B.h; y += H * .866, row++) for (let x = B.x + (row % 2 ? H * .5 : H * .25); x < B.x + B.w; x += H) if (inPoly(ring, x, y) && ring.every(b => Math.hypot(b[0] - x, b[1] - y) > H * .6)) P.push([x, y]);
+    let got = 0; const seen = new Map(), D = (i, j) => Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]);
+    const T = delaunay(P).filter(t => inPoly(ring, (P[t[0]][0] + P[t[1]][0] + P[t[2]][0]) / 3, (P[t[0]][1] + P[t[1]][1] + P[t[2]][1]) / 3));
+    for (let [a, b, c] of T) {
+      const ar = (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[c][0] - P[a][0]) * (P[b][1] - P[a][1]); if (Math.abs(ar) < 1e-3 * H * H) continue;
+      got += Math.abs(ar) / 2; if (ar < 0) [b, c] = [c, b]; tris.push([a + base, b + base, c + base]);
+      for (const [u, v, w] of [[a, b, c], [b, c, a], [c, a, b]]) { const id = Math.min(u, v) + '_' + Math.max(u, v); if (seen.has(id)) { const o = seen.get(id); cons.push([w + base, o + base, D(w, o), 1]); } else { seen.set(id, w); cons.push([u + base, v + base, D(u, v), 0]); } }
+    }
+    if (Math.abs(got - Math.abs(area(ring))) > .02 * p.area) ok = false;
+    info.push({pi, base, n: P.length, ring: nb}); P.forEach(q => { fx.push(q[0]); fy.push(q[1]); piece.push(pi); });
+  }
+  const lines = [];
+  for (const m of S) {
+    const K = stops.get(m), at = E => { const r = K.map(() => []); for (const e of E) for (const [v, k] of ids.get(e.pi + '.' + e.si) || []) if (!r[k].includes(v)) r[k].push(v); return r; };
+    const A = at(m.a), B = m.f ? [...A].reverse() : at(m.b); lines.push({m, A, B});
+    K.forEach((_, k) => { if (m.f && k > K.length / 2) return; for (const a of A[k]) for (const b of B[k]) if (a !== b) stitch.push([a, b]); });
+    if (m.g && !m.f) { // gathers: the longer edge gets the length it is pulled up to
+      const q = seamInfo(M, m), f = Math.min(q.a, q.b) / Math.max(q.a, q.b), set = new Set((q.a > q.b ? A : B).flat()); cons.forEach(c => { if (c[3] === 0 && set.has(c[0]) && set.has(c[1]) && border.some(b => b[2] && ((b[0] === c[0] && b[1] === c[1]) || (b[0] === c[1] && b[1] === c[0])))) { c[2] *= f; c[4] = 1; } });
+    }
+  }
+  return {M, H, ok, N: fx.length, fx, fy, piece, tris, cons, stitch, info, border, lines, S};
+}
+/* ---------- starting position ---------- */
+const V3 = {sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit: a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, mean: L => L.reduce((t, p) => [t[0] + p[0] / L.length, t[1] + p[1] / L.length, t[2] + p[2] / L.length], [0, 0, 0])};
+function lineFit(L) {                             // best line through points, and how far they stray from it
+  const c = V3.mean(L), far = L.reduce((b, p) => { const d = Math.hypot(...V3.sub(p, c)); return d > b[0] ? [d, p] : b; }, [0, L[0]]); let u = V3.unit(V3.sub(far[1], c));
+  for (let i = 0; i < 30; i++) { let s = [0, 0, 0]; for (const p of L) { const q = V3.sub(p, c); s = V3.add(s, q, V3.dot(q, u)); } if (Math.hypot(...s) < 1e-9) break; u = V3.unit(s); }
+  const off = Math.max(...L.map(p => { const q = V3.sub(p, c), k = V3.dot(q, u); return Math.hypot(...V3.add(q, u, -k)); }));
+  return {c, u, straight: off < .07 * (far[0] || 1)};
+}
+function bestTurn(A, B) {                         // rotation that lays points A on points B (Horn)
+  const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; A.forEach((a, i) => { for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) S[r][c] += a[r] * B[i][c]; });
+  const [[a, b, c], [d, e, f], [g, h, i]] = S, N = [[a + e + i, f - h, g - c, b - d], [f - h, a - e - i, b + d, c + g], [g - c, b + d, e - a - i, f + h], [b - d, c + g, f + h, i - a - e]], Q = [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => +(r === c)));
+  for (let s = 0; s < 40; s++) for (let p = 0; p < 3; p++) for (let q = p + 1; q < 4; q++) {
+    if (Math.abs(N[p][q]) < 1e-12) continue;
+    const th = (N[q][q] - N[p][p]) / 2 / N[p][q], t = (Math.sign(th) || 1) / (Math.abs(th) + Math.hypot(th, 1)), co = 1 / Math.hypot(t, 1), si = t * co;
+    for (let k = 0; k < 4; k++) { const x = N[k][p], y = N[k][q]; N[k][p] = co * x - si * y; N[k][q] = si * x + co * y; }
+    for (let k = 0; k < 4; k++) { const x = N[p][k], y = N[q][k]; N[p][k] = co * x - si * y; N[q][k] = si * x + co * y; const u = Q[k][p], v = Q[k][q]; Q[k][p] = co * u - si * v; Q[k][q] = si * u + co * v; }
+  }
+  let m = 0; for (let k = 1; k < 4; k++) if (N[k][k] > N[m][m]) m = k;
+  const [w, x, y, z] = Q.map(r => r[m]);
+  return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]];
+}
+const mul = (R, p) => [V3.dot(R[0], p), V3.dot(R[1], p), V3.dot(R[2], p)];
+function normalsOf(G, X, from = 0, to = G.N) {
+  const n = Array.from({length: G.N}, () => [0, 0, 0]);
+  for (const t of G.tris) { if (t[0] < from || t[0] >= to) continue; const c = V3.x(V3.sub(X[t[1]], X[t[0]]), V3.sub(X[t[2]], X[t[0]])); for (const i of t) { n[i][0] += c[0]; n[i][1] += c[1]; n[i][2] += c[2]; } }
+  return n.map(V3.unit);
+}
+/* Put the pieces roughly where they belong, one after another, each fitted to the ones already placed. */
+function fitPlace(G) {
+  const {M, H} = G, par = parity(M), X = Array(G.N), L = Array(G.N), of = new Map(G.info.map(q => [q.pi, q])), link = new Map(G.info.map(q => [q.pi, []])), idx = q => Array.from({length: q.n}, (_, i) => q.base + i), rolled = new Set();
+  const comps = new Map(); G.info.forEach(q => { const r = par.find(q.pi)[0]; comps.set(r, [...(comps.get(r) || []), q]); });
+  for (const C of comps.values()) { const plus = C.reduce((t, q) => t + par.find(q.pi)[1] * M.P[q.pi].area * (M.P[q.pi].sym ? .001 : 1), 0); C.forEach(q => q.turn = par.find(q.pi)[1] * (plus < 0 ? -1 : 1)); }
+  for (const q of G.info) { const c = bbox(idx(q).map(i => [G.fx[i], G.fy[i]])); idx(q).forEach(i => L[i] = [q.turn * (G.fx[i] - c.x - c.w / 2), c.y + c.h / 2 - G.fy[i], 0]); }
+  // winding: outside is where the normal points
+  for (const t of G.tris) { const a = L[t[0]], b = L[t[1]], c = L[t[2]]; if ((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) < 0) [t[1], t[2]] = [t[2], t[1]]; }
+  const far = new Map();
+  for (const [a, b] of G.stitch) { const p = G.piece[a], q = G.piece[b]; if (p === q) { const d = V3.sub(L[b], L[a]), l = Math.hypot(...d); if (l > (far.get(p)?.l || 0)) far.set(p, {l, d}); } else { link.get(p).push([a, b]); link.get(q).push([b, a]); } }
+  const flat = L.map(p => p);
+  for (const [pi, {l, d}] of far) {               // edges of one piece sewn to each other: roll it into a tube
+    const q = of.get(pi), e1 = V3.unit(d), e2 = [-e1[1], e1[0], 0], s = idx(q).map(i => V3.dot(L[i], e1)), lo = Math.min(...s), hi = Math.max(...s); if (l < .6 * (hi - lo)) continue;
+    const R = l / 2 / Math.PI; rolled.add(pi);
+    idx(q).forEach((i, k) => { const t = (s[k] - (lo + hi) / 2) / R, h = V3.dot(L[i], e2); L[i] = V3.add([e1[0] * R * Math.sin(t) + e2[0] * h, e1[1] * R * Math.sin(t) + e2[1] * h, 0], [0, 0, R * Math.cos(t) - R]); });
+  }
+  let shift = 0; const roots = [];
+  for (const C of [...comps.values()].sort((a, b) => b.length - a.length)) {
+    const todo = new Set(C.map(q => q.pi)), done = new Set(), big = C.reduce((b, q) => M.P[q.pi].area > M.P[b.pi].area * 1.01 ? q : b);
+    idx(big).forEach(i => X[i] = L[i]); todo.delete(big.pi); done.add(big.pi);
+    while (todo.size) {
+      let best = null, n = 0; for (const pi of todo) { const k = link.get(pi).filter(([, b]) => done.has(G.piece[b])).length; if (k > n) { n = k; best = pi; } }
+      const q = of.get(best), E = link.get(best).filter(([, b]) => done.has(G.piece[b])), I = idx(q), nb = new Set(E.map(([, b]) => G.piece[b])), T = E.map(([, b]) => X[b]), sf = lineFit(E.map(([a]) => flat[a])), tf = lineFit(T);
+      const mid = V3.mean([...nb].flatMap(p => idx(of.get(p)).map(i => X[i])));
+      if (sf.straight) {                          // a straight edge follows the others; the rest of the piece folds back
+        let v = [-sf.u[1], sf.u[0], 0]; if (V3.dot(V3.sub(V3.mean(I.map(i => flat[i])), sf.c), v) < 0) v = v.map(k => -k);
+        const nrm = normalsOf({...G, tris: G.tris.filter(t => done.has(G.piece[t[0]]))}, X), onTube = [...nb].every(p => rolled.has(p)) && rolled.has(best);
+        const K = E.map(([a, b]) => ({s: V3.dot(V3.sub(flat[a], sf.c), sf.u), p: X[b], n: nrm[b]})).sort((a, b) => a.s - b.s).filter((k, i, A) => !i || k.s - A[i - 1].s > H * .05);
+        I.forEach(i => {
+          const r = V3.sub(flat[i], sf.c), s = V3.dot(r, sf.u), h = V3.dot(r, v); let j = K.findIndex(k => k.s > s); if (j < 1) j = j < 0 ? K.length - 1 : 1; const a = K[Math.max(0, j - 1)], b = K[j] || a, t = b.s > a.s ? (s - a.s) / (b.s - a.s) : 0;
+          const p = V3.add(a.p, V3.sub(b.p, a.p), t), tt = Math.max(0, Math.min(1, t)), nn = V3.unit(V3.add(a.n, V3.sub(b.n, a.n), tt)); let w = nn.map(k => -k);
+          if (onTube) { w = V3.unit(V3.x(V3.sub(b.p, a.p), nn)); if (V3.dot(w, V3.sub(p, mid)) < 0) w = w.map(k => -k); }
+          X[i] = V3.add(p, w, h);
+        });
+      } else if (tf.straight) {                   // for example a base under two pieces that still lie flat on each other
+        let n = V3.sub(tf.c, mid); n = V3.add(n, tf.u, -V3.dot(n, tf.u)); n = Math.hypot(...n) < 1e-6 ? V3.unit(V3.x(tf.u, [.3, .5, .8])) : V3.unit(n);
+        const c0 = V3.mean(E.map(([a]) => L[a])); let c = [0, 0, 0]; E.forEach(([a, b]) => c = V3.add(c, V3.sub(L[a], c0), V3.dot(V3.sub(X[b], tf.c), tf.u))); const a1 = Math.hypot(c[0], c[1]) < 1e-6 ? [1, 0, 0] : V3.unit([c[0], c[1], 0]), a2 = [-a1[1], a1[0], 0], w = V3.x(n, tf.u);
+        I.forEach(i => { const r = V3.sub(L[i], c0); X[i] = V3.add(V3.add(V3.add(tf.c, tf.u, V3.dot(r, a1)), w, V3.dot(r, a2)), n, r[2] + H * .5); });
+      } else {
+        const c0 = V3.mean(E.map(([a]) => L[a])), R = bestTurn(E.map(([a]) => V3.sub(L[a], c0)), T.map(t => V3.sub(t, tf.c)));
+        I.forEach(i => X[i] = V3.add(mul(R, V3.add(V3.sub(L[i], c0), [0, 0, 1], rolled.has(best) ? 0 : H * .8)), tf.c));
+      }
+      todo.delete(best); done.add(best);
+    }
+    // the opening goes up
+    const all = C.flatMap(idx), c = V3.mean(all.map(i => X[i])), openV = G.border.filter(b => !b[2] && done.has(G.piece[b[0]])).map(b => X[b[0]]);
+    const ext = Math.max(...all.map(i => Math.hypot(...V3.sub(X[i], c)))); let up = openV.length ? V3.sub(V3.mean(openV), c) : [0, 1, 0]; if (Math.hypot(...up) < .2 * ext) up = [0, 1, 0]; up = V3.unit(up);
+    if (up[1] < .9) { const ax = Math.abs(up[1]) > .999 ? [1, 0, 0] : V3.unit(V3.x(up, [0, 1, 0])), an = Math.acos(Math.max(-1, Math.min(1, up[1]))), co = Math.cos(an), si = Math.sin(an); all.forEach(i => { const p = V3.sub(X[i], c); X[i] = V3.add(V3.add(V3.add(p.map(k => k * co), V3.x(ax, p), si), ax, V3.dot(ax, p) * (1 - co)), c); }); }
+    const xs = all.map(i => X[i][0]), lo = Math.min(...xs), hi = Math.max(...xs), dx = roots.length ? shift - lo : 0; all.forEach(i => X[i] = [X[i][0] + dx, X[i][1], X[i][2]]); shift = hi + dx + ext * .5;
+    roots.push({verts: all, open: openV.length > 2, names: C.map(q => M.P[q.pi].name)});
+  }
+  G.parts = roots; return X;
+}
+/* ---------- cloth ---------- */
+/* air that holds the shape open. An open bag gets a puff to unfold and then none, or its sides would blow out round. */
+const PUFF = {closed: [.002, .0006, .0002], open: [.0004, .00005, 0]};
+const CLOTHFEEL = {light: [1, .03], cotton: [1, .1], linen: [1, .14], canvas: [1, .28], denim: [1, .3], knit: [.45, .04], vinyl: [1, .4]};   // pull, bend
+function clothSim(G, X, feel) {
+  const n = G.N, x = new Float64Array(n * 3), v = new Float64Array(n * 3), old = new Float64Array(n * 3); X.forEach((p, i) => x.set(p, i * 3));
+  const C = G.cons, ca = Int32Array.from(C, c => c[0] * 3), cb = Int32Array.from(C, c => c[1] * 3), cr = Float64Array.from(C, c => c[2]), ck = Float64Array.from(C, c => { const f = feel(G.M.P[G.piece[c[0]]].fab); return (c[3] ? f[1] : f[0]) / 2; }), flex = Uint8Array.from(C, c => c[3]);
+  const st = Int32Array.from(G.stitch.flat(), i => i * 3), tr = Int32Array.from(G.tris.flat(), i => i * 3), total = 300, open = new Uint8Array(n); let s = 0;
+  G.parts.forEach(q => { if (q.open) q.verts.forEach(i => open[i] = 1); });
+  const step = () => {
+    const ph = s < total * .3 ? 0 : s < total * .7 ? 1 : 2, po = PUFF.open[ph] / G.H, pc = PUFF.closed[ph] / G.H, sk = Math.min(1, .03 + s / (total * .3)) / 2;
+    const ease = s < total * .7 ? .9 : .25;       // stiff cloth gives in at the seams once the shape stands
+    old.set(x);
+    for (let t = 0; t < tr.length; t += 3) {
+      const pr = open[tr[t] / 3] ? po : pc, a = tr[t], b = tr[t + 1], c = tr[t + 2], ux = x[b] - x[a], uy = x[b + 1] - x[a + 1], uz = x[b + 2] - x[a + 2], wx = x[c] - x[a], wy = x[c + 1] - x[a + 1], wz = x[c + 2] - x[a + 2], nx = (uy * wz - uz * wy) * pr, ny = (uz * wx - ux * wz) * pr, nz = (ux * wy - uy * wx) * pr;
+      v[a] += nx; v[a + 1] += ny; v[a + 2] += nz; v[b] += nx; v[b + 1] += ny; v[b + 2] += nz; v[c] += nx; v[c + 1] += ny; v[c + 2] += nz;
+    }
+    for (let i = 0; i < x.length; i++) x[i] += v[i];
+    for (let it = 0; it < 12; it++) {
+      for (let c = 0; c < ca.length; c++) { const a = ca[c], b = cb[c], dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-9, f = (d - cr[c]) / d * ck[c] * (flex[c] ? ease : .9); x[a] += dx * f; x[a + 1] += dy * f; x[a + 2] += dz * f; x[b] -= dx * f; x[b + 1] -= dy * f; x[b + 2] -= dz * f; }
+      for (let c = 0; c < st.length; c += 2) for (let k = 0; k < 3; k++) { const a = st[c] + k, b = st[c + 1] + k, m = (x[b] - x[a]) * sk; x[a] += m; x[b] -= m; }
+    }
+    for (let i = 0; i < x.length; i++) v[i] = (x[i] - old[i]) * .9;
+    s++;
+  };
+  return {x, step, get done() { return s >= total; }, get part() { return s / total; }};
+}
+function fitResult(G, x) {
+  const pull = new Float64Array(G.N), room = new Float64Array(G.N), cnt = new Float64Array(G.N), d = (a, b) => Math.hypot(x[a * 3] - x[b * 3], x[a * 3 + 1] - x[b * 3 + 1], x[a * 3 + 2] - x[b * 3 + 2]);
+  let soft = new Set(G.lines.filter(l => l.m.g).flatMap(l => [...l.A, ...l.B].flat()));   // gathers are full on purpose
+  for (let r = 0; r < 4 && soft.size; r++) { const more = new Set(soft); for (const c of G.cons) { if (soft.has(c[0])) more.add(c[1]); if (soft.has(c[1])) more.add(c[0]); } soft = more; }
+  for (const c of G.cons) { if (c[3] || c[4] || soft.has(c[0]) || soft.has(c[1])) continue; const e = d(c[0], c[1]) / c[2] - 1; for (const i of [c[0], c[1]]) { if (e > 0) pull[i] += e; else room[i] -= e; cnt[i]++; } }
+  for (let i = 0; i < G.N; i++) { pull[i] /= cnt[i] || 1; room[i] /= cnt[i] || 1; }
+  const gap = G.stitch.reduce((m, [a, b]) => Math.max(m, d(a, b)), 0);
+  const parts = G.parts.map(q => { const s = [0, 1, 2].map(k => { let lo = 1e9, hi = -1e9; for (const i of q.verts) { lo = Math.min(lo, x[i * 3 + k]); hi = Math.max(hi, x[i * 3 + k]); } return hi - lo; }); return {names: q.names, w: s[0], h: s[1], d: s[2]}; });
+  const spots = (A, lim) => { const by = new Map(); for (let i = 0; i < G.N; i++) if (A[i] > lim) by.set(G.piece[i], (by.get(G.piece[i]) || 0) + 1); return [...by].filter(([pi, n]) => n >= 4 && n > .01 * G.info.find(q => q.pi === pi).n).map(([pi]) => G.M.P[pi].name); };
+  return {pull, room, gap, parts, tight: spots(pull, TIGHT), loose: spots(room, TIGHT)};
+}
+const TIGHT = .035;                               // 3.5% longer or shorter than it was cut
+/* stored seams: keep only what still points at an edge, each edge in one seam */
+function normSeams(seams, shapes) {
+  const ok = new Set(shapes.flatMap(s => { const K = [...sideKeys(s)]; return Array.from({length: Math.min(12, s.qty)}, (_, i) => K.map(k => `${s.id}/${i}/${k}`)).flat(); })), used = new Set();
+  return (Array.isArray(seams) ? seams : []).slice(0, 200).flatMap(m => {
+    const side = L => (Array.isArray(L) ? L : []).map(e => [String(e?.[0]), e?.[1] === -1 ? -1 : 1]), a = side(m?.a), b = m?.f ? [] : side(m?.b), all = [...a, ...b].map(e => e[0]);
+    if (!a.length || (m.f ? a.length > 1 : !b.length) || new Set(all).size < all.length || all.some(r => !ok.has(r) || used.has(r))) return [];
+    all.forEach(r => used.add(r)); return [{a, b, g: !!m.g, f: !!m.f}];
+  });
+}
+
 /* Sewing bench: wiki, stitch chooser and design studio */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -1256,7 +1658,7 @@ function normDesign(d) {
   const c = (x, k, w, col) => ({cloth: CLOTH.some(c => c.id === x?.cloth) ? x.cloth : k, width: Math.min(400, Math.max(20, +x?.width || w)), color: /^#[0-9a-f]{6}$/i.test(x?.color) ? x.color : col});
   const shapes = normShapes(d);
   return {...d, type: T, name: cleanTitle(String(d.name || 'Design')) || 'Design', p, main: c(d.main, 'canvas', 140, '#c9572f'), lining: c(d.lining, 'cotton', 110, '#f2c230'),
-    shapes, extra: [], links: normLinks(d.links, T, p, shapes),
+    shapes, extra: [], links: normLinks(d.links, T, p, shapes), seams: normSeams(d.seams, shapes),
     notes: String(d.notes || ''), versions: Array.isArray(d.versions) ? d.versions : [], done: Array.isArray(d.done) ? d.done.map(String) : []};
 }
 function newDesign(type, name) {
@@ -1328,8 +1730,8 @@ function designView(id) {
   const d = getDesign(id);
   if (!d) return designsView();
   const back = linksTo(d), en = UI.editing === d.id;
-  return `<div class="studio"><div class="head"><input id="dname" class="title" value="${esc(d.name)}" aria-label="Design name" maxlength="90"><div class="acts"><button class="pri" data-act="sew">Start sewing</button><button data-act="undo" ${UI.undo[d.id]?.length ? '' : 'disabled'}>Undo</button><button data-act="print">Print pattern</button><button data-act="copyd">Duplicate</button><button data-act="deld">Delete</button></div></div>
-    <div class="work"><form class="ctl" id="ctl" aria-label="Sizes and fabric">${controls(d)}</form><div class="out"><div id="top2">${d.type === 'free' ? board(d) : ''}<div id="pics">${pictures(d)}</div>${d.type === 'free' ? '' : board(d)}</div>
+  return `<div class="studio"><div class="head"><input id="dname" class="title" value="${esc(d.name)}" aria-label="Design name" maxlength="90"><div class="acts"><button class="pri" data-act="sew">Start sewing</button><button data-act="fitgo">Test fit</button><button data-act="undo" ${UI.undo[d.id]?.length ? '' : 'disabled'}>Undo</button><button data-act="print">Print pattern</button><button data-act="copyd">Duplicate</button><button data-act="deld">Delete</button></div></div>
+    <div class="work"><form class="ctl" id="ctl" aria-label="Sizes and fabric">${controls(d)}</form><div class="out"><div id="top2">${d.type === 'free' ? board(d) : ''}<div id="pics">${pictures(d)}</div>${d.type === 'free' ? '' : board(d)}${fitSection(d)}</div>
       <section><h2>Cut list</h2><div id="cuts">${cuts(d)}</div></section>
       <section><h2>Steps</h2><div id="steps">${stepList(d)}</div></section>
       <section><h2>Versions</h2><div class="row"><input id="vname" placeholder="Name, for example: wider bottom" aria-label="Version name" maxlength="60"><button data-act="savever">Save version</button></div><div id="vers">${versionsHTML(d)}</div></section>
@@ -1341,13 +1743,13 @@ function designsView() {
   return `<div class="gal"><h1>Designs</h1><div class="newd"><span>Start a new one:</span>${Object.entries(TYPES).map(([k, t]) => `<button data-act="newd" data-id="${k}">${t.name}</button>`).join('')}</div>
     <div class="cards">${D.map(d => { const n = steps(d), k = n.filter(s => d.done.includes(s.t)).length; return `<a href="#design-${esc(d.id)}">${finished(d) || matSVG(d, 'main')?.svg || ''}<b>${esc(d.name)}</b><small>${TYPES[d.type].name}${k ? `, ${k} of ${n.length} steps done` : ''}</small></a>`; }).join('') || '<p class="muted">No designs yet.</p>'}</div></div>`;
 }
-const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, shapes: d.shapes, links: d.links}));
+const snap = d => JSON.parse(JSON.stringify({p: d.p, main: d.main, lining: d.lining, shapes: d.shapes, links: d.links, seams: d.seams || []}));
 function change(d, fn, redraw) {
   const u = UI.undo[d.id] ??= [], now = Date.now();
   if (redraw || now - (UI.lastChange || 0) > 700) { u.push(snap(d)); if (u.length > 50) u.shift(); }
   UI.lastChange = now; fn(d); Object.assign(d, normDesign(d)); saveDesign(d);
   if (redraw) return render();
-  $('#pics').innerHTML = pictures(d); $('#cuts').innerHTML = cuts(d); $('#steps').innerHTML = stepList(d); $('[data-act=undo]').disabled = false;
+  $('#pics').innerHTML = pictures(d); $('#cuts').innerHTML = cuts(d); $('#steps').innerHTML = stepList(d); $('[data-act=undo]').disabled = false; fitChanged(d);
   $$('[data-ref]').forEach(x => { if (x !== document.activeElement && x.tagName === 'INPUT') { const v = snap1(getParam(d, x.dataset.ref)); if (x.type === 'range' && Math.abs(v) > +x.max) x.max = Math.ceil(Math.abs(v) / 10) * 10; x.value = v; } });
 }
 
@@ -1463,7 +1865,7 @@ function render() {
   if (!same && innerWidth < 800 && (r.v === 'page' || r.v === 'job' || r.v === 'stitch')) $('#app main')?.scrollIntoView();
   shown = location.hash;
   if (UI.focus) { const e = $(UI.focus); UI.focus = null; if (e) { e.focus(); e.select?.(); if (e.id === 'body') e.setSelectionRange(e.value.length, e.value.length); } }
-  grow(); badge();
+  grow(); badge(); fitMount();
 }
 const grow = () => $$('textarea.wikitext').forEach(t => { const y = scrollY; t.style.height = 'auto'; t.style.height = Math.max(260, t.scrollHeight + 4) + 'px'; scrollTo(0, y); });
 const curPage = () => { const r = route(); return getPage(r.v === 'page' ? r.id : 'start'); }, curDesign = () => getDesign(route().id);
@@ -1493,7 +1895,7 @@ const A = {
   copyd: () => { flush(); const d = curDesign(), n = {...JSON.parse(JSON.stringify(d)), id: uid(), name: freeTitle(d.name + ' copy'), done: [], created: Date.now()}; saveDesign(n); go('design-' + n.id); toast('This is the copy. The original is unchanged.'); },
   deld: () => { flush(); const d = curDesign(); Store.del('design:' + d.id); go('designs'); toast(`Deleted “${d.name}”.`, () => { Store.set('design:' + d.id, d); go('design-' + d.id); }); },
   savever: () => { const d = curDesign(); d.versions.push({at: Date.now(), label: $('#vname').value.trim() || `Version ${d.versions.length + 1}`, snap: snap(d)}); saveDesign(d); userEdit(); $('#vname').value = ''; $('#vers').innerHTML = versionsHTML(d); toast('Version saved.'); },
-  restore: b => { const d = curDesign(), v = d.versions[b.dataset.id]; change(d, d => Object.assign(d, {shapes: [], links: [], extra: []}, JSON.parse(JSON.stringify(v.snap))), true); toast(`Back to “${v.label}”.`, () => A.undo()); },
+  restore: b => { const d = curDesign(), v = d.versions[b.dataset.id]; change(d, d => Object.assign(d, {shapes: [], links: [], seams: [], extra: []}, JSON.parse(JSON.stringify(v.snap))), true); toast(`Back to “${v.label}”.`, () => A.undo()); },
   delver: b => { const d = curDesign(), i = +b.dataset.id, v = d.versions.splice(i, 1)[0]; saveDesign(d); $('#vers').innerHTML = versionsHTML(d); toast('Version deleted.', () => { d.versions.splice(i, 0, v); saveDesign(d); render(); }); },
   sew: () => { flush(); UI.editing = null; sewAlong(curDesign()); },
   print: () => printDialog(curDesign()),
@@ -1551,7 +1953,7 @@ document.addEventListener('change', e => {
   if (t.dataset.pname) { const q = parOf(d, t.dataset.pname), n = t.value.trim(); if (n) q.name = n; t.value = q.name; saveDesign(d); return userEdit(); }
   if (t.id === 'dsnap') { UI.snap = +t.value; return; }
   if (t.id === 'dzoom') { UI.zoom = UI.draw.zoom = +t.value; return redrawBoard(); }
-  if (t.dataset.s) { const id = t.closest('[data-shape]').dataset.shape, k = t.dataset.s, v = k === 'pair' ? t.checked : k === 'add' ? t.value === '1' : k === 'qty' || k === 'sa' ? +t.value : t.value; UI.shape = id; change(d, d => { d.shapes.find(s => s.id === id)[k] = v; }, true); return userEdit(); }
+  if (t.dataset.s) { const id = t.closest('[data-shape]').dataset.shape, k = t.dataset.s, v = k === 'pair' ? t.checked : k === 'add' ? t.value === '1' : k === 'qty' || k === 'sa' ? +t.value : t.value; UI.shape = id; const n = d.seams.length; change(d, d => { d.shapes.find(s => s.id === id)[k] = v; }, true); if (d.seams.length < n) toast('Seams of the pieces you took away were removed.', () => A.undo()); return userEdit(); }
   if (t.dataset.fab && t.type === 'number') { change(d, d => d[t.dataset.fab][t.dataset.k] = +t.value); t.value = d[t.dataset.fab][t.dataset.k]; return userEdit(); }
 });
 document.addEventListener('paste', e => { if (e.target.id !== 'body') return; const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); addPhoto(f, e.target); } });
@@ -1632,13 +2034,13 @@ function shapeControls(d) {
 }
 /* ---------- actions ---------- */
 const stopDraw = () => { UI.draw = null; UI.sel = null; UI.hot = null; UI.view = null; };
-const editShape = (fn, msg) => { const d = curDesign(), s = curShape(d), had = d.links.length; let ok = true; change(d, d => { const i = d.shapes.findIndex(z => z.id === s.id), n = fn(s, d); if (n === null) ok = false; else if (n) d.shapes[i] = n; }, true); const lost = curDesign().links.length < had; if (!ok) toast('That does not work for this shape.'); else if (msg || lost) toast((msg || '') + (lost ? ' Some links of this piece were removed.' : ''), () => A.undo()); };
+const editShape = (fn, msg) => { const d = curDesign(), s = curShape(d), had = d.links.length, sm = d.seams.length; let ok = true; change(d, d => { const i = d.shapes.findIndex(z => z.id === s.id), n = fn(s, d); if (n === null) ok = false; else if (n) d.shapes[i] = n; }, true); const lost = [curDesign().links.length < had && 'links', curDesign().seams.length < sm && 'seams'].filter(Boolean).join(' and '); if (!ok) toast('That does not work for this shape.'); else if (msg || lost) toast((msg || '') + (lost ? ` Some ${lost} of this piece were removed.` : ''), () => A.undo()); };
 const freeName = (d, n) => { let x = n, i = 2; while (d.shapes.some(s => s.name === x)) x = `${n} ${i++}`; return x; };
 const addShape = s => { change(curDesign(), d => { d.shapes.push(s); UI.shape = s.id; }, true); userEdit(); };
 const newPar = (s, k, v, name) => { let i = 0; while (s.par['q' + i]) i++; s.par['q' + i] = {k, v: r2(v), name}; return 'q' + i; };
 const letter = s => { let i = 0; while (s.pts.some(p => p.l === LET(i))) i++; return LET(i); };
 Object.assign(A, {
-  dstart: () => { stopDraw(); UI.draw = {mirror: UI.lastMirror || '', pts: [], zoom: UI.zoom || 60}; render(); $('.board')?.scrollIntoView({block: 'nearest'}); },
+  dstart: () => { stopDraw(); UI.draw = {mirror: UI.lastMirror || '', pts: [], zoom: UI.zoom || 60}; render(); $('.board:not(.fit)')?.scrollIntoView({block: 'nearest'}); },
   dcancel: () => { stopDraw(); render(); },
   dback: () => { UI.draw.pts.pop(); UI.draw.hover = null; redrawBoard(); },
   dmirror: b => { const D = UI.draw; D.mirror = UI.lastMirror = b.dataset.id; if (D.pts.length) toast('Started again with the new mirror setting.'); D.pts = []; redrawBoard(); },
@@ -1656,7 +2058,7 @@ Object.assign(A, {
     addShape(s);
   },
   pickshape: b => { stopDraw(); UI.shape = b.dataset.id; redrawBoard(); },
-  smirror: b => { UI.sel = null; if (curShape(curDesign()).mirror !== b.dataset.id) editShape(s => setMirror(s, b.dataset.id), 'Mirror changed. The sliders were made again.'); },
+  smirror: b => { UI.sel = null; if (curShape(curDesign()).mirror !== b.dataset.id) editShape((s, d) => { const n = setMirror(s, b.dataset.id); if (n) d.seams = d.seams.filter(m => ![...m.a, ...m.b].some(e => e[0].startsWith(s.id + '/'))); return n; }, 'Mirror changed. The sliders were made again.'); },
   flip: b => { UI.sel = null; editShape(s => flipShape(s, b.dataset.id), 'Flipped.'); },
   dupshape: () => { const d = curDesign(), s = JSON.parse(JSON.stringify(curShape(d))); s.id = uid(); s.name = freeName(d, s.name); stopDraw(); addShape(s); },
   delshape: () => { stopDraw(); const n = curShape(curDesign()).name; editShape((s, d) => { d.shapes = d.shapes.filter(z => z.id !== s.id); }, `Deleted “${n}”.`); },
@@ -1698,7 +2100,7 @@ Object.assign(A, {
 });
 /* ---------- pointer ---------- */
 const redrawBoard = () => {
-  const b = $('.board'); if (!b) return;
+  const b = $('.board:not(.fit)'); if (!b) return;
   if (ptr) {                                      // keep the canvas itself while a finger is on it, or the browser drops the touch
     const n = document.createElement('div'); n.innerHTML = board(curDesign());
     const a = $('#canvas'), c = n.querySelector('#canvas'); a.setAttribute('viewBox', c.getAttribute('viewBox')); a.innerHTML = c.innerHTML;
@@ -1769,6 +2171,205 @@ document.addEventListener('pointerup', ptrEnd); document.addEventListener('point
 document.addEventListener('focusin', e => { const r = e.target.dataset?.ref || e.target.dataset?.pname; if (r?.startsWith('q:') && !UI.draw) hotRef(r); });
 function hotRef(ref) { const [sid, id] = ref.slice(2).split('.'); if (UI.hot === id && UI.shape === sid) return; UI.shape = sid; UI.hot = id; UI.sel = null; redrawBoard(); }
 
+/* Test fit on the page: the flat pieces with their seams, and the 3D view */
+const SEAMC = ['#ffd23f', '#ff8fc4', '#7fd4ff', '#ffa04d', '#c8f26b', '#d3a6ff', '#ffffff', '#3fe0c5'];
+const seamCol = i => SEAMC[i % SEAMC.length];
+const F0 = () => ({set: null, on: false, a: [], b: [], side: 'a', sel: null, spots: false});
+const Fit = {c: null, gl: null, run: 0, yaw: -.55, pitch: .38, zoom: 1, res: null};
+const fitState = d => { if (UI.fitFor !== d.id) { UI.fitFor = d.id; UI.fit = F0(); Fit.stop?.(); } const S = SETS(d).map(s => s[0]); if (!S.includes(UI.fit.set)) UI.fit = {...F0(), set: S[0]}; return UI.fit; };
+/* pieces side by side, for the flat view and for the start of the animation */
+function fitFlat(M) {
+  const B = M.P.map(p => bbox(ringOf(p.sides))), gap = Math.max(3, Math.max(0, ...B.map(b => Math.max(b.w, b.h))) * .14), W = Math.max(...B.map(b => b.w), Math.sqrt(B.reduce((t, b) => t + (b.w + gap) * (b.h + gap), 0) * 1.9)), at = [];
+  let x = 0, y = 0, row = 0, right = 0;
+  B.forEach(b => { if (x && x + b.w > W + .01) { x = 0; y += row + gap; row = 0; } at.push([x - b.x, y - b.y]); x += b.w + gap; row = Math.max(row, b.h); right = Math.max(right, x - gap); });
+  return {at, w: right, h: y + row, gap};
+}
+const inSeam = (M, pi, si) => M.S.find(m => elts(m).some(([e]) => e.pi === pi && e.si === si));
+function flatSVG(d, M) {
+  const U = UI.fit, L = fitFlat(M), pad = L.gap * .7, w = L.w + pad * 2, h = L.h + pad * 2, u = Math.max(w, h * 1.5) / 100;
+  const pick = (pi, si) => ['a', 'b'].find(k => U[k].some(e => e.pi === pi && e.si === si));
+  return `<svg class="flat" viewBox="${-pad} ${-pad} ${w} ${h}" role="group" aria-label="Flat pieces and their seams">${M.P.map((p, pi) => {
+    const R = ringOf(p.sides), b = bbox(R), on = contrast(d[p.fab].color), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    const marks = [], edges = p.sides.map((z, si) => {
+      if (z.len < .05) return ''; const m = inSeam(M, pi, si), k = pick(pi, si), D = pathD(z.pts), sel = m && U.sel === m.i && M.own, [mx, my] = along(z.pts, .5), dx = mx - cx, dy = my - cy, l = Math.hypot(dx, dy) || 1, tag = k ? (k === 'a' ? '1st' : '2nd') : m ? m.i + 1 : '';
+      if (tag) marks.push(`<g transform="translate(${mx - dx / l * u * 2.6} ${my - dy / l * u * 2.6})" class="tag"><circle r="${u * (k ? 2.3 : 1.7)}" fill="${k ? '#fff' : seamCol(m.i)}"/><text y="${u * .75}" font-size="${u * (k ? 1.8 : 2.1)}" text-anchor="middle">${tag}</text></g>`);
+      const say = `${p.name}, edge ${z.name}, ${cm(z.len)}${m ? ', ' + m.name : ''}${k ? ', chosen' : ''}`;
+      return `<path d="${D}" class="under" style="stroke-width:${u * (m || k ? 1.5 : .9)}"/><path d="${D}" fill="none" stroke="${k ? '#fff' : m ? seamCol(m.i) : '#ffffff8c'}" style="stroke-width:${u * (k || sel ? 1.5 : m ? .9 : .4)}${m || k ? '' : `;stroke-dasharray:${u} ${u * .7}`}"/>${M.own ? `<path d="${D}" class="hit" data-fe="${pi}.${si}" tabindex="0" role="button" aria-label="${esc(say)}" style="stroke-width:${u * 5}"><title>${esc(say)}</title></path>` : ''}`;
+    }).join('');
+    return `<g transform="translate(${L.at[pi].join(' ')})"><path d="${pathD(R)}Z" fill="${d[p.fab].color}"/><text x="${cx}" y="${cy + u}" font-size="${Math.min(u * 3, b.w / Math.max(5, p.name.length) * 1.5)}" text-anchor="middle" fill="${on}" class="pn">${esc(p.name)}</text>${edges}${marks.join('')}</g>`;
+  }).join('')}</svg>`;
+}
+function seamBar(M) {                             // what is being chosen now
+  const U = UI.fit, m = M.S.find(m => m.i === U.sel), sum = L => chainLen(M, L), both = U.a.length && U.b.length;
+  if (m) { const q = seamInfo(M, m); return `<div class="selbar"><b>${m.name}</b><button data-act="fswap" ${m.f ? 'disabled' : ''}>Swap the ends</button><label class="inl"><input type="checkbox" id="fgather" ${m.g ? 'checked' : ''} ${m.f ? 'disabled' : ''}>Gathered on purpose</label><button data-act="fdel">Remove seam</button><button data-act="fclear">Done</button><p>${m.f ? `${esc(sideName(M, m.a))}, folded in half: ${cm(q.a)} on ${cm(q.a)}.` : `${esc(sideName(M, m.a))} (${cm(q.a)}) to ${esc(sideName(M, m.b))} (${cm(q.b)}).`}</p></div>`; }
+  if (!U.a.length) return `<p class="hint">Tap an edge, then the edge it is sewn to. Tap a numbered edge to change that seam.</p>`;
+  const box = (k, n) => `<button data-act="fside" data-id="${k}" aria-pressed="${U.side === k}"><span><b>${n}</b> ${U[k].length ? `${esc(sideName(M, U[k]))}, ${cm(sum(U[k]))}` : 'tap an edge'}</span></button>`;
+  return `<div class="selbar"><div class="seg two-s" role="group" aria-label="Sides of the seam">${box('a', 'First side:')}${box('b', 'Second side:')}</div><button class="pri" data-act="fsew" ${both ? '' : 'disabled'}>Make this seam</button><button data-act="fround">Use the whole outline</button>${U.a.length === 1 && !U.b.length ? '<button data-act="fhalf">Fold this edge in half</button>' : ''}<button data-act="fclear">Cancel</button><p>${both && Math.abs(sum(U.a) - sum(U.b)) > .25 ? `These differ by ${cm(Math.abs(sum(U.a) - sum(U.b)))}. You can still make the seam.` : 'A side can have several edges, for example a strip that goes round three sides. Tap them one after another.'}</p></div>`;
+}
+function checksHTML(M) {
+  const C = fitChecks(M), R = UI.fit.on && Fit.res, n = M.S.length;
+  if (R) { if (R.tight.length) C.push({level: 'bad', text: `The cloth is pulled tight in: ${R.tight.join(', ')}.`}); if (R.loose.length) C.push({level: 'bad', text: `There is too much cloth in: ${R.loose.join(', ')}.`}); if (R.gap > .5) C.push({level: 'bad', text: 'Some seams do not close. Check which edges are sewn together.'}); }
+  C.sort((a, b) => (a.level !== 'bad') - (b.level !== 'bad'));
+  const bad = C.some(c => c.level === 'bad');
+  return `${n && !bad ? `<p class="fine"><b>It fits.</b> ${n === 1 ? 'The two sides of the seam match.' : `All ${n} seams match.`}</p>` : ''}${C.length ? `<ul class="chk2">${C.map(c => `<li class="${c.level}"><b>${{bad: 'Problem', note: 'Good to know', open: 'Open'}[c.level]}</b> ${esc(c.text)}${c.seam !== undefined && M.own ? ` <button data-act="fsel" data-id="${c.seam}">Show seam</button>` : ''}</li>`).join('')}</ul>` : ''}`;
+}
+const sizeHTML = () => { const R = Fit.res; return R ? R.parts.map(p => `<span>${R.parts.length > 1 ? esc(p.names.slice(0, 3).join(', ')) + ': ' : ''}<b>${Math.round(p.w)} × ${Math.round(p.h)} × ${Math.round(p.d)} cm</b></span>`).join('') + '<small>Width × height × depth at the widest points, standing open or filled. Real cloth will differ a little.</small>' : '<span>Sewing together…</span>'; };
+function fitInner(d) {
+  const U = fitState(d), S = SETS(d), M = fitModel(d, U.set), seg = S.length > 1 ? `<div class="seg mini" role="group" aria-label="What to fit">${S.map(([k, n]) => `<button data-act="fset" data-id="${k}" aria-pressed="${k === U.set}">${n}</button>`).join('')}</div>` : '';
+  const head = `<div class="head"><h2>Test fit</h2>${seg}</div>`;
+  if (!M.P.length) return head + '<p>Draw at least one piece. Then choose here which edges are sewn together, and see it in 3D.</p>';
+  if (U.on && !M.S.length) U.on = false;
+  if (U.on && Fit.key !== fitKey(d)) Fit.res = null;            // the size and spots belong to an earlier shape
+  const list = M.S.length ? `<div class="seams">${M.S.map(m => { const q = seamInfo(M, m), t = `<i style="background:${seamCol(m.i)}">${m.i + 1}</i><span>${M.own ? esc(m.f ? sideName(M, m.a) + ', folded in half' : `${sideName(M, m.a)} to ${sideName(M, m.b)}`) : esc(m.name)}<small>${q.bad === 'bad' || (m.g && q.diff > .25) ? `${cm(q.a)} to ${cm(q.b)}${m.g ? ', gathered' : ''}` : cm(q.a)}</small></span>`; return M.own ? `<button data-act="fsel" data-id="${m.i}" aria-pressed="${U.sel === m.i}">${t}</button>` : `<span>${t}</span>`; }).join('')}</div>` : '';
+  const stage = U.on ? `<div id="fit3d"></div><div class="tools"><button data-act="fback">Back to flat pieces</button><button data-act="fzoom" data-id="1.2" aria-label="Zoom in">+</button><button data-act="fzoom" data-id=".83" aria-label="Zoom out">−</button><div class="seg" role="group" aria-label="Colours"><button data-act="fspots" data-id="" aria-pressed="${!U.spots}">Fabric</button><button data-act="fspots" data-id="1" aria-pressed="${U.spots}">Problem spots</button></div></div>
+      <p class="key" ${U.spots ? '' : 'hidden'}><i style="background:#e0202e"></i>Pulled tight <i style="background:#2b62f0"></i>Too much cloth <i style="background:#cfcfca"></i>Fine</p><div class="size" id="fsize" role="status">${sizeHTML()}</div>`
+    : `${flatSVG(d, M)}${M.own ? seamBar(M) : '<p class="hint">Edges with the same number are sewn together.</p>'}<div class="tools"><button class="pri" data-act="fgo" ${M.S.length ? '' : 'disabled'}>Sew together in 3D</button></div>`;
+  return `${head}${stage}<div id="fitchecks">${checksHTML(M)}</div>${U.on ? '' : list}`;
+}
+const fitSection = d => `<section class="board fit" id="fit" aria-label="Test fit">${fitInner(d)}</section>`;
+const fitDraw = focus => { const b = $('#fit'), d = curDesign(); if (!b || !d) return; b.innerHTML = fitInner(d); fitMount(); if (focus) $(focus, b)?.focus({preventScroll: true}); };
+let fitT;
+function fitChanged(d) {                          // a slider moved: the checks follow at once, the 3D shape a moment later
+  if (!$('#fit')) return; const U = fitState(d);
+  if (!U.on) return fitDraw();
+  Fit.res = null; $('#fitchecks').innerHTML = checksHTML(fitModel(d, U.set)); $('#fsize').innerHTML = sizeHTML();
+  Fit.stop?.(); clearTimeout(fitT); fitT = setTimeout(() => { if (UI.fit.on && curDesign()?.id === d.id) fitStart(d, false); }, 160);
+}
+function fitMount() {                             // the canvas itself survives redraws of the page
+  const h = $('#fit3d'); if (!h) return Fit.stop?.();
+  if (!Fit.c) fitGL(); h.append(Fit.c); Fit.key !== fitKey(curDesign()) ? fitStart(curDesign(), !Fit.key) : Fit.paint?.();
+}
+const fitKey = d => JSON.stringify([d.id, UI.fit.set, d.p, d.shapes, d.seams, d.main.cloth, d.lining.cloth, d.type]);
+/* ---------- 3D drawing ---------- */
+function fitGL() {
+  const c = Fit.c = document.createElement('canvas'); c.tabIndex = 0; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'The sewn shape in 3D. Drag or use the arrow keys to turn it.');
+  const init = () => {
+    const gl = Fit.gl = c.getContext('webgl', {antialias: true, alpha: true}); if (!gl) return;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, P = gl.createProgram();
+    gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec3 p,n;attribute vec4 c;uniform mat3 r;uniform vec3 o;uniform vec4 k;varying vec3 N;varying vec4 C;void main(){vec3 q=r*(p-o)*k.x;N=r*n;C=c;float w=1.-q.z*.22;gl_Position=vec4(q.x*k.y,q.y*k.z,-q.z*.4*w,w);}'));
+    gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 N;varying vec4 C;void main(){vec3 n=normalize(N);float f=1.;if(!gl_FrontFacing){n=-n;f=.62;}float l=.6+.38*max(0.,dot(n,normalize(vec3(-.35,.6,.75))))+.14*max(0.,dot(n,normalize(vec3(.8,.1,.4))));gl_FragColor=vec4(C.rgb*mix(l*f,1.,C.a),1.);}'));
+    gl.linkProgram(P); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    [['p', 3, 0], ['n', 3, 12], ['c', 4, 24]].forEach(([k, n, o]) => { const l = gl.getAttribLocation(P, k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 40, o); });
+    Fit.u = Object.fromEntries(['r', 'o', 'k'].map(k => [k, gl.getUniformLocation(P, k)])); gl.enable(gl.DEPTH_TEST);
+  };
+  init(); c.addEventListener('webglcontextlost', e => e.preventDefault()); c.addEventListener('webglcontextrestored', () => { init(); Fit.paint?.(); });
+  const on = new Map(); let pinch = 0;
+  const turn = (dx, dy) => { Fit.yaw += dx; Fit.pitch = Math.max(-1.5, Math.min(1.5, Fit.pitch + dy)); Fit.paint?.(); };
+  c.addEventListener('pointerdown', e => { on.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); pinch = 0; });
+  c.addEventListener('pointermove', e => {
+    const a = on.get(e.pointerId); if (!a) return; on.set(e.pointerId, [e.clientX, e.clientY]);
+    if (on.size === 2) { const [p, q] = [...on.values()], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (pinch) fitZoom(l / pinch); pinch = l; } else if (on.size === 1) turn((e.clientX - a[0]) * .01, (e.clientY - a[1]) * .01);
+  });
+  for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, e => { on.delete(e.pointerId); pinch = 0; });
+  c.addEventListener('keydown', e => { const k = {ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.15], ArrowDown: [0, .15]}[e.key]; if (k) { e.preventDefault(); turn(...k); } });
+  new ResizeObserver(() => Fit.paint?.()).observe(c);
+}
+const fitZoom = f => { Fit.zoom = Math.max(.5, Math.min(4, Fit.zoom * f)); Fit.paint?.(); };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+/* a spot on a flat piece, as a mix of three mesh points, so that things drawn on the cloth move with it */
+function pinOn(G, pi, x, y) {
+  let best = null, bd = 1e9;
+  for (const t of G.tris) {
+    if (G.piece[t[0]] !== pi) continue; const [a, b, c] = t, d = (G.fx[b] - G.fx[a]) * (G.fy[c] - G.fy[a]) - (G.fx[c] - G.fx[a]) * (G.fy[b] - G.fy[a]);
+    const v = ((x - G.fx[a]) * (G.fy[c] - G.fy[a]) - (G.fx[c] - G.fx[a]) * (y - G.fy[a])) / d, w = ((G.fx[b] - G.fx[a]) * (y - G.fy[a]) - (x - G.fx[a]) * (G.fy[b] - G.fy[a])) / d, out = Math.max(-v, -w, v + w - 1, 0);
+    if (out < bd) { bd = out; best = [[a, 1 - v - w], [b, v], [c, w]]; if (!out) break; }
+  }
+  return best;
+}
+function fitStart(d, fly) {
+  Fit.stop?.(); clearTimeout(fitT); Fit.key = fitKey(d); Fit.res = null; const run = ++Fit.run, M = fitModel(d, UI.fit.set), G = fitMesh(M), slow = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const size = () => { const s = $('#fsize'); if (s) s.innerHTML = sizeHTML(); };
+  if (!G) { Fit.paint = null; const gl = Fit.gl; gl?.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); const s = $('#fsize'); if (s) s.textContent = 'No seam can be closed yet. See the problems below.'; return; }
+  const X = fitPlace(G), sim = clothSim(G, X, f => CLOTHFEEL[d[f].cloth]), L = fitFlat(M), from = new Float64Array(G.N * 3), to = Float64Array.from(sim.x), mid = [0, 1, 2].map(k => { let s = 0; for (let i = 0; i < G.N; i++) s += to[i * 3 + k] / G.N; return s; });
+  const box = new Map(G.info.map(q => { const b = bbox(ringOf(M.P[q.pi].sides)); return [q.pi, {t: q.turn, c: b.x * 2 + b.w}]; }));
+  for (let i = 0; i < G.N; i++) { const a = L.at[G.piece[i]], b = box.get(G.piece[i]); from[i * 3] = (b.t < 0 ? b.c - G.fx[i] : G.fx[i]) + a[0] - L.w / 2 + mid[0]; from[i * 3 + 1] = L.h / 2 - G.fy[i] - a[1] + mid[1]; from[i * 3 + 2] = mid[2]; }
+  const pins = {hand: [], pocket: null}, top = M.handles;
+  if (top) for (const pi of [0, 1]) pins.hand.push([-1, 1].map(s => [pinOn(G, pi, top.mid + s * top.at, top.top + .2), pinOn(G, pi, top.mid + s * top.at, top.top + 4)]));
+  if (M.pocket) { const q = M.pocket, n = 9; pins.pocket = Array.from({length: n + 1}, (_, r) => Array.from({length: n + 1}, (_, c) => pinOn(G, 0, q.x + q.w * c / n, q.y + q.h * r / n))); }
+  let x = sim.x, cam = null;
+  Fit.paint = () => { if (run === Fit.run) cam = fitPaint(curDesign() || d, G, x, pins, cam); };
+  let t0 = 0, raf = 0, last = 0; const shown = new Float64Array(G.N * 3);
+  Fit.stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const finish = () => {
+    Fit.res = fitResult(G, sim.x); if (Fit.res.tight.length || Fit.res.loose.length) UI.fit.spots = true;
+    size(); const c = $('#fitchecks'); if (c) c.innerHTML = checksHTML(M); fitSpotsUI(); Fit.paint();
+  };
+  const tick = t => {
+    t0 ||= t; const f = fly && !slow ? Math.min(1, (t - t0) / 1100) : 1;
+    if (f < 1) { const e = f * f * (3 - 2 * f); for (let i = 0; i < x.length; i++) shown[i] = from[i] + (to[i] - from[i]) * e; x = shown; Fit.paint(); raf = requestAnimationFrame(tick); return; }
+    x = sim.x; const s = performance.now(); let n = 0; while (!sim.done && (performance.now() - s < 13) && n++ < 6) sim.step();
+    if (!slow || sim.done) Fit.paint();
+    sim.done ? finish() : raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+function fitSpotsUI() { const on = UI.fit.spots; $$('#fit [data-act=fspots]').forEach(b => b.setAttribute('aria-pressed', String(!!b.dataset.id === on))); const k = $('#fit .key'); if (k) k.hidden = !on; }
+function fitPaint(d, G, x, pins, cam) {
+  const gl = Fit.gl, c = Fit.c, M = G.M; if (!gl) { const s = $('#fsize'); if (s) s.textContent = 'This browser cannot show 3D. The checks below still work.'; return cam; }
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr); if (!W) return cam; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const at = i => [x[i * 3], x[i * 3 + 1], x[i * 3 + 2]], X = Array.from({length: G.N}, (_, i) => at(i)), N = normalsOf(G, X), out = [], R = UI.fit.spots && Fit.res;
+  const put = (p, n, q, a = 0) => out.push(p[0], p[1], p[2], n[0], n[1], n[2], q[0], q[1], q[2], a), cloth3 = {main: rgb(d.main.color), lining: rgb(d.lining.color)};
+  const tone = i => { const q = cloth3[M.P[G.piece[i]].fab]; if (!R) return q; const g = [.81, .81, .79], p = Math.min(1, Math.max(0, (R.pull[i] - .015) / .045)), l = Math.min(1, Math.max(0, (R.room[i] - .015) / .045)), [k, to] = p >= l ? [p, [.9, .08, .14]] : [l, [.1, .34, .95]]; return g.map((v, j) => v + (to[j] - v) * k); };
+  const col = X.map((_, i) => tone(i));
+  for (const t of G.tris) for (const i of t) put(X[i], N[i], col[i]);
+  const quad = (a, b, q, r, n, m, k, s) => { put(a, n, k, s); put(b, n, k, s); put(r, m, k, s); put(b, n, k, s); put(q, m, k, s); put(r, m, k, s); };
+  const ribbon = (P, Nn, w, k, s, lift) => { for (let i = 1; i < P.length; i++) { const t = V3.sub(P[i], P[i - 1]); if (Math.hypot(...t) < 1e-4) continue; const S = [i - 1, i].map(j => { const side = V3.unit(V3.x(Nn[j], V3.sub(P[Math.min(P.length - 1, j + 1)], P[Math.max(0, j - 1)]))); return [V3.add(V3.add(P[j], side, w / 2), Nn[j], lift), V3.add(V3.add(P[j], side, -w / 2), Nn[j], lift)]; }); quad(S[0][0], S[0][1], S[1][1], S[1][0], Nn[i - 1], Nn[i], k, s); } };
+  const unit = Math.sqrt(M.P.reduce((t, p) => t + p.area, 0)) * .006 + .05;
+  for (const {m, A, B} of G.lines) {
+    const bad = seamInfo(M, m).bad === 'bad', half = m.f ? A.slice(0, (A.length >> 1) + 1) : A, other = m.f ? B.slice(0, half.length) : B;
+    for (const [E] of [[half], [other]]) { const P = E.map(v => X[v[0]]), Q = E.map((v, i) => V3.unit(V3.add(V3.mean(v.map(a => N[a])), V3.mean(other[i].map(a => N[a])), .6))); ribbon(P, Q, unit * (bad ? 3 : 1.5), bad ? [.9, .08, .14] : rgb(m.zip ? '#2b2b2f' : seamCol(m.i)), .75, unit * (bad ? .7 : .5)); if (m.zip) { ribbon(P, Q, 1.1, [.17, .17, .18], .2, .12); ribbon(P, Q, .3, [.85, .85, .86], .5, .2); } }
+  }
+  const pin = (P, V) => P.reduce((t, [i, w]) => V3.add(t, V[i], w), [0, 0, 0]);
+  for (const H2 of pins.hand) {
+    const h = M.handles, [a, b] = H2.map(q => pin(q[0], X)), dn = H2.map(q => pin(q[1], X)), up = V3.unit(V3.add(V3.unit(V3.sub(a, dn[0])), V3.unit(V3.sub(b, dn[1])))), ab = V3.sub(b, a), l = Math.hypot(...ab), e = V3.unit(ab), n = V3.unit(V3.x(e, up));
+    let lo = 0, hi = h.hl; const arc = r => { let s = 0, p = [-l / 2, 0]; for (let i = 1; i <= 40; i++) { const t = Math.PI * i / 40, q = [-Math.cos(t) * l / 2, r * Math.sin(t)]; s += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; } return s; };
+    for (let i = 0; i < 22; i++) { const r = (lo + hi) / 2; arc(r) > h.hl ? hi = r : lo = r; }
+    const P = [], Nn = [], Mi = V3.mean([a, b]); for (let i = 0; i <= 40; i++) { const t = Math.PI * i / 40; P.push(V3.add(V3.add(Mi, e, -Math.cos(t) * l / 2), up, lo * Math.sin(t))); Nn.push(n); } ribbon(P, Nn, h.hw, R ? [.7, .7, .68] : cloth3.main.map(v => v * .86), 0, 0);
+  }
+  if (pins.pocket) { const s = M.pocket.inside ? -1 : 1, P = pins.pocket.map(r => r.map(q => { const n = V3.unit(pin(q, N)).map(v => v * s); return [V3.add(pin(q, X), n, .35 + unit * .6), n]; })), k = R ? [.72, .72, .7] : cloth3[M.P[0].fab].map(v => Math.min(1, v * 1.12 + .05)); for (let r = 1; r < P.length; r++) for (let q = 1; q < P.length; q++) { const [a, b, e, f] = [P[r - 1][q - 1], P[r][q - 1], P[r][q], P[r - 1][q]]; s > 0 ? quad(a[0], b[0], e[0], f[0], a[1], e[1], k, 0) : quad(a[0], f[0], e[0], b[0], a[1], e[1], k, 0); } const rim = [...P[0], ...P.slice(1).map(r => r.at(-1)), ...P.at(-1).slice(0, -1).reverse(), ...P.slice(0, -1).reverse().map(r => r[0])]; ribbon(rim.map(p => p[0]), rim.map(p => p[1]), unit * 1.1, [1, 1, 1], .8, unit * .3); }
+  // camera: keep the whole shape in view, and follow it calmly while it moves
+  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < out.length; i += 10) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], out[i + k]); hi[k] = Math.max(hi[k], out[i + k]); }
+  const mid = lo.map((v, k) => (v + hi[k]) / 2), rad = Math.hypot(...hi.map((v, k) => v - lo[k])) / 2, f = cam ? .2 : 1; cam ||= {o: mid, r: rad}; const o = Fit.res ? mid : V3.add(cam.o, V3.sub(mid, cam.o), f), r = Fit.res ? rad : cam.r + (rad - cam.r) * f;
+  const cy = Math.cos(Fit.yaw), sy = Math.sin(Fit.yaw), cp = Math.cos(Fit.pitch), sp = Math.sin(Fit.pitch), asp = W / H;
+  gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW);
+  gl.uniformMatrix3fv(Fit.u.r, false, [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); gl.uniform3fv(Fit.u.o, o); gl.uniform4f(Fit.u.k, 1 / r, Fit.zoom * (asp > 1 ? 1 / asp : 1), Fit.zoom * (asp > 1 ? 1 : asp), 0); gl.drawArrays(gl.TRIANGLES, 0, out.length / 10);
+  return {o, r};
+}
+/* ---------- actions ---------- */
+const fitM = () => fitModel(curDesign(), UI.fit.set), refs = (M, L) => L.map(e => [`${M.P[e.pi].id}/${M.P[e.pi].sides[e.si].key}`, e.dir]);
+const seamEdit = fn => { const d = curDesign(); userEdit(); UI.lastChange = 0; change(d, fn); UI.lastChange = 0; };
+const clearPick = () => Object.assign(UI.fit, {a: [], b: [], side: 'a', sel: null});
+function tapEdge(pi, si) {
+  const U = UI.fit, M = fitM(), m = inSeam(M, pi, si), had = ['a', 'b'].find(k => U[k].some(e => e.pi === pi && e.si === si));
+  if (m) { if (U.a.length) return toast(`That edge is already in ${m.name.toLowerCase()}.`); U.sel = m.i; }
+  else if (had) { U[had] = U[had].filter(e => e.pi !== pi || e.si !== si); if (!U.a.length) { U.a = U.b; U.b = []; } U.side = U.a.length && had === 'b' ? 'b' : U.a.length ? 'b' : 'a'; }
+  else { U.sel = null; U[U.side].push({pi, si}); if (U.side === 'a' && U.a.length === 1 && !U.b.length) U.side = 'b'; }
+  fitDraw(`[data-fe="${pi}.${si}"]`);
+}
+Object.assign(A, {
+  fitgo: () => $('#fit').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'}),
+  fset: b => { const on = UI.fit.on; UI.fit = {...F0(), set: b.dataset.id, on}; Fit.key = null; fitDraw(`[data-act=fset][data-id="${b.dataset.id}"]`); },
+  fgo: () => { clearPick(); UI.fit.on = true; UI.fit.spots = false; Fit.key = null; fitDraw('canvas'); },
+  fback: () => { UI.fit.on = false; fitDraw('[data-act=fgo]'); },
+  fzoom: b => fitZoom(+b.dataset.id),
+  fspots: b => { UI.fit.spots = !!b.dataset.id; fitSpotsUI(); Fit.paint?.(); },
+  fside: b => { UI.fit.side = b.dataset.id; fitDraw(`[data-act=fside][data-id=${b.dataset.id}]`); },
+  fclear: () => { clearPick(); fitDraw(); },
+  fsel: b => { const on = UI.fit.on; clearPick(); UI.fit.on = false; UI.fit.sel = +b.dataset.id; fitDraw(`#fit .selbar button:not([disabled])`); if (on) A.fitgo(); },
+  fround: () => {
+    const U = UI.fit, M = fitM(), k = U[U.side].length ? U.side : 'a', e = U[k].at(-1), free = M.P[e.pi].sides.map((z, si) => ({pi: e.pi, si, z})).filter(x => x.z.len >= .05), o = k === 'a' ? 'b' : 'a';
+    if (free.some(x => inSeam(M, x.pi, x.si) || U[o].some(y => y.pi === x.pi && y.si === x.si))) return toast('Part of this outline is already used.');
+    const i = free.findIndex(x => x.si === e.si); U[k] = [...U[k].filter(x => x.pi !== e.pi), ...[...free.slice(i), ...free.slice(0, i)].map(({pi, si}) => ({pi, si}))]; if (!U[o].length) U.side = o; fitDraw();
+  },
+  fhalf: () => { const M = fitM(), a = refs(M, UI.fit.a.map(e => ({...e, dir: 1}))); clearPick(); seamEdit(d => d.seams.push({a, b: [], f: true, g: false})); },
+  fsew: () => { const M = fitM(), m = makeSeam(M, UI.fit.a, UI.fit.b); clearPick(); seamEdit(d => d.seams.push({a: refs(M, m.a), b: refs(M, m.b), g: false, f: false})); toast('Seam made.', () => A.undo()); },
+  fswap: () => { const i = UI.fit.sel; seamEdit(d => { d.seams[i].b = [...d.seams[i].b].reverse().map(([r, k]) => [r, -k]); }); },
+  fdel: () => { const i = UI.fit.sel; clearPick(); seamEdit(d => d.seams.splice(i, 1)); toast('Seam removed.', () => A.undo()); },
+});
+document.addEventListener('click', e => { const h = e.target.closest?.('[data-fe]'); if (h) tapEdge(...h.dataset.fe.split('.').map(Number)); });
+document.addEventListener('keydown', e => { const h = e.target.closest?.('[data-fe]'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapEdge(...h.dataset.fe.split('.').map(Number)); } });
+document.addEventListener('change', e => { if (e.target.id === 'fgather') { const i = UI.fit.sel, g = e.target.checked; seamEdit(d => { d.seams[i].g = g; }); } });
+
 (async () => {
   await Store.open();
   meta = {...meta, ...(Store.get('meta') || {})};
@@ -1779,7 +2380,7 @@ function hotRef(ref) { const [sid, id] = ref.slice(2).split('.'); if (UI.hot ===
     if (!meta.seeded.includes(id)) meta.seeded.push(id);
   }
   if (!meta.seeded.includes('d1')) { meta.seeded.push('d1'); newDesign('pouch', 'Example pouch'); newDesign('tote', 'Example tote'); }
-  for (const d of designs()) if (!Array.isArray(d.shapes)) await Store.set('design:' + d.id, normDesign(d));
+  for (const d of designs()) if (!Array.isArray(d.shapes) || !Array.isArray(d.seams)) await Store.set('design:' + d.id, normDesign(d));
   await saveMeta();
   Store.onRemote = k => { if (k === 'meta') { meta = {...meta, ...Store.get('meta')}; return; } if (!UI.editing && !$('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); };
   Store.onError = () => toast('This browser could not save. Make a backup now.');

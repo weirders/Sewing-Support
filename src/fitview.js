@@ -1,0 +1,198 @@
+/* Test fit on the page: the flat pieces with their seams, and the 3D view */
+const SEAMC = ['#ffd23f', '#ff8fc4', '#7fd4ff', '#ffa04d', '#c8f26b', '#d3a6ff', '#ffffff', '#3fe0c5'];
+const seamCol = i => SEAMC[i % SEAMC.length];
+const F0 = () => ({set: null, on: false, a: [], b: [], side: 'a', sel: null, spots: false});
+const Fit = {c: null, gl: null, run: 0, yaw: -.55, pitch: .38, zoom: 1, res: null};
+const fitState = d => { if (UI.fitFor !== d.id) { UI.fitFor = d.id; UI.fit = F0(); Fit.stop?.(); } const S = SETS(d).map(s => s[0]); if (!S.includes(UI.fit.set)) UI.fit = {...F0(), set: S[0]}; return UI.fit; };
+/* pieces side by side, for the flat view and for the start of the animation */
+function fitFlat(M) {
+  const B = M.P.map(p => bbox(ringOf(p.sides))), gap = Math.max(3, Math.max(0, ...B.map(b => Math.max(b.w, b.h))) * .14), W = Math.max(...B.map(b => b.w), Math.sqrt(B.reduce((t, b) => t + (b.w + gap) * (b.h + gap), 0) * 1.9)), at = [];
+  let x = 0, y = 0, row = 0, right = 0;
+  B.forEach(b => { if (x && x + b.w > W + .01) { x = 0; y += row + gap; row = 0; } at.push([x - b.x, y - b.y]); x += b.w + gap; row = Math.max(row, b.h); right = Math.max(right, x - gap); });
+  return {at, w: right, h: y + row, gap};
+}
+const inSeam = (M, pi, si) => M.S.find(m => elts(m).some(([e]) => e.pi === pi && e.si === si));
+function flatSVG(d, M) {
+  const U = UI.fit, L = fitFlat(M), pad = L.gap * .7, w = L.w + pad * 2, h = L.h + pad * 2, u = Math.max(w, h * 1.5) / 100;
+  const pick = (pi, si) => ['a', 'b'].find(k => U[k].some(e => e.pi === pi && e.si === si));
+  return `<svg class="flat" viewBox="${-pad} ${-pad} ${w} ${h}" role="group" aria-label="Flat pieces and their seams">${M.P.map((p, pi) => {
+    const R = ringOf(p.sides), b = bbox(R), on = contrast(d[p.fab].color), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    const marks = [], edges = p.sides.map((z, si) => {
+      if (z.len < .05) return ''; const m = inSeam(M, pi, si), k = pick(pi, si), D = pathD(z.pts), sel = m && U.sel === m.i && M.own, [mx, my] = along(z.pts, .5), dx = mx - cx, dy = my - cy, l = Math.hypot(dx, dy) || 1, tag = k ? (k === 'a' ? '1st' : '2nd') : m ? m.i + 1 : '';
+      if (tag) marks.push(`<g transform="translate(${mx - dx / l * u * 2.6} ${my - dy / l * u * 2.6})" class="tag"><circle r="${u * (k ? 2.3 : 1.7)}" fill="${k ? '#fff' : seamCol(m.i)}"/><text y="${u * .75}" font-size="${u * (k ? 1.8 : 2.1)}" text-anchor="middle">${tag}</text></g>`);
+      const say = `${p.name}, edge ${z.name}, ${cm(z.len)}${m ? ', ' + m.name : ''}${k ? ', chosen' : ''}`;
+      return `<path d="${D}" class="under" style="stroke-width:${u * (m || k ? 1.5 : .9)}"/><path d="${D}" fill="none" stroke="${k ? '#fff' : m ? seamCol(m.i) : '#ffffff8c'}" style="stroke-width:${u * (k || sel ? 1.5 : m ? .9 : .4)}${m || k ? '' : `;stroke-dasharray:${u} ${u * .7}`}"/>${M.own ? `<path d="${D}" class="hit" data-fe="${pi}.${si}" tabindex="0" role="button" aria-label="${esc(say)}" style="stroke-width:${u * 5}"><title>${esc(say)}</title></path>` : ''}`;
+    }).join('');
+    return `<g transform="translate(${L.at[pi].join(' ')})"><path d="${pathD(R)}Z" fill="${d[p.fab].color}"/><text x="${cx}" y="${cy + u}" font-size="${Math.min(u * 3, b.w / Math.max(5, p.name.length) * 1.5)}" text-anchor="middle" fill="${on}" class="pn">${esc(p.name)}</text>${edges}${marks.join('')}</g>`;
+  }).join('')}</svg>`;
+}
+function seamBar(M) {                             // what is being chosen now
+  const U = UI.fit, m = M.S.find(m => m.i === U.sel), sum = L => chainLen(M, L), both = U.a.length && U.b.length;
+  if (m) { const q = seamInfo(M, m); return `<div class="selbar"><b>${m.name}</b><button data-act="fswap" ${m.f ? 'disabled' : ''}>Swap the ends</button><label class="inl"><input type="checkbox" id="fgather" ${m.g ? 'checked' : ''} ${m.f ? 'disabled' : ''}>Gathered on purpose</label><button data-act="fdel">Remove seam</button><button data-act="fclear">Done</button><p>${m.f ? `${esc(sideName(M, m.a))}, folded in half: ${cm(q.a)} on ${cm(q.a)}.` : `${esc(sideName(M, m.a))} (${cm(q.a)}) to ${esc(sideName(M, m.b))} (${cm(q.b)}).`}</p></div>`; }
+  if (!U.a.length) return `<p class="hint">Tap an edge, then the edge it is sewn to. Tap a numbered edge to change that seam.</p>`;
+  const box = (k, n) => `<button data-act="fside" data-id="${k}" aria-pressed="${U.side === k}"><span><b>${n}</b> ${U[k].length ? `${esc(sideName(M, U[k]))}, ${cm(sum(U[k]))}` : 'tap an edge'}</span></button>`;
+  return `<div class="selbar"><div class="seg two-s" role="group" aria-label="Sides of the seam">${box('a', 'First side:')}${box('b', 'Second side:')}</div><button class="pri" data-act="fsew" ${both ? '' : 'disabled'}>Make this seam</button><button data-act="fround">Use the whole outline</button>${U.a.length === 1 && !U.b.length ? '<button data-act="fhalf">Fold this edge in half</button>' : ''}<button data-act="fclear">Cancel</button><p>${both && Math.abs(sum(U.a) - sum(U.b)) > .25 ? `These differ by ${cm(Math.abs(sum(U.a) - sum(U.b)))}. You can still make the seam.` : 'A side can have several edges, for example a strip that goes round three sides. Tap them one after another.'}</p></div>`;
+}
+function checksHTML(M) {
+  const C = fitChecks(M), R = UI.fit.on && Fit.res, n = M.S.length;
+  if (R) { if (R.tight.length) C.push({level: 'bad', text: `The cloth is pulled tight in: ${R.tight.join(', ')}.`}); if (R.loose.length) C.push({level: 'bad', text: `There is too much cloth in: ${R.loose.join(', ')}.`}); if (R.gap > .5) C.push({level: 'bad', text: 'Some seams do not close. Check which edges are sewn together.'}); }
+  C.sort((a, b) => (a.level !== 'bad') - (b.level !== 'bad'));
+  const bad = C.some(c => c.level === 'bad');
+  return `${n && !bad ? `<p class="fine"><b>It fits.</b> ${n === 1 ? 'The two sides of the seam match.' : `All ${n} seams match.`}</p>` : ''}${C.length ? `<ul class="chk2">${C.map(c => `<li class="${c.level}"><b>${{bad: 'Problem', note: 'Good to know', open: 'Open'}[c.level]}</b> ${esc(c.text)}${c.seam !== undefined && M.own ? ` <button data-act="fsel" data-id="${c.seam}">Show seam</button>` : ''}</li>`).join('')}</ul>` : ''}`;
+}
+const sizeHTML = () => { const R = Fit.res; return R ? R.parts.map(p => `<span>${R.parts.length > 1 ? esc(p.names.slice(0, 3).join(', ')) + ': ' : ''}<b>${Math.round(p.w)} × ${Math.round(p.h)} × ${Math.round(p.d)} cm</b></span>`).join('') + '<small>Width × height × depth at the widest points, standing open or filled. Real cloth will differ a little.</small>' : '<span>Sewing together…</span>'; };
+function fitInner(d) {
+  const U = fitState(d), S = SETS(d), M = fitModel(d, U.set), seg = S.length > 1 ? `<div class="seg mini" role="group" aria-label="What to fit">${S.map(([k, n]) => `<button data-act="fset" data-id="${k}" aria-pressed="${k === U.set}">${n}</button>`).join('')}</div>` : '';
+  const head = `<div class="head"><h2>Test fit</h2>${seg}</div>`;
+  if (!M.P.length) return head + '<p>Draw at least one piece. Then choose here which edges are sewn together, and see it in 3D.</p>';
+  if (U.on && !M.S.length) U.on = false;
+  if (U.on && Fit.key !== fitKey(d)) Fit.res = null;            // the size and spots belong to an earlier shape
+  const list = M.S.length ? `<div class="seams">${M.S.map(m => { const q = seamInfo(M, m), t = `<i style="background:${seamCol(m.i)}">${m.i + 1}</i><span>${M.own ? esc(m.f ? sideName(M, m.a) + ', folded in half' : `${sideName(M, m.a)} to ${sideName(M, m.b)}`) : esc(m.name)}<small>${q.bad === 'bad' || (m.g && q.diff > .25) ? `${cm(q.a)} to ${cm(q.b)}${m.g ? ', gathered' : ''}` : cm(q.a)}</small></span>`; return M.own ? `<button data-act="fsel" data-id="${m.i}" aria-pressed="${U.sel === m.i}">${t}</button>` : `<span>${t}</span>`; }).join('')}</div>` : '';
+  const stage = U.on ? `<div id="fit3d"></div><div class="tools"><button data-act="fback">Back to flat pieces</button><button data-act="fzoom" data-id="1.2" aria-label="Zoom in">+</button><button data-act="fzoom" data-id=".83" aria-label="Zoom out">−</button><div class="seg" role="group" aria-label="Colours"><button data-act="fspots" data-id="" aria-pressed="${!U.spots}">Fabric</button><button data-act="fspots" data-id="1" aria-pressed="${U.spots}">Problem spots</button></div></div>
+      <p class="key" ${U.spots ? '' : 'hidden'}><i style="background:#e0202e"></i>Pulled tight <i style="background:#2b62f0"></i>Too much cloth <i style="background:#cfcfca"></i>Fine</p><div class="size" id="fsize" role="status">${sizeHTML()}</div>`
+    : `${flatSVG(d, M)}${M.own ? seamBar(M) : '<p class="hint">Edges with the same number are sewn together.</p>'}<div class="tools"><button class="pri" data-act="fgo" ${M.S.length ? '' : 'disabled'}>Sew together in 3D</button></div>`;
+  return `${head}${stage}<div id="fitchecks">${checksHTML(M)}</div>${U.on ? '' : list}`;
+}
+const fitSection = d => `<section class="board fit" id="fit" aria-label="Test fit">${fitInner(d)}</section>`;
+const fitDraw = focus => { const b = $('#fit'), d = curDesign(); if (!b || !d) return; b.innerHTML = fitInner(d); fitMount(); if (focus) $(focus, b)?.focus({preventScroll: true}); };
+let fitT;
+function fitChanged(d) {                          // a slider moved: the checks follow at once, the 3D shape a moment later
+  if (!$('#fit')) return; const U = fitState(d);
+  if (!U.on) return fitDraw();
+  Fit.res = null; $('#fitchecks').innerHTML = checksHTML(fitModel(d, U.set)); $('#fsize').innerHTML = sizeHTML();
+  Fit.stop?.(); clearTimeout(fitT); fitT = setTimeout(() => { if (UI.fit.on && curDesign()?.id === d.id) fitStart(d, false); }, 160);
+}
+function fitMount() {                             // the canvas itself survives redraws of the page
+  const h = $('#fit3d'); if (!h) return Fit.stop?.();
+  if (!Fit.c) fitGL(); h.append(Fit.c); Fit.key !== fitKey(curDesign()) ? fitStart(curDesign(), !Fit.key) : Fit.paint?.();
+}
+const fitKey = d => JSON.stringify([d.id, UI.fit.set, d.p, d.shapes, d.seams, d.main.cloth, d.lining.cloth, d.type]);
+/* ---------- 3D drawing ---------- */
+function fitGL() {
+  const c = Fit.c = document.createElement('canvas'); c.tabIndex = 0; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'The sewn shape in 3D. Drag or use the arrow keys to turn it.');
+  const init = () => {
+    const gl = Fit.gl = c.getContext('webgl', {antialias: true, alpha: true}); if (!gl) return;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, P = gl.createProgram();
+    gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec3 p,n;attribute vec4 c;uniform mat3 r;uniform vec3 o;uniform vec4 k;varying vec3 N;varying vec4 C;void main(){vec3 q=r*(p-o)*k.x;N=r*n;C=c;float w=1.-q.z*.22;gl_Position=vec4(q.x*k.y,q.y*k.z,-q.z*.4*w,w);}'));
+    gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 N;varying vec4 C;void main(){vec3 n=normalize(N);float f=1.;if(!gl_FrontFacing){n=-n;f=.62;}float l=.6+.38*max(0.,dot(n,normalize(vec3(-.35,.6,.75))))+.14*max(0.,dot(n,normalize(vec3(.8,.1,.4))));gl_FragColor=vec4(C.rgb*mix(l*f,1.,C.a),1.);}'));
+    gl.linkProgram(P); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    [['p', 3, 0], ['n', 3, 12], ['c', 4, 24]].forEach(([k, n, o]) => { const l = gl.getAttribLocation(P, k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 40, o); });
+    Fit.u = Object.fromEntries(['r', 'o', 'k'].map(k => [k, gl.getUniformLocation(P, k)])); gl.enable(gl.DEPTH_TEST);
+  };
+  init(); c.addEventListener('webglcontextlost', e => e.preventDefault()); c.addEventListener('webglcontextrestored', () => { init(); Fit.paint?.(); });
+  const on = new Map(); let pinch = 0;
+  const turn = (dx, dy) => { Fit.yaw += dx; Fit.pitch = Math.max(-1.5, Math.min(1.5, Fit.pitch + dy)); Fit.paint?.(); };
+  c.addEventListener('pointerdown', e => { on.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); pinch = 0; });
+  c.addEventListener('pointermove', e => {
+    const a = on.get(e.pointerId); if (!a) return; on.set(e.pointerId, [e.clientX, e.clientY]);
+    if (on.size === 2) { const [p, q] = [...on.values()], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (pinch) fitZoom(l / pinch); pinch = l; } else if (on.size === 1) turn((e.clientX - a[0]) * .01, (e.clientY - a[1]) * .01);
+  });
+  for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, e => { on.delete(e.pointerId); pinch = 0; });
+  c.addEventListener('keydown', e => { const k = {ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.15], ArrowDown: [0, .15]}[e.key]; if (k) { e.preventDefault(); turn(...k); } });
+  new ResizeObserver(() => Fit.paint?.()).observe(c);
+}
+const fitZoom = f => { Fit.zoom = Math.max(.5, Math.min(4, Fit.zoom * f)); Fit.paint?.(); };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+/* a spot on a flat piece, as a mix of three mesh points, so that things drawn on the cloth move with it */
+function pinOn(G, pi, x, y) {
+  let best = null, bd = 1e9;
+  for (const t of G.tris) {
+    if (G.piece[t[0]] !== pi) continue; const [a, b, c] = t, d = (G.fx[b] - G.fx[a]) * (G.fy[c] - G.fy[a]) - (G.fx[c] - G.fx[a]) * (G.fy[b] - G.fy[a]);
+    const v = ((x - G.fx[a]) * (G.fy[c] - G.fy[a]) - (G.fx[c] - G.fx[a]) * (y - G.fy[a])) / d, w = ((G.fx[b] - G.fx[a]) * (y - G.fy[a]) - (x - G.fx[a]) * (G.fy[b] - G.fy[a])) / d, out = Math.max(-v, -w, v + w - 1, 0);
+    if (out < bd) { bd = out; best = [[a, 1 - v - w], [b, v], [c, w]]; if (!out) break; }
+  }
+  return best;
+}
+function fitStart(d, fly) {
+  Fit.stop?.(); clearTimeout(fitT); Fit.key = fitKey(d); Fit.res = null; const run = ++Fit.run, M = fitModel(d, UI.fit.set), G = fitMesh(M), slow = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const size = () => { const s = $('#fsize'); if (s) s.innerHTML = sizeHTML(); };
+  if (!G) { Fit.paint = null; const gl = Fit.gl; gl?.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); const s = $('#fsize'); if (s) s.textContent = 'No seam can be closed yet. See the problems below.'; return; }
+  const X = fitPlace(G), sim = clothSim(G, X, f => CLOTHFEEL[d[f].cloth]), L = fitFlat(M), from = new Float64Array(G.N * 3), to = Float64Array.from(sim.x), mid = [0, 1, 2].map(k => { let s = 0; for (let i = 0; i < G.N; i++) s += to[i * 3 + k] / G.N; return s; });
+  const box = new Map(G.info.map(q => { const b = bbox(ringOf(M.P[q.pi].sides)); return [q.pi, {t: q.turn, c: b.x * 2 + b.w}]; }));
+  for (let i = 0; i < G.N; i++) { const a = L.at[G.piece[i]], b = box.get(G.piece[i]); from[i * 3] = (b.t < 0 ? b.c - G.fx[i] : G.fx[i]) + a[0] - L.w / 2 + mid[0]; from[i * 3 + 1] = L.h / 2 - G.fy[i] - a[1] + mid[1]; from[i * 3 + 2] = mid[2]; }
+  const pins = {hand: [], pocket: null}, top = M.handles;
+  if (top) for (const pi of [0, 1]) pins.hand.push([-1, 1].map(s => [pinOn(G, pi, top.mid + s * top.at, top.top + .2), pinOn(G, pi, top.mid + s * top.at, top.top + 4)]));
+  if (M.pocket) { const q = M.pocket, n = 9; pins.pocket = Array.from({length: n + 1}, (_, r) => Array.from({length: n + 1}, (_, c) => pinOn(G, 0, q.x + q.w * c / n, q.y + q.h * r / n))); }
+  let x = sim.x, cam = null;
+  Fit.paint = () => { if (run === Fit.run) cam = fitPaint(curDesign() || d, G, x, pins, cam); };
+  let t0 = 0, raf = 0, last = 0; const shown = new Float64Array(G.N * 3);
+  Fit.stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const finish = () => {
+    Fit.res = fitResult(G, sim.x); if (Fit.res.tight.length || Fit.res.loose.length) UI.fit.spots = true;
+    size(); const c = $('#fitchecks'); if (c) c.innerHTML = checksHTML(M); fitSpotsUI(); Fit.paint();
+  };
+  const tick = t => {
+    t0 ||= t; const f = fly && !slow ? Math.min(1, (t - t0) / 1100) : 1;
+    if (f < 1) { const e = f * f * (3 - 2 * f); for (let i = 0; i < x.length; i++) shown[i] = from[i] + (to[i] - from[i]) * e; x = shown; Fit.paint(); raf = requestAnimationFrame(tick); return; }
+    x = sim.x; const s = performance.now(); let n = 0; while (!sim.done && (performance.now() - s < 13) && n++ < 6) sim.step();
+    if (!slow || sim.done) Fit.paint();
+    sim.done ? finish() : raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+function fitSpotsUI() { const on = UI.fit.spots; $$('#fit [data-act=fspots]').forEach(b => b.setAttribute('aria-pressed', String(!!b.dataset.id === on))); const k = $('#fit .key'); if (k) k.hidden = !on; }
+function fitPaint(d, G, x, pins, cam) {
+  const gl = Fit.gl, c = Fit.c, M = G.M; if (!gl) { const s = $('#fsize'); if (s) s.textContent = 'This browser cannot show 3D. The checks below still work.'; return cam; }
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr); if (!W) return cam; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const at = i => [x[i * 3], x[i * 3 + 1], x[i * 3 + 2]], X = Array.from({length: G.N}, (_, i) => at(i)), N = normalsOf(G, X), out = [], R = UI.fit.spots && Fit.res;
+  const put = (p, n, q, a = 0) => out.push(p[0], p[1], p[2], n[0], n[1], n[2], q[0], q[1], q[2], a), cloth3 = {main: rgb(d.main.color), lining: rgb(d.lining.color)};
+  const tone = i => { const q = cloth3[M.P[G.piece[i]].fab]; if (!R) return q; const g = [.81, .81, .79], p = Math.min(1, Math.max(0, (R.pull[i] - .015) / .045)), l = Math.min(1, Math.max(0, (R.room[i] - .015) / .045)), [k, to] = p >= l ? [p, [.9, .08, .14]] : [l, [.1, .34, .95]]; return g.map((v, j) => v + (to[j] - v) * k); };
+  const col = X.map((_, i) => tone(i));
+  for (const t of G.tris) for (const i of t) put(X[i], N[i], col[i]);
+  const quad = (a, b, q, r, n, m, k, s) => { put(a, n, k, s); put(b, n, k, s); put(r, m, k, s); put(b, n, k, s); put(q, m, k, s); put(r, m, k, s); };
+  const ribbon = (P, Nn, w, k, s, lift) => { for (let i = 1; i < P.length; i++) { const t = V3.sub(P[i], P[i - 1]); if (Math.hypot(...t) < 1e-4) continue; const S = [i - 1, i].map(j => { const side = V3.unit(V3.x(Nn[j], V3.sub(P[Math.min(P.length - 1, j + 1)], P[Math.max(0, j - 1)]))); return [V3.add(V3.add(P[j], side, w / 2), Nn[j], lift), V3.add(V3.add(P[j], side, -w / 2), Nn[j], lift)]; }); quad(S[0][0], S[0][1], S[1][1], S[1][0], Nn[i - 1], Nn[i], k, s); } };
+  const unit = Math.sqrt(M.P.reduce((t, p) => t + p.area, 0)) * .006 + .05;
+  for (const {m, A, B} of G.lines) {
+    const bad = seamInfo(M, m).bad === 'bad', half = m.f ? A.slice(0, (A.length >> 1) + 1) : A, other = m.f ? B.slice(0, half.length) : B;
+    for (const [E] of [[half], [other]]) { const P = E.map(v => X[v[0]]), Q = E.map((v, i) => V3.unit(V3.add(V3.mean(v.map(a => N[a])), V3.mean(other[i].map(a => N[a])), .6))); ribbon(P, Q, unit * (bad ? 3 : 1.5), bad ? [.9, .08, .14] : rgb(m.zip ? '#2b2b2f' : seamCol(m.i)), .75, unit * (bad ? .7 : .5)); if (m.zip) { ribbon(P, Q, 1.1, [.17, .17, .18], .2, .12); ribbon(P, Q, .3, [.85, .85, .86], .5, .2); } }
+  }
+  const pin = (P, V) => P.reduce((t, [i, w]) => V3.add(t, V[i], w), [0, 0, 0]);
+  for (const H2 of pins.hand) {
+    const h = M.handles, [a, b] = H2.map(q => pin(q[0], X)), dn = H2.map(q => pin(q[1], X)), up = V3.unit(V3.add(V3.unit(V3.sub(a, dn[0])), V3.unit(V3.sub(b, dn[1])))), ab = V3.sub(b, a), l = Math.hypot(...ab), e = V3.unit(ab), n = V3.unit(V3.x(e, up));
+    let lo = 0, hi = h.hl; const arc = r => { let s = 0, p = [-l / 2, 0]; for (let i = 1; i <= 40; i++) { const t = Math.PI * i / 40, q = [-Math.cos(t) * l / 2, r * Math.sin(t)]; s += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; } return s; };
+    for (let i = 0; i < 22; i++) { const r = (lo + hi) / 2; arc(r) > h.hl ? hi = r : lo = r; }
+    const P = [], Nn = [], Mi = V3.mean([a, b]); for (let i = 0; i <= 40; i++) { const t = Math.PI * i / 40; P.push(V3.add(V3.add(Mi, e, -Math.cos(t) * l / 2), up, lo * Math.sin(t))); Nn.push(n); } ribbon(P, Nn, h.hw, R ? [.7, .7, .68] : cloth3.main.map(v => v * .86), 0, 0);
+  }
+  if (pins.pocket) { const s = M.pocket.inside ? -1 : 1, P = pins.pocket.map(r => r.map(q => { const n = V3.unit(pin(q, N)).map(v => v * s); return [V3.add(pin(q, X), n, .35 + unit * .6), n]; })), k = R ? [.72, .72, .7] : cloth3[M.P[0].fab].map(v => Math.min(1, v * 1.12 + .05)); for (let r = 1; r < P.length; r++) for (let q = 1; q < P.length; q++) { const [a, b, e, f] = [P[r - 1][q - 1], P[r][q - 1], P[r][q], P[r - 1][q]]; s > 0 ? quad(a[0], b[0], e[0], f[0], a[1], e[1], k, 0) : quad(a[0], f[0], e[0], b[0], a[1], e[1], k, 0); } const rim = [...P[0], ...P.slice(1).map(r => r.at(-1)), ...P.at(-1).slice(0, -1).reverse(), ...P.slice(0, -1).reverse().map(r => r[0])]; ribbon(rim.map(p => p[0]), rim.map(p => p[1]), unit * 1.1, [1, 1, 1], .8, unit * .3); }
+  // camera: keep the whole shape in view, and follow it calmly while it moves
+  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < out.length; i += 10) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], out[i + k]); hi[k] = Math.max(hi[k], out[i + k]); }
+  const mid = lo.map((v, k) => (v + hi[k]) / 2), rad = Math.hypot(...hi.map((v, k) => v - lo[k])) / 2, f = cam ? .2 : 1; cam ||= {o: mid, r: rad}; const o = Fit.res ? mid : V3.add(cam.o, V3.sub(mid, cam.o), f), r = Fit.res ? rad : cam.r + (rad - cam.r) * f;
+  const cy = Math.cos(Fit.yaw), sy = Math.sin(Fit.yaw), cp = Math.cos(Fit.pitch), sp = Math.sin(Fit.pitch), asp = W / H;
+  gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW);
+  gl.uniformMatrix3fv(Fit.u.r, false, [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); gl.uniform3fv(Fit.u.o, o); gl.uniform4f(Fit.u.k, 1 / r, Fit.zoom * (asp > 1 ? 1 / asp : 1), Fit.zoom * (asp > 1 ? 1 : asp), 0); gl.drawArrays(gl.TRIANGLES, 0, out.length / 10);
+  return {o, r};
+}
+/* ---------- actions ---------- */
+const fitM = () => fitModel(curDesign(), UI.fit.set), refs = (M, L) => L.map(e => [`${M.P[e.pi].id}/${M.P[e.pi].sides[e.si].key}`, e.dir]);
+const seamEdit = fn => { const d = curDesign(); userEdit(); UI.lastChange = 0; change(d, fn); UI.lastChange = 0; };
+const clearPick = () => Object.assign(UI.fit, {a: [], b: [], side: 'a', sel: null});
+function tapEdge(pi, si) {
+  const U = UI.fit, M = fitM(), m = inSeam(M, pi, si), had = ['a', 'b'].find(k => U[k].some(e => e.pi === pi && e.si === si));
+  if (m) { if (U.a.length) return toast(`That edge is already in ${m.name.toLowerCase()}.`); U.sel = m.i; }
+  else if (had) { U[had] = U[had].filter(e => e.pi !== pi || e.si !== si); if (!U.a.length) { U.a = U.b; U.b = []; } U.side = U.a.length && had === 'b' ? 'b' : U.a.length ? 'b' : 'a'; }
+  else { U.sel = null; U[U.side].push({pi, si}); if (U.side === 'a' && U.a.length === 1 && !U.b.length) U.side = 'b'; }
+  fitDraw(`[data-fe="${pi}.${si}"]`);
+}
+Object.assign(A, {
+  fitgo: () => $('#fit').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'}),
+  fset: b => { const on = UI.fit.on; UI.fit = {...F0(), set: b.dataset.id, on}; Fit.key = null; fitDraw(`[data-act=fset][data-id="${b.dataset.id}"]`); },
+  fgo: () => { clearPick(); UI.fit.on = true; UI.fit.spots = false; Fit.key = null; fitDraw('canvas'); },
+  fback: () => { UI.fit.on = false; fitDraw('[data-act=fgo]'); },
+  fzoom: b => fitZoom(+b.dataset.id),
+  fspots: b => { UI.fit.spots = !!b.dataset.id; fitSpotsUI(); Fit.paint?.(); },
+  fside: b => { UI.fit.side = b.dataset.id; fitDraw(`[data-act=fside][data-id=${b.dataset.id}]`); },
+  fclear: () => { clearPick(); fitDraw(); },
+  fsel: b => { const on = UI.fit.on; clearPick(); UI.fit.on = false; UI.fit.sel = +b.dataset.id; fitDraw(`#fit .selbar button:not([disabled])`); if (on) A.fitgo(); },
+  fround: () => {
+    const U = UI.fit, M = fitM(), k = U[U.side].length ? U.side : 'a', e = U[k].at(-1), free = M.P[e.pi].sides.map((z, si) => ({pi: e.pi, si, z})).filter(x => x.z.len >= .05), o = k === 'a' ? 'b' : 'a';
+    if (free.some(x => inSeam(M, x.pi, x.si) || U[o].some(y => y.pi === x.pi && y.si === x.si))) return toast('Part of this outline is already used.');
+    const i = free.findIndex(x => x.si === e.si); U[k] = [...U[k].filter(x => x.pi !== e.pi), ...[...free.slice(i), ...free.slice(0, i)].map(({pi, si}) => ({pi, si}))]; if (!U[o].length) U.side = o; fitDraw();
+  },
+  fhalf: () => { const M = fitM(), a = refs(M, UI.fit.a.map(e => ({...e, dir: 1}))); clearPick(); seamEdit(d => d.seams.push({a, b: [], f: true, g: false})); },
+  fsew: () => { const M = fitM(), m = makeSeam(M, UI.fit.a, UI.fit.b); clearPick(); seamEdit(d => d.seams.push({a: refs(M, m.a), b: refs(M, m.b), g: false, f: false})); toast('Seam made.', () => A.undo()); },
+  fswap: () => { const i = UI.fit.sel; seamEdit(d => { d.seams[i].b = [...d.seams[i].b].reverse().map(([r, k]) => [r, -k]); }); },
+  fdel: () => { const i = UI.fit.sel; clearPick(); seamEdit(d => d.seams.splice(i, 1)); toast('Seam removed.', () => A.undo()); },
+});
+document.addEventListener('click', e => { const h = e.target.closest?.('[data-fe]'); if (h) tapEdge(...h.dataset.fe.split('.').map(Number)); });
+document.addEventListener('keydown', e => { const h = e.target.closest?.('[data-fe]'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapEdge(...h.dataset.fe.split('.').map(Number)); } });
+document.addEventListener('change', e => { if (e.target.id === 'fgather') { const i = UI.fit.sel, g = e.target.checked; seamEdit(d => { d.seams[i].g = g; }); } });

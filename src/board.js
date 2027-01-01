@@ -60,13 +60,13 @@ function shapeControls(d) {
 }
 /* ---------- actions ---------- */
 const stopDraw = () => { UI.draw = null; UI.sel = null; UI.hot = null; UI.view = null; };
-const editShape = (fn, msg) => { const d = curDesign(), s = curShape(d), had = d.links.length; let ok = true; change(d, d => { const i = d.shapes.findIndex(z => z.id === s.id), n = fn(s, d); if (n === null) ok = false; else if (n) d.shapes[i] = n; }, true); const lost = curDesign().links.length < had; if (!ok) toast('That does not work for this shape.'); else if (msg || lost) toast((msg || '') + (lost ? ' Some links of this piece were removed.' : ''), () => A.undo()); };
+const editShape = (fn, msg) => { const d = curDesign(), s = curShape(d), had = d.links.length, sm = d.seams.length; let ok = true; change(d, d => { const i = d.shapes.findIndex(z => z.id === s.id), n = fn(s, d); if (n === null) ok = false; else if (n) d.shapes[i] = n; }, true); const lost = [curDesign().links.length < had && 'links', curDesign().seams.length < sm && 'seams'].filter(Boolean).join(' and '); if (!ok) toast('That does not work for this shape.'); else if (msg || lost) toast((msg || '') + (lost ? ` Some ${lost} of this piece were removed.` : ''), () => A.undo()); };
 const freeName = (d, n) => { let x = n, i = 2; while (d.shapes.some(s => s.name === x)) x = `${n} ${i++}`; return x; };
 const addShape = s => { change(curDesign(), d => { d.shapes.push(s); UI.shape = s.id; }, true); userEdit(); };
 const newPar = (s, k, v, name) => { let i = 0; while (s.par['q' + i]) i++; s.par['q' + i] = {k, v: r2(v), name}; return 'q' + i; };
 const letter = s => { let i = 0; while (s.pts.some(p => p.l === LET(i))) i++; return LET(i); };
 Object.assign(A, {
-  dstart: () => { stopDraw(); UI.draw = {mirror: UI.lastMirror || '', pts: [], zoom: UI.zoom || 60}; render(); $('.board')?.scrollIntoView({block: 'nearest'}); },
+  dstart: () => { stopDraw(); UI.draw = {mirror: UI.lastMirror || '', pts: [], zoom: UI.zoom || 60}; render(); $('.board:not(.fit)')?.scrollIntoView({block: 'nearest'}); },
   dcancel: () => { stopDraw(); render(); },
   dback: () => { UI.draw.pts.pop(); UI.draw.hover = null; redrawBoard(); },
   dmirror: b => { const D = UI.draw; D.mirror = UI.lastMirror = b.dataset.id; if (D.pts.length) toast('Started again with the new mirror setting.'); D.pts = []; redrawBoard(); },
@@ -84,7 +84,7 @@ Object.assign(A, {
     addShape(s);
   },
   pickshape: b => { stopDraw(); UI.shape = b.dataset.id; redrawBoard(); },
-  smirror: b => { UI.sel = null; if (curShape(curDesign()).mirror !== b.dataset.id) editShape(s => setMirror(s, b.dataset.id), 'Mirror changed. The sliders were made again.'); },
+  smirror: b => { UI.sel = null; if (curShape(curDesign()).mirror !== b.dataset.id) editShape((s, d) => { const n = setMirror(s, b.dataset.id); if (n) d.seams = d.seams.filter(m => ![...m.a, ...m.b].some(e => e[0].startsWith(s.id + '/'))); return n; }, 'Mirror changed. The sliders were made again.'); },
   flip: b => { UI.sel = null; editShape(s => flipShape(s, b.dataset.id), 'Flipped.'); },
   dupshape: () => { const d = curDesign(), s = JSON.parse(JSON.stringify(curShape(d))); s.id = uid(); s.name = freeName(d, s.name); stopDraw(); addShape(s); },
   delshape: () => { stopDraw(); const n = curShape(curDesign()).name; editShape((s, d) => { d.shapes = d.shapes.filter(z => z.id !== s.id); }, `Deleted “${n}”.`); },
@@ -126,7 +126,7 @@ Object.assign(A, {
 });
 /* ---------- pointer ---------- */
 const redrawBoard = () => {
-  const b = $('.board'); if (!b) return;
+  const b = $('.board:not(.fit)'); if (!b) return;
   if (ptr) {                                      // keep the canvas itself while a finger is on it, or the browser drops the touch
     const n = document.createElement('div'); n.innerHTML = board(curDesign());
     const a = $('#canvas'), c = n.querySelector('#canvas'); a.setAttribute('viewBox', c.getAttribute('viewBox')); a.innerHTML = c.innerHTML;
