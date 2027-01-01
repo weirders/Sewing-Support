@@ -52,7 +52,7 @@ function fitModel(d, set) {
       const g = shapeSides(s), sym = !!s.mirror || !shapePiece(s).drawn || evenShape(ringOf(g.sides));
       for (let i = 0; i < Math.min(s.qty, 12); i++) {
         const mir = s.pair && i % 2 === 1, sides = g.sides.map(z => ({...z, pts: z.pts.map(p => mir ? [-p[0], p[1]] : p)}));
-        P.push({id: `${s.id}/${i}`, shape: s.id, copy: i, name: s.name + (s.qty > 1 ? ' ' + (i + 1) : ''), fab: s.fab, sides, sym, bad: g.bad || g.thin, thin: g.thin, sa: s.sa, cut: g.cut.map(p => mir ? [-p[0], p[1]] : p)});
+        P.push({id: `${s.id}/${i}`, shape: s.id, copy: i, name: s.qty < 2 ? s.name : d.shapes.some(x => x !== s && new RegExp(`^${s.name.replace(/\W/g, '\\$&')} \\d+$`).test(x.name)) ? `${s.name}, copy ${i + 1}` : `${s.name} ${i + 1}`, fab: s.fab, sides, sym, bad: g.bad || g.thin, thin: g.thin, sa: s.sa, cut: g.cut.map(p => mir ? [-p[0], p[1]] : p)});
       }
     }
     const at = new Map(); P.forEach((p, pi) => p.sides.forEach((z, si) => at.set(`${p.id}/${z.key}`, [pi, si])));
@@ -79,17 +79,24 @@ function fitModel(d, set) {
 /* ---------- seams ---------- */
 const chainLen = (M, L) => L.reduce((t, e) => t + M.P[e.pi].sides[e.si].len, 0);
 const elts = m => [...m.a.map(e => [e, 1]), ...m.b.map(e => [e, -1])];
+/* seams on edges that an earlier seam already holds, with those earlier seams: Map(seam -> [seams]) */
+function overSeams(M) {
+  const by = new Map(), out = new Map();
+  for (const m of M.S) { const on = new Set(); for (const [e] of elts(m)) { const k = e.pi + '.' + e.si, L = by.get(k) || []; L.forEach(x => on.add(x)); by.set(k, [...L, m]); } if (on.size) out.set(m, [...on].sort((a, b) => a.i - b.i)); }
+  return out;
+}
 /* Which pieces hang together, and which are turned over. In a shape with an inside and an outside,
    turn x winding x direction is the same along one side of a seam and opposite on the other. */
 function parity(M) {
   const up = M.P.map((_, i) => i), sg = M.P.map(() => 1), twist = [];
   const find = i => { let s = 1; while (up[i] !== i) { s *= sg[i]; i = up[i]; } return [i, s]; };
-  for (const m of M.S) {
+  const over = overSeams(M);                      // a seam over an earlier one adds a layer, so inside and outside say nothing there
+  for (const m of [...M.S.filter(m => !over.has(m)), ...over.keys()]) {
     const E = elts(m); if (!E.length) continue;
     const [e0, k0] = E[0], v0 = M.P[e0.pi].sgn * e0.dir * k0;
     for (const [e, k] of E.slice(1)) {
       const rel = v0 * M.P[e.pi].sgn * e.dir * k, [ra, sa] = find(e0.pi), [rb, sb] = find(e.pi);
-      if (ra === rb) { if (sa * sb !== rel) { twist.push(m); break; } } else { up[rb] = ra; sg[rb] = sa * sb * rel; }
+      if (ra === rb) { if (sa * sb !== rel && !over.has(m)) { twist.push(m); break; } } else { up[rb] = ra; sg[rb] = sa * sb * rel; }
     }
   }
   return {find, twist};
@@ -153,6 +160,9 @@ function makeSeam(M, A, B) {
   const ra = lay(ga, 1), rb = lay(gb, -1), perms = L => L.length < 2 || L.length > 4 ? [L] : L.flatMap((x, i) => perms([...L.slice(0, i), ...L.slice(i + 1)]).map(p => [x, ...p]));
   let a = ra.flat(), b = rb.flat(), top = touch.score(a, b);
   for (const p of perms(ra)) for (const q of perms(rb)) { const x = p.flat(), y = q.flat(), n = touch.score(x, y); if (n > top + 1e-6) { top = n; a = x; b = y; } }
+  // over an earlier seam the corners that already lie together decide which end goes to which, not inside and outside
+  const held = new Set(M.S.flatMap(m => elts(m).map(([e]) => e.pi + '.' + e.si)));
+  if ([...a, ...b].some(e => held.has(e.pi + '.' + e.si))) { const back = [...b].reverse().map(e => ({...e, dir: -e.dir})); if (touch.score(a, back) > touch.score(a, b) + 1e-6) b = back; }
   // all the way round: start where the corners of both sides meet best
   const whole = (E, gs) => gs.length === 1 && E.length > 1 && E.length === M.P[E[0].pi].sides.filter((z, i) => z.len >= .05 || E.some(e => e.si === i)).length;
   const best = (E, F) => { const at = L => { const T = chainLen(M, L) || 1; let c = 0; return L.map(e => (c += M.P[e.pi].sides[e.si].len) / T); }, f = at(F); return E.map((_, i) => [...E.slice(i), ...E.slice(0, i)]).map(R => { const r = at(R); return [f.reduce((t, x) => t + Math.min(...r.map(y => Math.abs(x - y))), 0) + r.reduce((t, x) => t + Math.min(...f.map(y => Math.abs(x - y))), 0), R]; }).reduce((m, x) => x[0] < m[0] - 1e-6 ? x : m)[1]; };
@@ -230,19 +240,22 @@ function meshAt(M, S, use, H) {
   const stops = new Map(), fr = new Map(); let ok = true;            // edge -> fractions along it, in its own direction
   for (const m of S) {
     const K = seamStops(M, m, H); stops.set(m, K);
-    const put = (E, c) => { const T = chainLen(M, E); let at = 0; for (const e of E) { const l = M.P[e.pi].sides[e.si].len / T, a = at; at += l; if (l < 1e-9) continue; const f = []; K.forEach((q, k) => { const t = (q[c] - a) / l; if (t > -1e-6 && t < 1 + 1e-6) f.push([e.dir > 0 ? t : 1 - t, k]); }); f.sort((x, y) => x[0] - y[0]); fr.set(e.pi + '.' + e.si, f); } };
+    const put = (E, c) => { const T = chainLen(M, E); let at = 0; for (const e of E) { const l = M.P[e.pi].sides[e.si].len / T, a = at; at += l; if (l < 1e-9) continue; const f = []; K.forEach((q, k) => { const t = (q[c] - a) / l; if (t > -1e-6 && t < 1 + 1e-6) f.push([e.dir > 0 ? t : 1 - t, k]); });
+      const id = e.pi + '.' + e.si, all = fr.get(id) || [], tol = all.length ? Math.min(.02, .3 * H / M.P[e.pi].sides[e.si].len) + 1e-6 : 0;   // an edge can be in several seams: share the points that lie together
+      for (const [t, k] of f) { const o = tol && all.filter(q => Math.abs(q[0] - t) < tol && !q[1].some(x => x[0] === m)).sort((x, y) => Math.abs(x[0] - t) - Math.abs(y[0] - t))[0]; if (o) o[1].push([m, k]); else all.push([t, [[m, k]]]); }
+      fr.set(id, all.sort((x, y) => x[0] - y[0])); } };
     put(m.a, 0); if (!m.f) put(m.b, 1);
   }
   const fx = [], fy = [], piece = [], tris = [], cons = [], stitch = [], info = [], border = [];
-  const ids = new Map();                          // edge -> [[vertex, stop]]
+  const ids = new Map();                          // edge -> [[vertex, [[seam, stop]]]]
   for (const pi of use) {
     const p = M.P[pi], base = fx.length, P = [], loops = [];
     p.sides.forEach((z, si) => {
       if (z.len < .05 && !fr.has(pi + '.' + si)) { loops.push(null); return; }
-      const n = Math.max(1, Math.round(z.len / H)), f = fr.get(pi + '.' + si) || Array.from({length: n + 1}, (_, i) => [i / n, null]);
+      const n = Math.max(1, Math.round(z.len / H)), f = fr.get(pi + '.' + si) || Array.from({length: n + 1}, (_, i) => [i / n, []]);
       loops.push(f.map(([t, k], i) => { if (i < f.length - 1) P.push(along(z.pts, t)); return [base + P.length - (i < f.length - 1 ? 1 : 0), k]; }));
     });
-    const nb = P.length; loops.forEach((l, si) => { if (!l) return; l.at(-1)[0] = base + (l.at(-1)[0] - base) % nb; ids.set(pi + '.' + si, l); for (let i = 1; i < l.length; i++) border.push([l[i - 1][0], l[i][0], l[i][1] !== null ? 1 : 0]); });
+    const nb = P.length; loops.forEach((l, si) => { if (!l) return; l.at(-1)[0] = base + (l.at(-1)[0] - base) % nb; ids.set(pi + '.' + si, l); for (let i = 1; i < l.length; i++) border.push([l[i - 1][0], l[i][0], l[i][1].length ? 1 : 0]); });
     const ring = P.slice(), B = bbox(ring); let row = 0;
     for (let y = B.y + H * .5; y < B.y + B.h; y += H * .866, row++) for (let x = B.x + (row % 2 ? H * .5 : H * .25); x < B.x + B.w; x += H) if (inPoly(ring, x, y) && ring.every(b => Math.hypot(b[0] - x, b[1] - y) > H * .6)) P.push([x, y]);
     let got = 0; const seen = new Map(), D = (i, j) => Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]);
@@ -257,7 +270,7 @@ function meshAt(M, S, use, H) {
   }
   const lines = [];
   for (const m of S) {
-    const K = stops.get(m), at = E => { const r = K.map(() => []); for (const e of E) for (const [v, k] of ids.get(e.pi + '.' + e.si) || []) if (!r[k].includes(v)) r[k].push(v); return r; };
+    const K = stops.get(m), at = E => { const r = K.map(() => []); for (const e of E) for (const [v, T] of ids.get(e.pi + '.' + e.si) || []) for (const [x, k] of T) if (x === m && !r[k].includes(v)) r[k].push(v); return r; };
     const A = at(m.a), B = m.f ? [...A].reverse() : at(m.b); lines.push({m, A, B});
     K.forEach((_, k) => { if (m.f && k > K.length / 2) return; for (const a of A[k]) for (const b of B[k]) if (a !== b) stitch.push([a, b]); });
     if (m.g && !m.f) { // gathers: the longer edge gets the length it is pulled up to
@@ -395,11 +408,12 @@ function fitResult(G, x) {
 }
 const TIGHT = .035;                               // 3.5% longer or shorter than it was cut
 /* stored seams: keep only what still points at an edge, each edge in one seam */
+const seamId = m => [...m.a, ...m.b].map(e => e[0]).sort().join(' ');   // the same edges, whichever way round
 function normSeams(seams, shapes) {
-  const ok = new Set(shapes.flatMap(s => { const K = [...sideKeys(s)]; return Array.from({length: Math.min(12, s.qty)}, (_, i) => K.map(k => `${s.id}/${i}/${k}`)).flat(); })), used = new Set();
+  const ok = new Set(shapes.flatMap(s => { const K = [...sideKeys(s)]; return Array.from({length: Math.min(12, s.qty)}, (_, i) => K.map(k => `${s.id}/${i}/${k}`)).flat(); })), had = new Set();
   return (Array.isArray(seams) ? seams : []).slice(0, 200).flatMap(m => {
     const side = L => (Array.isArray(L) ? L : []).map(e => [String(e?.[0]), e?.[1] === -1 ? -1 : 1]), a = side(m?.a), b = m?.f ? [] : side(m?.b), all = [...a, ...b].map(e => e[0]);
-    if (!a.length || (m.f ? a.length > 1 : !b.length) || new Set(all).size < all.length || all.some(r => !ok.has(r) || used.has(r))) return [];
-    all.forEach(r => used.add(r)); return [{a, b, g: !!m.g, f: !!m.f}];
+    if (!a.length || (m.f ? a.length > 1 : !b.length) || new Set(all).size < all.length || all.some(r => !ok.has(r))) return [];
+    const id = seamId({a, b}); if (had.has(id)) return []; had.add(id); return [{a, b, g: !!m.g, f: !!m.f}];
   });
 }
