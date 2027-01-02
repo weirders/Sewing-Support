@@ -108,6 +108,25 @@ assert.deepEqual(normSeams([null, {a: 'x', b: [[1, 2]]}, {a: [['nope/0/A-B.0', 1
   count([poly('net', [[10, 0], [20, 0], [20, 10], [30, 10], [30, 20], [20, 20], [20, 40], [10, 40], [10, 20], [0, 20], [0, 10], [10, 10]])], 3, 'cube');
   count([poly('top', [[0, 0], [10, 0], [15, 10], [20, 0], [30, 0], [30, 40], [0, 40]], 2)], 3, 'a neckline stays open'); count([box('cloth', 40, 30)], 0); count([box('front', 40, 40, 2), box('handle', 60, 5, 2), box('pocket', 18, 16)], 3); count([], 0);
 }
+/* folds: a crease along a line in a piece */
+{
+  const two = [[['front/0/A-B'], ['front/1/A-B']], [['front/0/B-C'], ['front/1/D-A']], [['front/0/D-A'], ['front/1/B-C']]], d = sewn([box('front', 20, 20, 2)], two), fold = (a, b, x = {}) => ({s: 'front', a, b, dir: 1, deg: 90, ...x});
+  const bend = f => { const M = fitModel({...d, folds: [f]}, 'own'), G = fitMesh(M), q = clothSim(G, fitPlace(G), () => CLOTHFEEL.cotton), own = G.creases.filter(c => M.P[c.q.pi].id === 'front/0'); while (!q.done) q.step(); assert.ok(G.ok && own.length > 2, 'the mesh follows the fold');
+    const X = i => [q.x[i * 3], q.x[i * 3 + 1], q.x[i * 3 + 2]], n = (a, b, e) => V3.unit(V3.x(V3.sub(X(b), X(a)), V3.sub(X(e), X(a))));
+    return own.reduce((t, c) => t + Math.acos(Math.max(-1, Math.min(1, V3.dot(n(c.u, c.v, c.w), n(c.v, c.u, c.o))))) * 180 / Math.PI, 0) / own.length; };
+  near(bend(fold(['B-C.0', .5], ['D-A.0', .5])), 90, 20); near(bend(fold(['B-C.0', .5], ['D-A.0', .5], {dir: -1, deg: 40})), 40, 20);
+  assert.equal(normFolds([fold(['B-C.0', .5], ['D-A.0', .5]), fold(['X-Y.0', .5], ['D-A.0', .5]), {s: 'gone'}, null], d.shapes).length, 1, 'folds of edges that are gone are dropped');
+  assert.deepEqual(badOf({...d, folds: [fold(['B-C.0', .5], ['D-A.0', .5])]}), []); assert.ok(badOf({...d, folds: [fold(['B-C.0', .1], ['B-C.0', .9])]}).some(t => t.startsWith('Fold 1')), 'a fold on the edge itself is left out');
+  assert.ok(steps({...d, folds: [fold(['B-C.0', .5], ['D-A.0', .5])]}).some(s => s.t === 'Press the folds'));
+}
+/* the parts of one side in the wrong order, on a pouch with boxed ends */
+{
+  const P = [[0, 0], [24, 0], [24, 4], [20, 4], [23, 8], [24, 8], [24, 16], [23, 16], [20, 20], [24, 20], [24, 24], [0, 24], [0, 20], [4, 20], [1, 16], [0, 16], [0, 8], [1, 8], [4, 4], [0, 4]].map(([x, y]) => ({x, y, r: 0}));
+  const d = sewn([{...fromPoints(P, '', {}, 1, {id: 'body', name: 'body', qty: 1})}, box('zip', 24, 1)], [[['zip/0/C-D'], ['body/0/K-L']], [['zip/0/A-B'], ['body/0/A-B']], [['body/0/I-J'], ['body/0/H-I']], [['body/0/D-E'], ['body/0/C-D']], [['body/0/F-G'], ['body/0/B-C', 'body/0/J-K']]]);
+  const M = fitModel(d, 'own'), keys = L => L.map(e => M.P[e.pi].sides[e.si].key); assert.ok(!badOf(d).some(t => /wrong order/.test(t)), 'the right order passes');
+  const bad = {...d, seams: d.seams.map((m, i) => i === 4 ? {...m, b: [...m.b].reverse()} : m)}; assert.ok(badOf(bad).some(t => /wrong order/.test(t)), 'the wrong order is found');
+  const W = fitModel(bad, 'own'), fix = betterOrder(W, W.S[4]); assert.ok(fix); assert.deepEqual(keys(fix.b), keys(M.S[4].b));
+}
 /* an edge in several seams: a layer sewn over a seam that is already there */
 {
   const front = box('front', 30, 20, 2), L = [[['front/0/B-C'], ['front/1/B-C']], [['front/0/C-D'], ['front/1/C-D']], [['front/0/D-A'], ['front/1/D-A']]], tab = box('tab', 20, 6), flap = box('flap', 30, 12);
