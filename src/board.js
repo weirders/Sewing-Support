@@ -87,7 +87,7 @@ Object.assign(A, {
     addShape(s);
   },
   pickshape: b => { stopDraw(); UI.shape = b.dataset.id; redrawBoard(); },
-  smirror: b => { UI.sel = null; if (curShape(curDesign()).mirror !== b.dataset.id) editShape((s, d) => { const n = setMirror(s, b.dataset.id); if (n) d.seams = d.seams.filter(m => ![...m.a, ...m.b].some(e => e[0].startsWith(s.id + '/'))); return n; }, 'Mirror changed. The sliders were made again.'); },
+  smirror: b => { UI.sel = null; if (curShape(curDesign()).mirror !== b.dataset.id) editShape((s, d) => { const n = setMirror(s, b.dataset.id); if (n) d.folds = (d.folds || []).filter(f => f.s !== s.id); if (n) d.seams = d.seams.filter(m => ![...m.a, ...m.b].some(e => e[0].startsWith(s.id + '/'))); return n; }, 'Mirror changed. The sliders were made again.'); },
   flip: b => { UI.sel = null; editShape(s => flipShape(s, b.dataset.id), 'Flipped.'); },
   dupshape: () => { const d = curDesign(), s = JSON.parse(JSON.stringify(curShape(d))); s.id = uid(); s.name = freeName(d, s.name); stopDraw(); addShape(s); },
   delshape: () => { stopDraw(); const n = curShape(curDesign()).name; editShape((s, d) => { d.shapes = d.shapes.filter(z => z.id !== s.id); }, `Deleted “${n}”.`); },

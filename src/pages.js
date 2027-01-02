@@ -359,7 +359,8 @@ The seams are already filled in. Choose **Sew together in 3D**, drag the shape t
 4. Your first tap is one side of the seam, every later tap joins the other side. For a strip round a bag, tap the long edge of the strip and then the three edges it follows.
 5. An edge can be in more than one seam, for example when you stitch a tab or a strip over a seam that is already there. Tap its number and choose **Sew another seam on** that edge.
 6. Under **Sewing order** you drag the seams into the order you sew them. That order is also used in the steps.
-7. **Use the whole outline** is for a round base. **Fold this edge in half** is for one piece of cloth folded double.
+7. **Add a fold** makes the cloth bend along a line you choose. Tap where it starts and where it ends on the outline. Then set the direction and the angle, also while you look at the 3D shape.
+8. **Use the whole outline** is for a round base. **Fold this edge in half** is for one piece of cloth folded double.
 
 Do you need a front and a back? Set the count of the piece to 2.
 

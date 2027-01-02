@@ -82,7 +82,8 @@ function steps(d) {
   const seam = st('join', fm === 'k' ? 'B1' : 'A1'), top = st('top', fm === 'k' ? 'B1' : 'A1'), slow = {...seam, slow: 1};
   add('Cut the pieces', P.map(q => `- ${q.qty} × **${q.name}** ${q.w} × ${q.h} cm${q.drawn ? ' (drawn shape)' : ''}${q.pair ? ', half of them mirrored' : ''}, ${q.fab === 'main' ? 'main fabric' : 'lining fabric'}`).join('\n') + `\n\nCheck the [[Grainline]]. ${P.some(q => q.c) ? `Cut the ${r1(p.d / 2)} cm squares out of the bottom corners too.` : ''}`);
   if (d.type === 'free') {
-    const M = fitModel(d, 'own'), over = overSeams(M);
+    const M = fitModel(d, 'own'), over = overSeams(M), F = M.folds.filter(f => f.ok);
+    if (F.length) add('Press the folds', F.map(f => `- ${foldName(M, f)}: ${f.dir ? `fold ${f.dir > 0 ? 'the wrong sides' : 'the right sides'} towards each other` : 'a crease both ways'}`).join('\n'));
     for (const m of M.S) { const q = seamInfo(M, m), on = over.get(m); add(`Sew ${m.f ? `${sideName(M, m.a)}, folded in half` : `${sideName(M, m.a)} to ${sideName(M, m.b)}`}`, `Right sides together, ${r1(q.a)} cm${m.g ? ', gather the longer side first' : ''}.${on ? ` This goes over ${on.map(x => `${sideName(M, x.a)} to ${x.f ? 'itself' : sideName(M, x.b)}`).join(' and ')}, so there are more layers. [[Sewing thick layers]]` : ''}`, on ? slow : seam); }
   }
   if (d.type === 'free') { add('Your own steps', `${d.seams?.length ? 'You set the order of the seams under Test fit. Write anything else' : 'This design has only your own pieces. Write the steps'} in the notes, or in a wiki page. Help: [[Drawing your own pieces]]`); return S; }
