@@ -299,7 +299,7 @@ function designView(id) {
   if (!d) return designsView();
   autoApply(d);
   const back = linksTo(d), en = UI.editing === d.id;
-  return `<div class="studio"><div class="head"><input id="dname" class="title" value="${esc(d.name)}" aria-label="Design name" maxlength="90"><div class="acts"><button class="pri" data-act="sew">Start sewing</button><button data-act="fitgo">Test fit</button><button data-act="undo" ${UI.undo[d.id]?.length ? '' : 'disabled'}>Undo</button><button data-act="print">Print pattern</button><button data-act="copyd">Duplicate</button><button data-act="deld">Delete</button></div></div>
+  return `<div class="studio"><div class="head"><input id="dname" class="title" value="${esc(d.name)}" aria-label="Design name" maxlength="90"><div class="acts"><button class="pri" data-act="sew">Start sewing</button><button data-act="fitgo">Test fit</button><button data-act="undo" ${UI.undo[d.id]?.length ? '' : 'disabled'}>Undo</button><button data-act="print">Print pattern</button><button data-act="project">Project pieces</button><button data-act="copyd">Duplicate</button><button data-act="deld">Delete</button></div></div>
     <div class="work"><form class="ctl" id="ctl" aria-label="Sizes and fabric">${controls(d)}</form><div class="out"><div id="top2">${d.type === 'free' ? board(d) : ''}<div id="pics">${pictures(d)}</div>${d.type === 'free' ? '' : board(d)}${fitSection(d)}</div>
       <section><h2>Cut list</h2><div id="cuts">${cuts(d)}</div></section>
       <section><h2>Steps</h2><div id="steps">${stepList(d)}</div></section>
@@ -544,6 +544,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 //BOARD
 //FITVIEW
 //IMPORT
+//PROJECT
 (async () => {
   await Store.open();
   meta = {...meta, ...(Store.get('meta') || {})};

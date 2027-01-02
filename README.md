@@ -7,6 +7,7 @@ A sewing wiki, stitch chooser and small design studio for the Singer Heavy Duty 
 - **Test fit**: join flat pieces along their seams and close them into a 3D shape in the browser. It checks edge lengths, twisted or missing seams, and shows where cloth is tight or too full. Seams are made automatically where edges clearly belong together, and a small 3D window shows the result while you draw.
 - **From a PDF**: give it a sewing pattern and it finds the pieces, tapes the sheets together, reads names and counts, and makes a design after you checked them. Scanned patterns work too.
 - **Designs**: resize a zip pouch or tote, or draw your own pieces. Every size in a drawing becomes a slider, shapes can be mirrored, and sliders can be linked so they size together. Gives a cut list, fabric layout, steps, saved versions and a real-size A4 pattern.
+- **Projector**: shows the pieces at real size on the cutting table. Calibrate with four corners for a slanted projection, and fill in the height of the fabric above the table.
 
 Data is kept per browser. Use **Backup** to save a file, or to move your work to another device.
 
