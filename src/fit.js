@@ -46,7 +46,7 @@ function evenShape(R) {
 const SETS = d => [...(d.type === 'free' ? [] : [['main', d.type === 'tote' && !d.p.lined ? 'Bag' : 'Outer'], ...(d.type === 'pouch' || d.p.lined ? [['lining', 'Lining']] : [])]), ...(d.type === 'free' || d.shapes.length ? [['own', 'Own pieces']] : [])];
 /* what is being fitted: {P: pieces, S: seams, ...extras drawn on top} */
 function fitModel(d, set) {
-  const P = [], S = [], M = {P, S, set, own: set === 'own'};
+  const P = [], S = [], M = {P, S, set, own: set === 'own', folds: []};
   if (M.own) {
     for (const s of d.shapes) {
       const g = shapeSides(s), sym = !!s.mirror || !shapePiece(s).drawn || evenShape(ringOf(g.sides));
@@ -73,8 +73,30 @@ function fitModel(d, set) {
     if (d.type === 'tote' && p.d) M.note = `The opening is ${r1(p.w + p.d)} cm wide when the bag lies flat and the bottom is ${r1(p.w)} cm, because only the bottom corners are boxed.`;
     if (M.handles && p.hl < 2 * M.handles.at) M.warn = `The handles are ${r1(p.hl)} cm long, but their ends are ${r1(2 * M.handles.at)} cm apart. Make them longer.`;
   }
+  if (M.own) (d.folds || []).forEach((f, i) => P.forEach((p, pi) => {        // every copy of a piece is folded the same way
+    if (p.shape !== f.s || p.bad) return; const at = ([k, t]) => ({si: p.sides.findIndex(z => z.key === k), t}), a = at(f.a), b = at(f.b); if (a.si < 0 || b.si < 0) return;
+    M.folds.push({pi, a, b, dir: f.dir, deg: f.deg, i, ok: foldFits(p, a, b)});
+  }));
   P.forEach(p => { p.sgn = Math.sign(area(ringOf(p.sides))) || 1; p.sides.forEach(z => z.len = plen(z.pts)); p.area = Math.abs(area(ringOf(p.sides))); });
   return M;
+}
+/* ---------- folds ---------- */
+/* A fold runs straight between two places on the outline. Each place is [edge, fraction along it]. dir: 1 the right side gets a ridge, -1 a valley, 0 a crease that bends as far as the shape wants. */
+const foldEnd = (p, e) => along(p.sides[e.si].pts, e.t);
+function foldFits(p, a, b) {                       // the line has to stay inside the piece
+  const R = ringOf(p.sides), A = foldEnd(p, a), B = foldEnd(p, b), l = Math.hypot(B[0] - A[0], B[1] - A[1]); if (l < .3) return false;
+  return Array.from({length: 39}, (_, i) => (i + 1) / 40).every(t => inPoly(R, A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t)) && ![.25, .5, .75].some(t => { const x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t; return R.some((u, i) => { const v = R[(i + 1) % R.length], dx = v[0] - u[0], dy = v[1] - u[1], k = Math.max(0, Math.min(1, ((x - u[0]) * dx + (y - u[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(u[0] + dx * k - x, u[1] + dy * k - y) < .05; }); });
+}
+/* a place on the outline in words: a corner, or so many cm along an edge */
+function placeName(p, e) {
+  const z = p.sides[e.si], m = z.name.match(/^(\S+)–(\S+)( mirrored.*)?$/), l = z.len ?? plen(z.pts);
+  if (m && !m[3] && (e.t < .005 || e.t > .995)) return `corner ${e.t < .5 ? m[1] : m[2]}`;
+  return Math.abs(e.t - .5) < .005 ? `the middle of ${z.name}` : `${z.name} at ${r1(e.t * l)} cm`;
+}
+const foldName = (M, f) => `${M.P[f.pi].name}, ${placeName(M.P[f.pi], f.a)} to ${placeName(M.P[f.pi], f.b)}`;
+function normFolds(folds, shapes) {
+  const K = new Map(shapes.map(s => [s.id, sideKeys(s)])), at = e => Array.isArray(e) && typeof e[0] === 'string' && isFinite(e[1]) ? [e[0], Math.max(0, Math.min(1, +e[1]))] : null;
+  return (Array.isArray(folds) ? folds : []).slice(0, 100).flatMap(f => { const a = at(f?.a), b = at(f?.b), k = K.get(f?.s); return a && b && k?.has(a[0]) && k.has(b[0]) ? [{s: f.s, a, b, dir: [1, 0, -1].includes(f.dir) ? f.dir : 1, deg: Math.max(5, Math.min(180, +f.deg || 90))}] : []; });
 }
 /* ---------- seams ---------- */
 const chainLen = (M, L) => L.reduce((t, e) => t + M.P[e.pi].sides[e.si].len, 0);
@@ -138,6 +160,26 @@ function corners(M) {
   };
   return touch;
 }
+const permute = L => L.length < 2 || L.length > 4 ? [L] : L.flatMap((x, i) => permute([...L.slice(0, i), ...L.slice(i + 1)]).map(p => [x, ...p]));
+/* How far apart the corners are that a seam brings together, measured along the edges of the cloth as it is sewn so far. Small is natural. */
+function reach(M, touch = corners(M)) {
+  const at = (e, last) => touch.find(touch.end(e, last)), near = new Map(), add = (x, y, l) => near.set(x, [...(near.get(x) || []), [y, l]]), memo = new Map();
+  M.P.forEach((p, pi) => p.sides.forEach((z, si) => { if (z.len < .05) return; const a = at({pi, si, dir: 1}, false), b = at({pi, si, dir: 1}, true); add(a, b, z.len); add(b, a, z.len); }));
+  const from = x => { if (memo.has(x)) return memo.get(x); const D = new Map([[x, 0]]), todo = new Set([x]); while (todo.size) { const k = [...todo].reduce((a, b) => D.get(b) < D.get(a) ? b : a); todo.delete(k); for (const [y, l] of near.get(k) || []) if (D.get(k) + l < (D.get(y) ?? 1e9) - 1e-9) { D.set(y, D.get(k) + l); todo.add(y); } } memo.set(x, D); return D; };
+  return (a, b) => {
+    const cut = E => { const T = chainLen(M, E) || 1; let c = 0; return E.flatMap((e, i) => { const t = c / T; c += M.P[e.pi].sides[e.si].len; return [[t, at(e, false)], [c / T, at(e, true)]]; }); };
+    const A = cut(a), B = cut(b); let sum = 0, n = 0; for (const [t, x] of A) for (const [u, y] of B) if (Math.abs(t - u) < .01) { const d = from(x).get(y); if (d !== undefined) { sum += d; n++; } } return n ? sum / n : 0;
+  };
+}
+/* unbroken runs of edges within one side, as they are sewn */
+const runsOf = (M, L) => { const out = []; L.forEach(e => { const p = out.at(-1)?.at(-1), n = M.P[e.pi].sides.length; if (p && p.pi === e.pi && p.dir === e.dir && (p.si + e.dir + n) % n === e.si) out.at(-1).push(e); else out.push([e]); }); return out; };
+/* A seam whose parts are in an unlikely order, seen from the other seams: gives the better order, or null */
+function betterOrder(M, m) {
+  if (m.f || (m.a.length < 2 && m.b.length < 2) || overSeams(M).has(m)) return null;
+  const R = {...M, S: M.S.filter(x => x !== m)}, cost = reach(R), now = cost(m.a, m.b); let best = null;
+  for (const p of permute(runsOf(M, m.a))) for (const q of permute(runsOf(M, m.b))) { const a = p.flat(), b = q.flat(), c = cost(a, b); if (!best || c < best.c - 1e-6) best = {a, b, c}; }
+  return best && best.c < now * .5 && now - best.c > 2 ? best : null;
+}
 /* turn two taps into a seam: work out which end goes to which */
 function makeSeam(M, A, B) {
   const par = parity(M), ga = inOrder(M, A), gb = inOrder(M, B), e0 = ga[0][0], v0 = M.P[e0.pi].sgn, known = new Map(), touch = corners(M);
@@ -157,9 +199,9 @@ function makeSeam(M, A, B) {
     while (cur) { row.push(cur); left.splice(left.indexOf(cur), 1); cur = left.find(g => touch(cur.at(-1), g[0])) || left[0]; }
     return row;
   };
-  const ra = lay(ga, 1), rb = lay(gb, -1), perms = L => L.length < 2 || L.length > 4 ? [L] : L.flatMap((x, i) => perms([...L.slice(0, i), ...L.slice(i + 1)]).map(p => [x, ...p]));
-  let a = ra.flat(), b = rb.flat(), top = touch.score(a, b);
-  for (const p of perms(ra)) for (const q of perms(rb)) { const x = p.flat(), y = q.flat(), n = touch.score(x, y); if (n > top + 1e-6) { top = n; a = x; b = y; } }
+  const ra = lay(ga, 1), rb = lay(gb, -1), perms = permute, far = reach(M, touch);
+  let a = ra.flat(), b = rb.flat(), top = touch.score(a, b), low = far(a, b);
+  for (const p of perms(ra)) for (const q of perms(rb)) { const x = p.flat(), y = q.flat(), n = touch.score(x, y); if (n < top - 1e-6) continue; const c = far(x, y); if (n > top + 1e-6 || c < low - 1e-6) { top = n; low = c; a = x; b = y; } }
   // over an earlier seam the corners that already lie together decide which end goes to which, not inside and outside
   const held = new Set(M.S.flatMap(m => elts(m).map(([e]) => e.pi + '.' + e.si)));
   if ([...a, ...b].some(e => held.has(e.pi + '.' + e.si))) { const back = [...b].reverse().map(e => ({...e, dir: -e.dir})); if (touch.score(a, back) > touch.score(a, b) + 1e-6) b = back; }
@@ -189,11 +231,13 @@ function fitChecks(M) {
     else if (q.bad === 'ease') add('note', `${m.name}: ${L} is ${cm(q.diff)} longer than ${K}. That is little enough to ease in while you sew.`, at);
     else if (m.g && q.diff > .25) add('note', `${m.name}: ${cm(hi)} is gathered into ${cm(lo)}.`, at);
   }
+  for (const m of M.own ? M.S : []) if (!par.twist.includes(m) && betterOrder(M, m)) add('bad', `${m.name}: the parts of one side look to be in the wrong order, so corners that lie next to each other end up far apart.`, {seam: m.i, fix: 'order'});
   for (const m of par.twist) add('bad', `${m.name} twists the shape, so it has no clear inside and outside. Try “Swap the ends”.`, {seam: m.i});
   // pieces that only fit with their wrong side out
   const comp = new Map(); M.P.forEach((p, i) => { const [r, s] = par.find(i); comp.set(r, [...(comp.get(r) || []), {p, s}]); });
   for (const C of comp.values()) { const F = C.filter(x => !x.p.sym), plus = F.filter(x => x.s > 0), minus = F.filter(x => x.s < 0); if (plus.length && minus.length) (plus.length < minus.length ? plus : minus).forEach(({p}) => add('bad', `“${p.name}” only fits turned over, with its wrong side outside. Cut it mirrored: choose “Cut half of them mirrored”, or flip the piece.`)); }
   if (M.warn) add('bad', M.warn);
+  for (const f of M.folds) if (!f.ok && !M.P[f.pi].copy) add('bad', `Fold ${f.i + 1} on “${M.P[f.pi].name}” runs outside the piece, so it is left out.`, {fold: f.i});
   const sewn = new Set(M.S.flatMap(m => elts(m).map(([e]) => e.pi))), loose = M.P.filter((p, i) => !sewn.has(i) && !p.bad);
   if (loose.length && M.own) add('open', `Not sewn to anything yet: ${loose.map(p => p.name).join(', ')}.`);
   const open = M.P.flatMap((p, pi) => sewn.has(pi) ? [p.sides.map((z, si) => ({z, si})).filter(({z, si}) => z.len > .05 && !used.has(pi + '.' + si))].filter(L => L.length).map(L => `${p.name} ${L.length === p.sides.length ? 'all round' : L.map(x => x.z.name).join(' and ')} (${cm(L.reduce((t, x) => t + x.z.len, 0))})`) : []);
@@ -220,7 +264,7 @@ function delaunay(P) {
 /* matching places along both sides of a seam, as fractions [a, b]; every corner of either side gets one */
 function seamStops(M, m, H) {
   if (m.f) { const n = 2 * Math.max(1, Math.round(chainLen(M, m.a) / H / 2)); return Array.from({length: n + 1}, (_, i) => [i / n, 1 - i / n]); }
-  const La = chainLen(M, m.a), Lb = chainLen(M, m.b), L = Math.max(La, Lb), br = (E, T) => { let c = 0; return E.slice(0, -1).map(e => (c += M.P[e.pi].sides[e.si].len) / T); };
+  const La = chainLen(M, m.a), Lb = chainLen(M, m.b), L = Math.max(La, Lb), br = (E, T) => { let c = 0; const out = []; E.forEach((e, i) => { const l = M.P[e.pi].sides[e.si].len; for (const f of M.folds) if (f.ok && f.pi === e.pi) for (const q of [f.a, f.b]) if (q.si === e.si) { const t = (c + (e.dir > 0 ? q.t : 1 - q.t) * l) / T; if (t > .3 * H / T && t < 1 - .3 * H / T) out.push(t); } c += l; if (i < E.length - 1) out.push(c / T); }); return out.sort((a, b) => a - b).filter((t, i, L) => !i || t - L[i - 1] > 1e-6); };
   const A = br(m.a, La), B = br(m.b, Lb), K = [[0, 0]], near = .4 * H / L;
   while (A.length || B.length) {
     const a = A[0] ?? 9, b = B[0] ?? 9;
@@ -236,6 +280,7 @@ function fitMesh(M, goal = 850) {
   let H = Math.max(.35, Math.sqrt(use.reduce((t, i) => t + M.P[i].area, 0) * 1.16 / goal));
   for (let tries = 0; ; tries++, H *= .65) { const R = meshAt(M, S, use, H); if (R.ok || tries === 3) return R; }
 }
+const triArea = (a, b, c) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
 function meshAt(M, S, use, H) {
   const stops = new Map(), fr = new Map(); let ok = true;            // edge -> fractions along it, in its own direction
   for (const m of S) {
@@ -246,26 +291,34 @@ function meshAt(M, S, use, H) {
       fr.set(id, all.sort((x, y) => x[0] - y[0])); } };
     put(m.a, 0); if (!m.f) put(m.b, 1);
   }
+  const folds = M.folds.filter(f => f.ok), creases = [];
   const fx = [], fy = [], piece = [], tris = [], cons = [], stitch = [], info = [], border = [];
   const ids = new Map();                          // edge -> [[vertex, [[seam, stop]]]]
   for (const pi of use) {
     const p = M.P[pi], base = fx.length, P = [], loops = [];
     p.sides.forEach((z, si) => {
       if (z.len < .05 && !fr.has(pi + '.' + si)) { loops.push(null); return; }
-      const n = Math.max(1, Math.round(z.len / H)), f = fr.get(pi + '.' + si) || Array.from({length: n + 1}, (_, i) => [i / n, []]);
+      const n = Math.max(2, Math.round(z.len / H)), f = fr.get(pi + '.' + si) || Array.from({length: n + 1}, (_, i) => [i / n, []]);
+      for (const q of folds) if (q.pi === pi) for (const e of [q.a, q.b]) if (e.si === si) { const g = Math.min(...f.map(x => Math.abs(x[0] - e.t))) * z.len; if (g > .3 * H) { f.push([e.t, []]); f.sort((x, y) => x[0] - y[0]); } }   // a corner of the mesh where a fold starts
       loops.push(f.map(([t, k], i) => { if (i < f.length - 1) P.push(along(z.pts, t)); return [base + P.length - (i < f.length - 1 ? 1 : 0), k]; }));
     });
     const nb = P.length; loops.forEach((l, si) => { if (!l) return; l.at(-1)[0] = base + (l.at(-1)[0] - base) % nb; ids.set(pi + '.' + si, l); for (let i = 1; i < l.length; i++) border.push([l[i - 1][0], l[i][0], l[i][1].length ? 1 : 0]); });
     const ring = P.slice(), B = bbox(ring); let row = 0;
-    for (let y = B.y + H * .5; y < B.y + B.h; y += H * .866, row++) for (let x = B.x + (row % 2 ? H * .5 : H * .25); x < B.x + B.w; x += H) if (inPoly(ring, x, y) && ring.every(b => Math.hypot(b[0] - x, b[1] - y) > H * .6)) P.push([x, y]);
-    let got = 0; const seen = new Map(), D = (i, j) => Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]);
+    const fold = new Map(), lines = [], link = (i, j, f) => fold.set(Math.min(i, j) + '_' + Math.max(i, j), f);
+    for (const q of folds) if (q.pi === pi) {     // points along the fold, so that the cloth can bend exactly there
+      const [u, v] = [q.a, q.b].map(e => { const A = foldEnd(p, e); return ring.reduce((m, r, i) => { const d = Math.hypot(r[0] - A[0], r[1] - A[1]); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1]; }), A = ring[u], C = ring[v], n = Math.max(1, Math.round(Math.hypot(C[0] - A[0], C[1] - A[1]) / H)); if (u === v) continue;
+      let prev = u; for (let i = 1; i < n; i++) { const x = A[0] + (C[0] - A[0]) * i / n, y = A[1] + (C[1] - A[1]) * i / n; let j = P.findIndex((r, k) => k >= nb && Math.hypot(r[0] - x, r[1] - y) < .35 * H); if (j < 0) { j = P.length; P.push([x, y]); } if (j !== prev) link(prev, j, q); prev = j; } link(prev, v, q); lines.push([A, C]);
+    }
+    const offLine = (x, y) => lines.every(([a, c]) => { const dx = c[0] - a[0], dy = c[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y) > H * .6; });
+    for (let y = B.y + H * .5; y < B.y + B.h; y += H * .866, row++) for (let x = B.x + (row % 2 ? H * .5 : H * .25); x < B.x + B.w; x += H) if (inPoly(ring, x, y) && ring.every(b => Math.hypot(b[0] - x, b[1] - y) > H * .6) && offLine(x, y)) P.push([x, y]);
+    let got = 0, bent = 0; const seen = new Map(), D = (i, j) => Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]);
     const T = delaunay(P).filter(t => inPoly(ring, (P[t[0]][0] + P[t[1]][0] + P[t[2]][0]) / 3, (P[t[0]][1] + P[t[1]][1] + P[t[2]][1]) / 3));
     for (let [a, b, c] of T) {
       const ar = (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[c][0] - P[a][0]) * (P[b][1] - P[a][1]); if (Math.abs(ar) < 1e-3 * H * H) continue;
       got += Math.abs(ar) / 2; if (ar < 0) [b, c] = [c, b]; tris.push([a + base, b + base, c + base]);
-      for (const [u, v, w] of [[a, b, c], [b, c, a], [c, a, b]]) { const id = Math.min(u, v) + '_' + Math.max(u, v); if (seen.has(id)) { const o = seen.get(id); cons.push([w + base, o + base, D(w, o), 1]); } else { seen.set(id, w); cons.push([u + base, v + base, D(u, v), 0]); } }
+      for (const [u, v, w] of [[a, b, c], [b, c, a], [c, a, b]]) { const id = Math.min(u, v) + '_' + Math.max(u, v); if (seen.has(id)) { const o = seen.get(id), q = fold.get(id); if (q) { bent++; creases.push({u: u + base, v: v + base, w: w + base, o: o + base, hw: 2 * triArea(P[u], P[v], P[w]) / D(u, v), ho: 2 * triArea(P[u], P[v], P[o]) / D(u, v), q}); continue; } cons.push([w + base, o + base, D(w, o), 1]); } else { seen.set(id, w); cons.push([u + base, v + base, D(u, v), 0]); } }
     }
-    if (Math.abs(got - Math.abs(area(ring))) > .02 * p.area) ok = false;
+    if (Math.abs(got - Math.abs(area(ring))) > .02 * p.area || bent < fold.size) ok = false;
     info.push({pi, base, n: P.length, ring: nb}); P.forEach(q => { fx.push(q[0]); fy.push(q[1]); piece.push(pi); });
   }
   const lines = [];
@@ -277,7 +330,7 @@ function meshAt(M, S, use, H) {
       const q = seamInfo(M, m), f = Math.min(q.a, q.b) / Math.max(q.a, q.b), set = new Set((q.a > q.b ? A : B).flat()); cons.forEach(c => { if (c[3] === 0 && set.has(c[0]) && set.has(c[1]) && border.some(b => b[2] && ((b[0] === c[0] && b[1] === c[1]) || (b[0] === c[1] && b[1] === c[0])))) { c[2] *= f; c[4] = 1; } });
     }
   }
-  return {M, H, ok, N: fx.length, fx, fy, piece, tris, cons, stitch, info, border, lines, S};
+  return {M, H, ok, N: fx.length, fx, fy, piece, tris, cons, stitch, info, border, lines, S, creases};
 }
 /* ---------- starting position ---------- */
 const V3 = {sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit: a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, mean: L => L.reduce((t, p) => [t[0] + p[0] / L.length, t[1] + p[1] / L.length, t[2] + p[2] / L.length], [0, 0, 0])};
@@ -377,6 +430,19 @@ function clothSim(G, X, feel) {
   const C = G.cons, ca = Int32Array.from(C, c => c[0] * 3), cb = Int32Array.from(C, c => c[1] * 3), cr = Float64Array.from(C, c => c[2]), ck = Float64Array.from(C, c => { const f = feel(G.M.P[G.piece[c[0]]].fab); return (c[3] ? f[1] : f[0]) / 2; }), flex = Uint8Array.from(C, c => c[3]);
   const st = Int32Array.from(G.stitch.flat(), i => i * 3), tr = Int32Array.from(G.tris.flat(), i => i * 3), total = 300, open = new Uint8Array(n); let s = 0;
   G.parts.forEach(q => { if (q.open) q.verts.forEach(i => open[i] = 1); });
+  /* folds: w and o are the corners on both sides of the piece of fold u-v. u, v, w in the order that makes the normal point outside. */
+  const way = new Map(); for (const t of G.tris) for (let k = 0; k < 3; k++) way.set(t[k] * n + t[(k + 1) % 3], t[(k + 2) % 3]);
+  const cr3 = G.creases.filter(c => c.q.dir).map(c => { const f = way.get(c.u * n + c.v) === c.w; return {u: (f ? c.u : c.v) * 3, v: (f ? c.v : c.u) * 3, w: c.w * 3, o: c.o * 3, hw: c.hw, ho: c.ho, dir: c.q.dir, deg: Math.min(172, c.q.deg) * Math.PI / 180, n: null}; });
+  const P3 = i => [x[i], x[i + 1], x[i + 2]], put3 = (i, d, k) => { x[i] += d[0] * k; x[i + 1] += d[1] * k; x[i + 2] += d[2] * k; };
+  const crease = k => {
+    for (const c of cr3) {
+      const u = P3(c.u), v3 = P3(c.v), w = P3(c.w), o = P3(c.o), a = V3.unit(V3.sub(v3, u)), th = c.deg * k / 2, across = p => { const r = V3.sub(p, u); return V3.add(r, a, -V3.dot(r, a)); }, rw = across(w), ro = across(o);
+      const n1 = V3.unit(V3.x(a, rw)), n2 = V3.unit(V3.x(ro, a)), m = V3.add(n1, n2); if (!c.n || Math.hypot(...m) > .35) c.n = V3.unit(m);
+      let N = V3.add(c.n, a, -V3.dot(c.n, a)); N = V3.unit(N); const side = V3.unit(V3.x(N, a)), co = Math.cos(th), si = -Math.sin(th) * c.dir;   // where both sides belong, seen along the fold
+      const tw = V3.add(side.map(q => q * c.hw * co), N, c.hw * si), to = V3.add(side.map(q => -q * c.ho * co), N, c.ho * si), dw = V3.sub(tw, rw), d0 = V3.sub(to, ro), g = .35;
+      put3(c.w, dw, g / 2); put3(c.o, d0, g / 2); const back = V3.add(dw, d0); put3(c.u, back, -g / 4); put3(c.v, back, -g / 4);
+    }
+  };
   const step = () => {
     const ph = s < total * .3 ? 0 : s < total * .7 ? 1 : 2, po = PUFF.open[ph] / G.H, pc = PUFF.closed[ph] / G.H, sk = Math.min(1, .03 + s / (total * .3)) / 2;
     const ease = s < total * .7 ? .9 : .25;       // stiff cloth gives in at the seams once the shape stands
@@ -387,6 +453,7 @@ function clothSim(G, X, feel) {
     }
     for (let i = 0; i < x.length; i++) x[i] += v[i];
     for (let it = 0; it < 12; it++) {
+      if (cr3.length) crease(Math.min(1, s / (total * .35)));
       for (let c = 0; c < ca.length; c++) { const a = ca[c], b = cb[c], dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-9, f = (d - cr[c]) / d * ck[c] * (flex[c] ? ease : .9); x[a] += dx * f; x[a + 1] += dy * f; x[a + 2] += dz * f; x[b] -= dx * f; x[b + 1] -= dy * f; x[b + 2] -= dz * f; }
       for (let c = 0; c < st.length; c += 2) for (let k = 0; k < 3; k++) { const a = st[c] + k, b = st[c + 1] + k, m = (x[b] - x[a]) * sk; x[a] += m; x[b] -= m; }
     }
