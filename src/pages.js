@@ -391,4 +391,25 @@ The 3D shape is an approximation. It shows whether edges match and the overall s
 
 ## What it leaves out
 Darts, notches, pleats and the order of sewing are not taken over. Keep the PDF at hand. Seams for [[Test fit in 3D]] are only made where edges clearly match, so a bag with many parts needs you to tap the rest.`],
+['projector', 'Cutting with a projector', 'Project', ['beamer', 'projector', 'projecteren', 'projection', 'snijden', 'knippen', 'calibrate', 'kalibreren'], `Open a design and choose **Project pieces**. The pieces appear on your table at real size, so you can cut along the light.
+
+## Set up
+1. Point the projector at the table and let it show the same screen as your laptop, or drag this window to the projector screen. Choose **Go full screen**.
+2. Switch off anything in the projector that changes the picture by itself, such as automatic keystone or auto focus.
+3. From now on, do not move the projector, the table or the zoom. If one moves, calibrate again.
+
+## Calibrate
+Use a large rectangle on your cutting mat. Type its size and drag **A, B, C and D** onto its corners. The projector may stand at an angle: the corners correct that. Check that the lines in the middle match the mat too. If only the corners match, the lens bends the picture. Use a smaller rectangle then.
+
+## Fabric that lies higher
+Light from the side lands too early on something that lies higher than the mat. Under **Fabric height**, fill in how far the top of the fabric is above the mat, in millimetres. Count every layer, and anything that lies under the fabric. Also fill in how high the lens is, and which spot is straight below it. Then measure the test square on top of the fabric.
+
+This works best with the fabric flat. Smooth it out first.
+
+## Cut
+- Check the [[Grainline]]: the small arrow runs along the grain.
+- The solid line is where you cut. The dashed line is where you sew.
+- Tick **Cut** when a piece is done, and it disappears from the table.
+- Is a piece larger than the light? Cut what you see and mark two corners with chalk. Slide the fabric, then drag the piece until it meets your marks.
+- Keys: arrows move the chosen piece 1 mm, with Shift 1 cm. H hides the controls.`],
 ];
