@@ -1,7 +1,7 @@
 // node test.mjs : checks the design maths, the search and the links between starter pages
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 const c = vm.createContext({assert, console, Math});
-for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model', 'fit', 'auto', 'pdf']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
+for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model', 'fit', 'auto', 'pdf', 'project']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
 vm.runInContext(`
 const D = {type: 'tote', p: {}, main: {cloth: 'canvas'}, lining: {cloth: 'cotton'}, extra: []};
 const bag = build(D).P[0];
@@ -150,4 +150,18 @@ assert.deepEqual(normSeams([null, {a: 'x', b: [[1, 2]]}, {a: [['nope/0/A-B.0', 1
 /* names on pieces */
 { const U = [[0, 0], [6, 0], [6, 20], [40, 20], [40, 0], [46, 0], [46, 26.5], [0, 26.5]], s = labelSpot(U); assert.ok(inside(U, s.x, s.y) && s.r > 2.5); assert.equal(nameOn([[0, 0], [3, 0], [3, 40], [0, 40]], 'Piece H lining 2', 4).text, 'H'); assert.equal(nameOn([[0, 0], [30, 0], [30, 20], [0, 20]], 'Piece A', 3).text, 'Piece A');
   const q = outlineShape({V: [[0, 0], [9, 0], [9, 5], [0, 5]].map(([x, y]) => ({x, y}))}, {id: 'p', name: 'P', note: 'A, cut 2'}); assert.equal(setMirror(q, 'x').note, 'A, cut 2'); }
+/* projector: a real lens in space, slanted, with the picture shifted off its axis, aimed at a table and at fabric above it */
+{ const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], un = a => a.map(x => x / Math.hypot(...a));
+  for (const C of [[30, 20, 150], [-40, 90, 110], [80, -30, 60]]) {
+    const z = un(sub([32, 18, 0], C)), x = un(cr(z, [.2, 1, 0])), y = cr(z, x), see = (p, h) => { const v = sub([...p, h], C); return [960 + 1700 * dot(v, x) / dot(v, z), 1000 + 1700 * dot(v, y) / dot(v, z)]; };
+    const R = [[0, 0], [60, 0], [60, 40], [0, 40]], px = R.map(p => see(p, 0)), H = solveH(R, px), lens = {x: C[0], y: C[1], z: C[2]};
+    for (const h of [0, .3, 2, 8, -1.5]) { const T = raiseH(H, lens, h); for (const p of [[3, 5], [30, 20], [58, 39], [-10, 50]]) { const a = atH(T, p), b = see(p, h); near(a[0], b[0], 1e-5, 'x'); near(a[1], b[1], 1e-5, 'y'); const q = atH(invH(T), b); near(q[0], p[0], 1e-6); near(q[1], p[1], 1e-6); } }
+    assert.notEqual(quadState(px), 'bad'); assert.ok(R.every(p => deepH(H, p) > 0));
+  }
+  near(aimAt([50, 0], {x: 0, y: 0, z: 100}, 2)[0], 50 * 100 / 98, 1e-9);
+  const S = [[0, 0], [9, 0], [9, 5], [0, 5]]; assert.equal(quadState(S), 'ok'); assert.equal(quadState([...S].reverse()), 'flip'); assert.equal(quadState([S[0], S[2], S[1], S[3]]), 'bad'); assert.equal(quadState([S[0], [4, 0], S[1], S[3]]), 'bad');
+  const far = projectPoly([1, 0, 0, 0, 1, 0, .1, 0, 1], [[-30, 0], [5, 0], [5, 5], [-30, 5]]); assert.ok(far.length === 4 && far.flat().every(isFinite));
+  const P = build({...D, type: 'tote', p: {}}).P, I = projectItems(P, 'main', 140); assert.equal(I.length, 4); assert.equal(new Set(I.map(i => i.key)).size, 4); assert.equal(projectItems(P, 'main', 20).length, 4, 'pieces wider than the roll are still there');
+  const f = placeOf({w: 10, h: 4}, {x: 20, y: 30, a: 90, m: false}); near(f([0, 0])[0], 22); near(f([0, 0])[1], 25); near(placeOf({w: 10, h: 4}, {x: 0, y: 0, a: 0, m: true})([0, 0])[0], 5);
+}
 console.log('all good');`, c);
