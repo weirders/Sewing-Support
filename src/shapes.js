@@ -113,7 +113,7 @@ function shapePiece(s) {                          // ready for the cut list, lay
 function fromPoints(pts, mirror, curves = {}, o = 1, extra = {}) {
   const off = ax => mirror.includes(ax) ? 0 : Math.min(...pts.map(p => p[ax]));
   const ox = off('x'), oy = off('y'), par = {}; let n = 0;
-  const S = {id: extra.id, name: extra.name || 'Piece', fab: extra.fab || 'main', qty: extra.qty || 1, pair: !!extra.pair, sa: extra.sa ?? 1, add: extra.add ?? true, mirror, o, pts: [], curves: {}, par}; if (extra.note) S.note = extra.note;
+  const S = {id: extra.id, name: extra.name || 'Piece', fab: extra.fab || 'main', qty: extra.qty || 1, pair: !!extra.pair, sa: extra.sa ?? 1, add: extra.add ?? true, mirror, o, pts: [], curves: {}, par}; if (extra.note) S.note = extra.note; if (extra.en) S.en = extra.en;
   const P = pts.map((p, i) => ({x: p.x - ox, y: p.y - oy, r: p.r || 0, l: p.l || LET(i)}));
   const make = (k, v, name) => { const id = 'q' + n++; par[id] = {k, v: r2(v), name}; return id; };
   const ids = {x: [], y: []};
@@ -124,10 +124,9 @@ function fromPoints(pts, mirror, curves = {}, o = 1, extra = {}) {
     vals.sort((a, b) => b.v - a.v).forEach(g => { const L = g.at.map(i => P[i].l).slice(0, 4).join(', '); const id = make(ax, g.v * k, vals.length === 1 || (!m && g.v === max) ? W : m ? `${W} at ${L}` : `${L} from the ${ax === 'x' ? 'left' : 'top'}`); g.at.forEach(i => ids[ax][i] = id); });
   }
   P.forEach((p, i) => S.pts.push({x: ids.x[i] || null, y: ids.y[i] || null, r: p.r ? make('r', p.r, `Rounding at ${p.l}`) : null, l: p.l}));
-  for (const k in curves) if (curves[k]) S.curves[k] = make('c', curves[k], `Curve ${edgeName(S, k)}`);
+  for (const k in curves) if (curves[k]) S.curves[k] = make('c', curves[k], `Curve ${edgeTag(S, k)}`);
   return S;
 }
-const edgeName = (s, k) => k === 'a' ? (s.mirror ? `across ${s.pts[0].l}` : s.pts[0].l) : k === 'b' ? (s.mirror ? `across ${s.pts.at(-1).l}` : `${s.pts.at(-1).l}–${s.pts[0].l}`) : `${s.pts[+k].l}–${s.pts[+k + 1]?.l}`;
 const keepOf = s => ({id: s.id, name: s.name, fab: s.fab, qty: s.qty, pair: s.pair, sa: s.sa, add: s.add, note: s.note});
 /* one side of a closed outline, as an open path that starts and ends at the fold */
 function halfPath(F, ax) {
@@ -165,7 +164,7 @@ function setMirror(s, to) {
 function flipShape(s, ax) {
   if (s.mirror.includes(ax)) return s;
   const P = source(s), c = {}; for (const k in s.curves) c[k] = pval(s, s.curves[k]);
-  return fromPoints(P.map((p, i) => ({...p, [ax]: -p[ax], l: s.pts[i].l})), s.mirror, c, -s.o, keepOf(s));
+  return fromPoints(P.map((p, i) => ({...p, [ax]: -p[ax], l: s.pts[i].l})), s.mirror, c, -s.o, {...keepOf(s), en: s.en});
 }
 /* Freehand line to a few points with curves. Returns [{x, y, d}], d = curve depth of the edge that ends here. */
 function fitStroke(R, tol) {
@@ -193,26 +192,37 @@ function finishDrawing(dr, keep) {
   return fromPoints(P, m, c, o, keep);
 }
 
-/* ---------- parameters and links ---------- */
-const LIM = {x: [0, 300], y: [0, 300], r: [0, 100], c: [-60, 60]};
+/* ---------- parameters and links ----------
+   'p:w' a slider of the template, 'q:<shape>.<id>' a parameter of a drawn piece, 'e:<shape>.<edge>' the length of one of its edges */
+const LIM = {x: [0, 300], y: [0, 300], r: [0, 100], c: [-60, 60], e: [.5, 300]};
 function paramRefs(d) {
   const T = TYPES[d.type];
   return [...T.f.filter(f => typeof T.def[f[0]] !== 'boolean' && (!f[5] || d.p[f[5]])).map(f => ({ref: 'p:' + f[0], group: T.name, name: f[1]})),
-    ...d.shapes.flatMap(s => Object.entries(s.par).map(([id, q]) => ({ref: `q:${s.id}.${id}`, group: s.name, name: q.name})))];
+    ...d.shapes.flatMap(s => [...edgeKs(s).map(k => ({ref: `e:${s.id}.${edgeKey(s, k)}`, group: s.name, name: edgeTitle(s, k)})), ...Object.keys(s.par).map(id => ({ref: `q:${s.id}.${id}`, group: s.name, name: parName(s, id), place: isPlace(s.par[id])}))])];
 }
-const parOf = (d, ref) => { const [sid, id] = ref.slice(2).split('.'); return d.shapes.find(s => s.id === sid)?.par[id]; };
-const getParam = (d, ref) => ref[0] === 'p' ? d.p[ref.slice(2)] : parOf(d, ref)?.v;
-const limits = (d, ref) => { if (ref[0] === 'p') { const f = TYPES[d.type].f.find(f => f[0] === ref.slice(2)); return [f[2], f[3]]; } return LIM[parOf(d, ref).k]; };
-const putParam = (d, ref, v) => { if (ref[0] === 'p') d.p[ref.slice(2)] = v; else parOf(d, ref).v = v; };
+const shapeOf = (d, ref) => d.shapes.find(s => s.id === ref.slice(2).split('.')[0]), partOf = ref => ref.slice(ref.indexOf('.') + 1);
+const parOf = (d, ref) => shapeOf(d, ref)?.par[partOf(ref)];
+const getParam = (d, ref) => ref[0] === 'p' ? d.p[ref.slice(2)] : ref[0] === 'e' ? r2(edgeLens(shapeOf(d, ref) || {pts: [{l: ''}], curves: {}, par: {}, mirror: ''})[partOf(ref)] || 0) : parOf(d, ref)?.v;
+const limits = (d, ref) => { if (ref[0] === 'p') { const f = TYPES[d.type].f.find(f => f[0] === ref.slice(2)); return [f[2], f[3]]; } return LIM[ref[0] === 'e' ? 'e' : parOf(d, ref).k]; };
+const putParam = (d, ref, v) => { if (ref[0] === 'p') { d.p[ref.slice(2)] = v; return; } const s = shapeOf(d, ref); if (ref[0] === 'e') setEdge(s, partOf(ref), v); else parOf(d, ref).v = v; edgeMemo.delete(s); };
 const linkOf = (d, ref) => d.links.find(l => l.m.includes(ref));
 /* Move one slider and everything linked to it. Stops where the first linked slider hits its limit. */
-function setParam(d, ref, v) {
+function moveGroup(d, ref, v) {
   const L = linkOf(d, ref), mem = L ? L.m : [ref], b = L?.base || {};
   const k = m => !L || L.mode === 'same' || m === ref ? [1, 0] : L.mode === 'ratio' ? [b[m] / b[ref], 0] : [1, b[m] - b[ref]];
   let lo = -1e9, hi = 1e9;
   for (const m of mem) { const [f, a] = k(m), [l, h] = limits(d, m); if (!f) continue; const e = [(l - a) / f, (h - a) / f].sort((x, y) => x - y); lo = Math.max(lo, e[0]); hi = Math.min(hi, e[1]); }
   v = Math.max(lo, Math.min(hi, v));
-  for (const m of mem) { const [f, a] = k(m); putParam(d, m, r2(v * f + a)); }
+  for (const m of [ref, ...mem.filter(m => m !== ref)]) { const [f, a] = k(m), to = r2(v * f + a); if (Math.abs(getParam(d, m) - to) > .004) putParam(d, m, to); }
+}
+/* Sliders of one piece also move each other (a corner belongs to two edges), so a change can reach further links. */
+function setParam(d, ref, v) {
+  const open = new Set(d.links), was = new Map(d.links.flatMap(l => l.m).filter(m => m[0] !== 'p').map(m => [m, getParam(d, m)]));
+  open.delete(linkOf(d, ref)); moveGroup(d, ref, v);
+  for (let hit = true; hit;) {
+    hit = false;
+    for (const l of open) { const m = l.m.find(m => was.has(m) && Math.abs(getParam(d, m) - was.get(m)) > .015); if (m) { open.delete(l); moveGroup(d, m, getParam(d, m)); hit = true; } }
+  }
 }
 function rebase(d) { for (const L of d.links) { if (L.mode === 'same') setParam(d, L.m[0], getParam(d, L.m[0])); L.base = Object.fromEntries(L.m.map(m => [m, getParam(d, m)])); } }
 function setLink(d, refs, mode, lead) {
@@ -236,18 +246,6 @@ function edgeNumbers(L, sg, f, taken, R, gap = 0) {
       if (!best || cost < best.cost - 1e-6) best = {cost, x, y, B, flip}; if (cost < .001 + far * .12) break search;
     }
     taken.push(best.B); return {x: best.x, y: best.y, text: e.text, out: e.out, flip: best.flip < 0, i: e.i};
-  });
-}
-/* a letter just outside each corner, clear of the boxes in taken; ring: outline to stay outside of */
-function cornerLetters(Q, sg, f, far, taken, ring) {
-  return Q.map(({p, a, b}) => {
-    const n1 = normal({x: a[0], y: a[1]}, p), n2 = normal(p, {x: b[0], y: b[1]}); let x = (n1.x + n2.x) * sg, y = (n1.y + n2.y) * sg, best = null; if (Math.hypot(x, y) < .1) { x = n1.x * sg; y = n1.y * sg; }
-    for (const more of [0, .5]) for (const t of [0, .6, -.6, 1.1, -1.1]) {
-      const g = Math.atan2(y, x) + t, d = far + f * (1.05 + more), c = {x: p.x + Math.cos(g) * d, y: p.y + Math.sin(g) * d}, B = [c.x - f * .4, c.y - f * .4, f * .8, f * .8];
-      const cost = taken.reduce((s, q) => s + Math.max(0, Math.min(B[0] + B[2], q[0] + q[2]) - Math.max(B[0], q[0])) * Math.max(0, Math.min(B[1] + B[3], q[1] + q[3]) - Math.max(B[1], q[1])), 0) / (f * f) + (boxHits(ring, ...B) ? .4 : 0) + Math.abs(t) * .02 + more * .05;
-      if (!best || cost < best.cost) best = {...c, cost, B};
-    }
-    taken.push(best.B); return best;
   });
 }
 const numbersSVG = (N, f) => N.map(n => `<text x="${r2(n.x)}" y="${r2(n.y + f * .36)}" font-size="${r2(f)}" text-anchor="middle" class="len${n.out ? ' cutn' : n.flip ? ' off' : ''}">${n.text}</text>`).join('');

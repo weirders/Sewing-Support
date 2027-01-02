@@ -21,7 +21,7 @@ function shapeSides(s) {
   const cnt = {}, ring = [], S = flatten(s).sides.map(z => {
     const key = sideKey(s, z.k), n = cnt[key] = (cnt[key] ?? -1) + 1, from = ring.length;
     z.pts.slice(0, -1).forEach(p => { const q = ring.at(-1); if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > .002) ring.push(p); });
-    return {key: key + '.' + n, name: edgeName(s, z.k) + (n ? ` mirrored${n > 1 ? ' ' + n : ''}` : ''), from};
+    return {key: key + '.' + n, name: (s.en?.[edgeKey(s, z.k)] || 'edge ' + edgeTag(s, z.k)) + (n ? ` mirrored${n > 1 ? ' ' + n : ''}` : ''), from};
   });
   const n = ring.length, line = (d, to) => {      // the same edges on the line d outside the drawn one
     const src = [], P = d ? offset(ring, d, src) : ring; if (!d) ring.forEach((_, i) => src.push([i]));
@@ -89,8 +89,8 @@ function foldFits(p, a, b) {                       // the line has to stay insid
 }
 /* a place on the outline in words: a corner, or so many cm along an edge */
 function placeName(p, e) {
-  const z = p.sides[e.si], m = z.name.match(/^(\S+)–(\S+)( mirrored.*)?$/), l = z.len ?? plen(z.pts);
-  if (m && !m[3] && (e.t < .005 || e.t > .995)) return `corner ${e.t < .5 ? m[1] : m[2]}`;
+  const z = p.sides[e.si], l = z.len ?? plen(z.pts), n = p.sides.length, end = e.t < .005 ? -1 : e.t > .995 ? 1 : 0;
+  if (end) { let j = e.si; do j = (j + end + n) % n; while (j !== e.si && plen(p.sides[j].pts) < .05); return `the corner of ${z.name} and ${p.sides[j].name}`; }
   return Math.abs(e.t - .5) < .005 ? `the middle of ${z.name}` : `${z.name} at ${r1(e.t * l)} cm`;
 }
 const foldName = (M, f) => `${M.P[f.pi].name}, ${placeName(M.P[f.pi], f.a)} to ${placeName(M.P[f.pi], f.b)}`;

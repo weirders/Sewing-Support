@@ -329,16 +329,20 @@ See [[Needles]] and [[Grainline]].`],
 
 1. Tap to place corners. Or hold and draw a line freehand: it is tidied into straight lines and smooth curves.
 2. Tap the first point to close the shape, or choose Finish shape.
-3. Every width, height and curve is now a slider. Give the sliders names you understand.
+3. Every edge gets a letter on the drawing and its own slider. Give the sliders names you understand.
+
+**Board width** sets how much fabric you see. **Zoom in** to place a point precisely: use the + button, pinch with two fingers, or hold Ctrl and scroll. Snapping gets finer as you zoom in, down to 1 mm. To move around, scroll, drag with two fingers, or use **Move the view**.
 
 ## Mirror
 - **Left–right, top–bottom or both:** draw one half or quarter and the rest follows. The dashed line is the fold.
 - **Flip** turns the piece over.
 - **Cut half of them mirrored** makes left and right pieces, for example for a sleeve.
 
-## Points and edges
-- Drag a point to resize. Points that share a slider move together. **Move separately** gives a point its own sliders.
-- Tap an edge to curve it or to add a point. Tap a corner to round it.
+## Edges and corners
+- An edge slider sets the **sewn length** of that edge, the dashed line. The piece grows or shrinks at the far end of the edge, and what lies beyond it moves along. In a rectangle the opposite edge therefore changes too.
+- Tap an edge to type its length, to curve it or to add a point. Tap a corner to round it.
+- Drag a corner to resize. Corners that line up move together. **Move separately** gives a corner its own position.
+- **Overall size and corner positions** holds the full width and height, and the exact place of each corner.
 
 ## Link sliders
 Choose **Link** next to a slider and tick the others that should follow. This works between pieces too, so a lining can follow the outer.
