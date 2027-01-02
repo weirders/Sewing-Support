@@ -209,10 +209,11 @@ function normShapes(d) {
   const okId = x => /^[a-z0-9]{1,30}$/i.test(x);
   return [...(Array.isArray(d.shapes) ? d.shapes : []), ...old].slice(0, 80).filter(s => s && okId(s.id) && Array.isArray(s.pts) && s.pts.length && s.par).map(s => {
     const par = {}, use = new Set(), at = (id, k) => { const q = typeof id === 'string' && okId(id) && Object.hasOwn(s.par, id) && s.par[id]; if (!q) return null; if (!par[id]) par[id] = {k: LIM[q.k] ? q.k : k, v: num(q.v, ...LIM[k], 0), name: String(q.name || 'Size').slice(0, 40)}; use.add(id); return id; };
-    const pts = s.pts.slice(0, 300).map((p, i) => ({x: at(p.x, 'x'), y: at(p.y, 'y'), r: at(p.r, 'r'), l: String(p.l || LET(i)).slice(0, 4)})), curves = {};
+    const pts = s.pts.slice(0, 300).map((p, i) => ({x: at(p.x, 'x'), y: at(p.y, 'y'), r: at(p.r, 'r'), l: /^[A-Z]\d{0,3}$/.test(p.l) ? p.l : LET(i)})), curves = {}, en = {};
+    for (const k in s.en || {}) if (/^~?[A-Z]\d{0,3}$/.test(k) && pts.some(p => p.l === k.replace('~', '')) && typeof s.en[k] === 'string' && s.en[k].trim()) en[k] = s.en[k].trim().slice(0, 40);
     for (const k in s.curves || {}) if (/^(\d{1,3}|a|b)$/.test(k)) { const id = at(s.curves[k], 'c'); if (id) curves[k] = id; }
     const sorted = Object.fromEntries(Object.keys(s.par).filter(id => use.has(id)).map(id => [id, par[id]]));
-    return {id: s.id, name: String(s.name || 'Piece').trim().slice(0, 40) || 'Piece', fab: s.fab === 'lining' ? 'lining' : 'main', qty: Math.round(num(s.qty, 1, 40, 1)), pair: !!s.pair, sa: num(s.sa, 0, 10, 1), add: !!s.add, ...(s.note ? {note: String(s.note).slice(0, 300)} : {}), mirror: ['', 'x', 'y', 'xy'].includes(s.mirror) ? s.mirror : '', o: s.o === -1 ? -1 : 1, pts, curves, par: sorted};
+    return {id: s.id, name: String(s.name || 'Piece').trim().slice(0, 40) || 'Piece', fab: s.fab === 'lining' ? 'lining' : 'main', qty: Math.round(num(s.qty, 1, 40, 1)), pair: !!s.pair, sa: num(s.sa, 0, 10, 1), add: !!s.add, ...(s.note ? {note: String(s.note).slice(0, 300)} : {}), mirror: ['', 'x', 'y', 'xy'].includes(s.mirror) ? s.mirror : '', o: s.o === -1 ? -1 : 1, pts, curves, par: sorted, ...(Object.keys(en).length ? {en} : {})};
   });
 }
 function normLinks(links, type, p, shapes) {
@@ -319,7 +320,7 @@ function change(d, fn, redraw) {
   UI.lastChange = now; fn(d); Object.assign(d, normDesign(d)); saveDesign(d);
   if (redraw) return render();
   $('#pics').innerHTML = pictures(d); $('#cuts').innerHTML = cuts(d); $('#steps').innerHTML = stepList(d); $('[data-act=undo]').disabled = false; fitChanged(d);
-  $$('[data-ref]').forEach(x => { if (x !== document.activeElement && x.tagName === 'INPUT') { const v = snap1(getParam(d, x.dataset.ref)); if (x.type === 'range' && Math.abs(v) > +x.max) x.max = Math.ceil(Math.abs(v) / 10) * 10; x.value = v; } });
+  const seen = {}; $$('[data-ref]').forEach(x => { if (x !== document.activeElement && x.tagName === 'INPUT') { const v = seen[x.dataset.ref] ??= snap1(getParam(d, x.dataset.ref)); if (x.type === 'range' && Math.abs(v) > +x.max) x.max = Math.ceil(Math.abs(v) / 10) * 10; x.value = v; } });
 }
 
 /* ---------- sew-along ---------- */
@@ -487,8 +488,8 @@ document.addEventListener('input', e => {
     if (t.value === '' || (t.type === 'number' && !t.validity.valid)) return;
     userEdit(); change(curDesign(), d => setParam(d, t.dataset.ref, +t.value));
     $$(`[data-ref="${t.dataset.ref}"]`).forEach(x => { if (x !== t && x.tagName === 'INPUT') x.value = t.value; });
-    if (t.dataset.ref[0] === 'q') { const [sid, id] = t.dataset.ref.slice(2).split('.'); UI.shape = sid; UI.hot = id; }
-    if (!UI.draw) redrawBoard();
+    const k = t.dataset.ref[0]; if (k !== 'p') { const [sid, id] = t.dataset.ref.slice(2).split('.'); if (UI.shape !== sid) UI.cam = null; UI.shape = sid; UI.hot = k === 'e' ? 'e:' + id : id; }
+    if (!UI.draw) { if (t.closest('.board')) paint(); else redrawBoard(); }
     return;
   }
   if (t.dataset.fab && t.type !== 'number') { userEdit(); change(curDesign(), d => d[t.dataset.fab][t.dataset.k] = t.value); }
@@ -518,10 +519,10 @@ document.addEventListener('change', e => {
   if (t.id === 'dname') { const n = cleanTitle(t.value), hit = n && resolve(n), old = d.name; if (!n || (hit && hit.id !== d.id)) { t.value = old; return toast(n ? `There is already something called “${hit.title}”.` : 'A design needs a name.'); } d.name = n; saveDesign(d); if (n !== old) renameLinks(old, n); userEdit(); return; }
   if (t.dataset.step) { d.done = d.done.filter(x => x !== t.dataset.step); if (t.checked) d.done.push(t.dataset.step); saveDesign(d); t.closest('li').classList.toggle('done', t.checked); return userEdit(); }
   if (t.dataset.p && t.type === 'checkbox') { change(d, d => d.p[t.dataset.p] = t.checked); $$('.num[data-dep]').forEach(n => { if (n.dataset.dep) n.hidden = !d.p[n.dataset.dep]; }); return userEdit(); }
-  if (t.dataset.ref) { $$(`input[data-ref="${t.dataset.ref}"]`).forEach(x => x.value = snap1(getParam(d, t.dataset.ref))); return; }
-  if (t.dataset.pname) { const q = parOf(d, t.dataset.pname), n = t.value.trim(); if (n) q.name = n; t.value = q.name; saveDesign(d); return userEdit(); }
-  if (t.id === 'dsnap') { UI.snap = +t.value; return; }
-  if (t.id === 'dzoom') { UI.zoom = UI.draw.zoom = +t.value; return redrawBoard(); }
+  if (t.dataset.ref) { $$(`input[data-ref="${t.dataset.ref}"]`).forEach(x => x.value = snap1(getParam(d, t.dataset.ref))); if (t.closest('.board')) redrawBoard(); return; }
+  if (t.dataset.pname) { const ref = t.dataset.pname, id = partOf(ref), n = t.value.trim(); change(d, d => { const s = shapeOf(d, ref); if (ref[0] === 'q') { if (n) s.par[id].name = n; } else { s.en = {...s.en}; if (n) s.en[id] = n; else delete s.en[id]; } }, true); return userEdit(); }
+  if (t.id === 'dsnap') { UI.snap = +t.value; return paint(); }
+  if (t.id === 'dzoom') { t.value = UI.draw.zoom; return; }
   if (t.dataset.s) { const id = t.closest('[data-shape]').dataset.shape, k = t.dataset.s, v = k === 'pair' ? t.checked : k === 'add' ? t.value === '1' : k === 'qty' || k === 'sa' ? +t.value : t.value; UI.shape = id; const n = d.seams.length; change(d, d => { d.shapes.find(s => s.id === id)[k] = v; }, true); if (d.seams.length < n) toast('Seams of the pieces you took away were removed.', () => A.undo()); return userEdit(); }
   if (t.dataset.fab && t.type === 'number') { change(d, d => d[t.dataset.fab][t.dataset.k] = +t.value); t.value = d[t.dataset.fab][t.dataset.k]; return userEdit(); }
 });

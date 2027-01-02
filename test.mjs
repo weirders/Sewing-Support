@@ -1,7 +1,7 @@
 // node test.mjs : checks the design maths, the search and the links between starter pages
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 const c = vm.createContext({assert, console, Math});
-for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model', 'fit', 'auto', 'pdf', 'project']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
+for (const f of ['stitches', 'fuzzy', 'pages', 'shapes', 'model', 'fit', 'edges', 'auto', 'pdf', 'project']) vm.runInContext(fs.readFileSync(new URL(`./src/${f}.js`, import.meta.url), 'utf8'), c);
 vm.runInContext(`
 const D = {type: 'tote', p: {}, main: {cloth: 'canvas'}, lining: {cloth: 'cotton'}, extra: []};
 const bag = build(D).P[0];
@@ -182,5 +182,26 @@ assert.deepEqual(normSeams([null, {a: 'x', b: [[1, 2]]}, {a: [['nope/0/A-B.0', 1
   const far = projectPoly([1, 0, 0, 0, 1, 0, .1, 0, 1], [[-30, 0], [5, 0], [5, 5], [-30, 5]]); assert.ok(far.length === 4 && far.flat().every(isFinite));
   const P = build({...D, type: 'tote', p: {}}).P, I = projectItems(P, 'main', 140); assert.equal(I.length, 4); assert.equal(new Set(I.map(i => i.key)).size, 4); assert.equal(projectItems(P, 'main', 20).length, 4, 'pieces wider than the roll are still there');
   const f = placeOf({w: 10, h: 4}, {x: 20, y: 30, a: 90, m: false}); near(f([0, 0])[0], 22); near(f([0, 0])[1], 25); near(placeOf({w: 10, h: 4}, {x: 0, y: 0, a: 0, m: true})([0, 0])[0], 5);
+}
+/* edge sliders */
+{
+  const sq = (add, sa) => fromPoints([{x: 0, y: 0}, {x: 30, y: 0}, {x: 30, y: 20}, {x: 0, y: 20}], '', {}, 1, {id: 's', sa, add}), L = (s, k) => measure(s).out[k];
+  for (const [add, sa] of [[true, 1], [false, 1], [true, 0], [false, 0]]) { const s = sq(add, sa), in2 = add ? 0 : 2 * sa; near(L(s, 'A'), 30 - in2); setEdge(s, 'A', 26); near(L(s, 'A'), 26); near(L(s, 'C'), 26); near(L(s, 'B'), 20 - in2); near(ext(s).w, 26 + in2); setEdge(s, 'D', 11); near(L(s, 'B'), 11); }
+  // a step: lengthening an edge in the middle leaves the edges beyond it alone
+  const st = fromPoints([[0, 0], [10, 0], [10, 5], [20, 5], [20, 12], [30, 12], [30, 20], [0, 20]].map(([x, y]) => ({x, y})), '', {}, 1, {id: 's', sa: 0});
+  setEdge(st, 'C', 14); near(L(st, 'C'), 14); near(L(st, 'A'), 10); near(L(st, 'E'), 10); near(L(st, 'G'), 34); setEdge(st, 'C', 3); near(L(st, 'C'), 3); near(L(st, 'E'), 10); near(L(st, 'G'), 23);
+  // slanted, curved, rounded and mirrored edges reach the asked length
+  const odd = [trap, half, draw('', [0, 0], [30, 0, 4], [30, 20], [0, 20]), fromPoints([{x: 15, y: 10, r: 4}], 'xy', {}, -1, {id: 's', sa: 1}), draw('x', [0, 0], [12, 3], [9, 25]), draw('y', [0, 6], [14, 9], [25, 4]), draw('xy', [0, 10], [10, 10], [10, 0])];
+  let n = 0;
+  for (const s0 of odd) for (const sa of [0, 1]) for (const add of [true, false]) for (const k of edgeKs(s0)) for (const f of [.8, 1.3, 2]) {
+    const s = JSON.parse(JSON.stringify({...s0, sa, add})), key = edgeKey(s, k), was = L(s, key); if (!was) continue; setEdge(s, key, was * f); near(L(s, key), was * f, .06, key + s.mirror + f); n++;
+    assert.equal(edgeK(s, key), k); }
+  assert.ok(n > 200);
+  // links between edges of pieces, also when a corner is dragged or a neighbouring edge pulls the linked one along
+  const a = sq(false, 1), b = {...sq(true, 1), id: 't'}, E = {type: 'tote', p: {...TYPES.tote.def}, shapes: [a, b], links: []};
+  setLink(E, ['e:s.A', 'e:t.A'], 'same', 'e:s.A'); near(L(b, 'A'), 28); setParam(E, 'e:t.A', 40); near(L(a, 'A'), 40); near(ext(a).w, 42);
+  setParam(E, 'e:s.C', 33); near(L(b, 'A'), 33); setParam(E, 'q:s.' + a.pts[1].x, 22); near(L(b, 'A'), 20);
+  setLink(E, ['e:t.B', 'p:w'], 'ratio', 'p:w'); const r = L(b, 'B') / E.p.w; setParam(E, 'p:w', E.p.w + 10); near(L(b, 'B') / E.p.w, r, .01);
+  assert.equal(edgeTitle(a, 'b'), 'Edge D'); assert.equal(edgeTitle({...a, en: {D: 'Zip side'}}, 'b'), 'Zip side'); assert.equal(parName({...a, par: {...a.par, [a.pts[1].x]: {k: 'x', v: 30, name: 'B, C from the left'}}}, a.pts[1].x), 'Corner A/B, B/C from the left');
 }
 console.log('all good');`, c);
